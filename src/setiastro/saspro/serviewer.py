@@ -515,11 +515,6 @@ class SERViewer(QDialog):
             self.chk_roi, self.spin_x, self.spin_y, self.spin_w, self.spin_h,
             self.chk_autostretch, self.sld_brightness, self.sld_gamma))
 
-    def _reset_to_factory(self):
-        if getattr(self, "_trim_thread", None) is not None:
-            return                                  # a trimmed SER is being written
-        restore_controls(self._factory)
-
         self.zoom_bar = PreviewZoomBar.replace(
             self,
             self.scroll.viewport(),
@@ -533,6 +528,12 @@ class SERViewer(QDialog):
                 self._fit_zoom_factor() if self._fit_mode else self._zoom
             ),
         )
+
+    def _reset_to_factory(self):
+        if getattr(self, "_trim_thread", None) is not None:
+            return                                  # a trimmed SER is being written
+        restore_controls(self._factory)
+
 
 
     #-----qsettings

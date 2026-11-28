@@ -1597,9 +1597,6 @@ class CropDialogPro(QDialog):
             self.sb_top, self.sb_right, self.sb_bottom, self.sb_left, self.sb_angle,
             self.btn_overlap, self._overlap_panel.btn_apply, self._overlap_panel.scroll))
 
-    def _reset_to_factory(self):
-        restore_controls(self._factory)
-
         self.zoom_bar = PreviewZoomBar.replace(
             self,
             self.view.viewport(),
@@ -1611,6 +1608,10 @@ class CropDialogPro(QDialog):
             },
             scale=lambda: abs(self.view.transform().m11()),
         )
+
+    def _reset_to_factory(self):
+        restore_controls(self._factory)
+
 
     # =========================================================================
     # Overlap panel integration

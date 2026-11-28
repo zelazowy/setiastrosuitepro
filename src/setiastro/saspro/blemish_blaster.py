@@ -926,13 +926,6 @@ class BlemishBlasterDialogPro(QDialog):
             self.rb_blemish, self.rb_linear, self.rb_banding, self.rb_eraser,
             self.eraser_fill, self.cb_autostretch, self.s_target_median, self.cb_linked))
 
-    def _reset_to_factory(self):
-        # A heal / blast worker disables the whole dialog, Reset with it.
-        if self._erasing:
-            return
-        restore_controls(self._factory)
-        _reset_eraser_fill(self.eraser_fill)
-
         self.zoom_bar = PreviewZoomBar.replace(
             self,
             self.view.viewport(),
@@ -944,6 +937,14 @@ class BlemishBlasterDialogPro(QDialog):
             actual=lambda: self._set_zoom(1.0),
             scale=lambda: abs(self.view.transform().m11()),
         )
+
+    def _reset_to_factory(self):
+        # A heal / blast worker disables the whole dialog, Reset with it.
+        if self._erasing:
+            return
+        restore_controls(self._factory)
+        _reset_eraser_fill(self.eraser_fill)
+
 
     # # === SASpro Blaster shortcut fix v1 ===
     def event(self, e):
