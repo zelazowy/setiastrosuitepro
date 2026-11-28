@@ -59,7 +59,8 @@ def pan_touchpad(widget, event):
         if callable(getattr(canvas, 'pan_by', None)):
             if delta.isNull():
                 delta = event.angleDelta() / 8
-            canvas.pan_by(delta)
+            if not delta.isNull():
+                canvas.pan_by(delta)
             event.accept()
             return True
         canvas = canvas.parentWidget()
@@ -116,6 +117,11 @@ def handle_preview_gesture(bar, obj, event):
             event.accept()
             return True
         factor = max(.1, min(10.0, 1.0 + value))
+        bar.refresh()
+        action = bar.actions_by_name['in' if factor > 1 else 'out']
+        if not action.isEnabled():
+            event.accept()
+            return True
         if bar._pinch_zoom is None and len(bar._viewports) == 1:
             target = obj.parentWidget() if isinstance(obj.parentWidget(), QGraphicsView) else obj
             if callable(getattr(target, 'zoom_by', None)):
