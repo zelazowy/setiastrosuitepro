@@ -11,6 +11,11 @@
       "name": "Unified tool previews, keyboard interactions and global touchpad navigation",
       "provided_by": "feat/unified-tool-previews-v2",
       "commit": "4a3b7a88b64d20b0f9c0fba6ed8f48be5901667d"
+    },
+    {
+      "name": "Active image masks protect StarXTerminator starless and stars-only outputs",
+      "provided_by": "feat/sxt-active-mask-v2",
+      "commit": "2efc0564884a39410182c0f7eb2dd942740b17e1"
     }
   ],
   "qa": "Fork-only tests and CI are retained on this integration branch",
