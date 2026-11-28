@@ -5196,13 +5196,13 @@ class ImageSubWindow(QWidget):
                 return True
 
             elif gesture_type == Qt.NativeGestureType.ZoomNativeGesture:
-                # Ongoing pinch zoom - value() is cumulative scale factor
+                # Native pinch values are incremental scale deltas.
                 # Typical values: -0.5 to +0.5 for moderate pinches
                 zoom_delta = e.value()
 
                 # Convert delta to zoom factor
-                # Use smaller multiplier for smoother feel (0.5x damping)
-                factor = 1.0 + (zoom_delta * 0.5)
+                # Match the native pinch scale.
+                factor = 1.0 + zoom_delta
 
                 # Apply incremental zoom
                 self._zoom_at_anchor(factor)
@@ -5252,6 +5252,9 @@ class ImageSubWindow(QWidget):
         # 1) Mouse wheel → zoom
         #    Keep Ctrl+wheel working, but also allow plain wheel zoom.
         if ev.type() == QEvent.Type.Wheel:
+            from setiastro.saspro.widgets.preview_gestures import pan_touchpad
+            if pan_touchpad(obj, ev):
+                return True
             # Try pixelDelta first (macOS trackpad gives smooth values)
             dy = ev.pixelDelta().y()
 
