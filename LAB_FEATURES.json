@@ -1,6 +1,6 @@
 {
   "purpose": "Combined local testing; do not submit this branch as an upstream PR",
-  "upstream_base": "e7186595ac0367272c9479364ef18c98f99f4039",
+  "upstream_base": "3b56c87db19bc03b3b418114905016b34a77bb5e",
   "features": [
     {
       "name": "Ranked command search and native macOS Help search",
@@ -9,10 +9,14 @@
     },
     {
       "name": "Unified tool previews, keyboard interactions and global touchpad navigation",
-      "provided_by": "feat/unified-tool-previews",
-      "commit": "06116bd1f60005ab4419c487a33445a4ee434572"
+      "provided_by": "feat/unified-tool-previews-v2",
+      "commit": "4a3b7a88b64d20b0f9c0fba6ed8f48be5901667d"
     }
   ],
   "qa": "Fork-only tests and CI are retained on this integration branch",
-  "update_policy": "Merge upstream dev and selected feature branches explicitly, validate, then push"
+  "update_policy": "Merge upstream dev and selected feature branches explicitly, validate, then push",
+  "upstream_release": {
+    "tag": "V2.0.1",
+    "commit": "cad2a04e11f19266970f2d46823011cc6c38d2a4"
+  }
 }

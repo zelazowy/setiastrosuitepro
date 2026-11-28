@@ -3,11 +3,13 @@
 These tests exercise QAction wiring, not AppKit's search field. The latter
 requires a manual test on macOS with the cocoa platform plugin.
 """
+import tempfile
 from types import SimpleNamespace
 from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 
 import pytest
+from PyQt6.QtCore import QSettings
 from PyQt6.QtGui import QAction
 from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import QApplication, QMainWindow, QWidgetAction
@@ -29,10 +31,16 @@ _spec.loader.exec_module(menu_mixin)
 class MenuWindow(menu_mixin.MenuMixin, QMainWindow):
     def __init__(self):
         super().__init__()
+        self._settings_dir = tempfile.TemporaryDirectory(prefix="sas-menu-qa-")
+        self.settings = QSettings(str(Path(self._settings_dir.name) / "settings.ini"), QSettings.Format.IniFormat)
+        self._start_panel = None
         self.group = None
         self.palette_requests = 0
         self.scriptman = SimpleNamespace(rebuild_menu=lambda menu: None)
         self.shortcuts = SimpleNamespace(clear=lambda: None)
+
+    def _ensure_toolbar_mode_actions(self):
+        return []
 
     def _rebuild_recent_menus(self):
         pass
@@ -45,6 +53,7 @@ class MenuWindow(menu_mixin.MenuMixin, QMainWindow):
         # objects and the production menu-building and synchronization code.
         if (
             name.startswith("act_")
+            or name.startswith("_act_")
             or name.startswith("actCosmic")
             or name in ("actAberrationAI", "actSyQonTools")
         ):
@@ -81,7 +90,7 @@ def test_help_registration_skips_non_cocoa_platforms(qapp):
 
 @pytest.mark.parametrize("platform", ["darwin", "win32", "linux"])
 def test_menus_and_roles(qapp, monkeypatch, platform):
-    monkeypatch.setattr(menu_mixin, "sys", SimpleNamespace(platform=platform))
+    monkeypatch.setattr("setiastro.saspro.gui.macos_help.use_native_menu_bar", lambda settings: platform == "darwin")
     window = MenuWindow()
     window._init_menubar()
     help_menu = _menu(window, "&Help" if platform == "darwin" else "&About")
