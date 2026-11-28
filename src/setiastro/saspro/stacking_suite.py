@@ -7132,6 +7132,14 @@ class SplitPreviewWidget(QWidget):
         self._panning        = False
         self.setCursor(Qt.CursorShape.OpenHandCursor)
 
+    def pan_by(self, delta):
+        self._offset += delta
+        self._fit_mode = False
+        self.update()
+
+    def zoom_by(self, factor):
+        self._zoom_by(factor, self.rect().center())
+
     def wheelEvent(self, ev):
         dy = ev.pixelDelta().y()
         if dy == 0:

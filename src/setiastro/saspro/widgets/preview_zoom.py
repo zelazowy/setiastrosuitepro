@@ -6,7 +6,7 @@ from PyQt6 import sip
 from PyQt6.QtCore import QEvent, QKeyCombination, QTimer, Qt
 from PyQt6.QtGui import QAction, QIcon, QKeySequence
 from PyQt6.QtWidgets import (
-    QAbstractButton, QApplication, QBoxLayout, QHBoxLayout, QLabel,
+    QAbstractButton, QAbstractScrollArea, QApplication, QBoxLayout, QHBoxLayout, QLabel,
     QToolButton, QWidget,
 )
 
@@ -22,7 +22,7 @@ class PreviewZoomBar(QWidget):
     _sequence = itertools.count()
 
     def __init__(self, host, viewport, *, zoom_in, zoom_out, actual, fit,
-                 scale, reduced=None, ctrl_wheel=False, buttons=None):
+                 scale, reduced=None, ctrl_wheel=False, buttons=None, pinch_zoom=None):
         super().__init__(host)
         self._instances.add(self)
         self._order = next(self._sequence)
@@ -34,6 +34,7 @@ class PreviewZoomBar(QWidget):
         self._scale = scale
         self._reduced = reduced
         self._ctrl_wheel = ctrl_wheel
+        self._pinch_zoom = pinch_zoom
         self._fit_mode = True
         self._fit_pending = False
         self.actions_by_name = {}
@@ -163,7 +164,7 @@ class PreviewZoomBar(QWidget):
     @classmethod
     def replace(cls, host, viewport, *, buttons, scale, actual=None,
                 reduced=None, ctrl_wheel=False, zoom_in=None, zoom_out=None,
-                fit=None):
+                fit=None, pinch_zoom=None):
         """Replace a legacy zoom row, retaining its buttons and signal wiring.
 
         ``buttons`` maps action names to existing QAbstractButtons.
@@ -221,7 +222,7 @@ class PreviewZoomBar(QWidget):
         bar = cls(host, viewport, zoom_in=callbacks['in'],
                   zoom_out=callbacks['out'], actual=callbacks['actual'],
                   fit=callbacks['fit'], scale=scale, reduced=reduced,
-                  ctrl_wheel=ctrl_wheel, buttons=buttons)
+                  ctrl_wheel=ctrl_wheel, buttons=buttons, pinch_zoom=pinch_zoom)
         # Zoom rows are box layouts; keep unrelated controls in the same row.
         target.insertWidget(index, bar)
         return bar
@@ -344,8 +345,14 @@ class PreviewZoomBar(QWidget):
                     return True
         inside = (isinstance(obj, QWidget)
                   and any(not sip.isdeleted(viewport)
-                          and (obj is viewport or viewport.isAncestorOf(obj))
+                          and (obj is viewport or viewport.isAncestorOf(obj)
+                               or (isinstance(obj, QAbstractScrollArea)
+                                   and obj.viewport() is viewport))
                           for viewport in self._viewports))
+        if inside and event.type() in (QEvent.Type.Wheel, QEvent.Type.NativeGesture):
+            from .preview_gestures import handle_preview_gesture
+            if handle_preview_gesture(self, obj, event):
+                return True
         if inside and event.type() in (QEvent.Type.MouseButtonPress,
                                        QEvent.Type.FocusIn):
             self._activate()

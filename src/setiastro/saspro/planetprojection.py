@@ -3252,7 +3252,8 @@ class PlanetDiskAdjustDialog(QDialog):
         self.btn_zoom_100.clicked.connect(lambda: self._set_preview_zoom(0.0))
 
         # preview label
-        self.preview = QLabel(self)
+        from setiastro.saspro.widgets.preview_gestures import PannablePreviewLabel
+        self.preview = PannablePreviewLabel(self)
         self.preview.setMinimumSize(780, 420)
         self.preview.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.preview.setStyleSheet("background:#111; border:1px solid #333;")
@@ -3405,6 +3406,8 @@ class PlanetDiskAdjustDialog(QDialog):
         self.btn_ok.clicked.connect(self.accept)
         self.btn_cancel.clicked.connect(self.reject)
 
+        self.preview.panChanged.connect(self._compute_fit_transform)
+
         self.zoom_bar = PreviewZoomBar.replace(
             self,
             self.preview,
@@ -3415,6 +3418,7 @@ class PlanetDiskAdjustDialog(QDialog):
                 'fit': self.btn_zoom_fit,
             },
             scale=lambda: getattr(self, '_scale', 1.0),
+            pinch_zoom=self._step_preview_zoom,
         )
 
     # ---------- coordinate helpers ----------
@@ -3520,8 +3524,8 @@ class PlanetDiskAdjustDialog(QDialog):
         draw_h = self.H * self._scale
 
         # offsets in LABEL coords (letterboxing)
-        self._offx = 0.5 * (pw - draw_w)
-        self._offy = 0.5 * (ph - draw_h)
+        self._offx = 0.5 * (pw - draw_w) + self.preview.pan_offset.x()
+        self._offy = 0.5 * (ph - draw_h) + self.preview.pan_offset.y()
 
         # ALSO store pixmap-space scale after scaling
         # (pixmap is the scaled-to-fit image)
@@ -3556,6 +3560,7 @@ class PlanetDiskAdjustDialog(QDialog):
         fit = min(self.preview.width() / self.W,
                   self.preview.height() / self.H)
         if z == 1.0:
+            self.preview.reset_pan()
             self._manual_preview_scale = None
         else:
             self._manual_preview_scale = 1.0 if z == 0.0 else fit * z
@@ -3956,7 +3961,8 @@ class PlanetProjectionPreviewDialog(QDialog):
         self.btn_img_reset.clicked.connect(self._reset_img_view)
 
         # Preview label
-        self.preview = QLabel(self)
+        from setiastro.saspro.widgets.preview_gestures import PannablePreviewLabel
+        self.preview = PannablePreviewLabel(self)
         self.preview.setMinimumSize(900, 520)
         self.preview.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.preview.setStyleSheet("background:#111; border:1px solid #333;")
@@ -3976,6 +3982,7 @@ class PlanetProjectionPreviewDialog(QDialog):
                 'fit': self.btn_zoom_fit,
             },
             scale=lambda: self._display_scale(),
+            pinch_zoom=self._step_display_zoom,
         )
 
     def _display_scale(self):
@@ -3998,6 +4005,8 @@ class PlanetProjectionPreviewDialog(QDialog):
         self._refresh_display_zoom()
 
     def set_zoom(self, z: float):
+        if z == 1.0:
+            self.preview.reset_pan()
         self._preview_zoom = float(z)
         self._manual_display_scale = (None if z == 1.0
                                       else 1.0 if z == 0.0

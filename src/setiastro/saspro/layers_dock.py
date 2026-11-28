@@ -260,6 +260,14 @@ class _PreviewCanvas(QWidget):
         if not self._near_split(int(ev.position().x())):
             self.reset_view()
 
+    def pan_by(self, delta):
+        self._offset += delta
+        self._fit_mode = False
+        self.update()
+
+    def zoom_by(self, factor):
+        self._zoom_around(factor, self.rect().center())
+
     def wheelEvent(self, ev):
         dy = ev.pixelDelta().y() or ev.angleDelta().y()
         if dy == 0:

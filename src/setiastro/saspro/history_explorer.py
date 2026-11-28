@@ -1080,6 +1080,7 @@ class HistoryImagePreview(QWidget):
             slider_widget,
             buttons={'out': b_out, 'in': b_in, 'fit': b_fit, 'actual': b_1},
             scale=lambda: slider_widget.zoom,
+            pinch_zoom=lambda factor: slider_widget.set_zoom(slider_widget.zoom * factor),
         )
 
         win.zoom_bar.enable_canvas_comparison(slider_widget)
@@ -1275,6 +1276,11 @@ class ComparisonSlider(QWidget):
 
     def _set_div(self, x):
         self.slider_pos = min(max(x / max(1, self.width()), 0.0), 1.0); self.update()
+
+    def pan_by(self, delta):
+        self.pan_x += delta.x()
+        self.pan_y += delta.y()
+        self.update()
 
     def wheelEvent(self, ev):
         if ev.modifiers() & Qt.KeyboardModifier.ControlModifier:

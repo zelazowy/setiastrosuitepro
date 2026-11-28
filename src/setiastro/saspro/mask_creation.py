@@ -396,6 +396,7 @@ class LivePreviewDialog(QDialog):
             buttons={'out': b_out, 'in': b_in, 'fit': b_fit},
             actual=lambda: self._view.set_zoom(1.0),
             scale=lambda: self._view._zoom,
+            pinch_zoom=lambda factor: self._view.set_zoom(self._view._zoom * factor),
         )
 
     # ── public API ────────────────────────────────────────────────────────────
@@ -906,6 +907,7 @@ class MaskPreviewDialog(QDialog):
             buttons={'out': b_out, 'in': b_in, 'fit': b_fit},
             actual=lambda: self._view.set_zoom(1.0),
             scale=lambda: self._view._zoom,
+            pinch_zoom=lambda factor: self._view.set_zoom(self._view._zoom * factor),
         )
 
     def _make_pixmap(self, mask01: np.ndarray) -> QPixmap:
@@ -1361,6 +1363,7 @@ class MaskCreationDialog(QDialog):
             buttons={'out': z_out, 'in': z_in, 'fit': z_fit},
             actual=lambda: self.canvas.set_zoom(1.0),
             scale=lambda: abs(self.canvas.transform().m11()),
+            pinch_zoom=lambda factor: self.canvas.set_zoom(self.canvas._zoom * factor),
         )
 
     def _on_mask_type_changed(self, mask_type: str):
