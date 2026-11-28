@@ -27,6 +27,8 @@ from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.shortcuts import PresetDragHandle
 from setiastro.saspro.resources import get_icon_path
 from setiastro.saspro.thread_keeper import start_owned_thread
+from setiastro.saspro.widgets.factory_reset import (
+    make_reset_button, snapshot_controls, restore_controls)
 
 _ROTATION_CURSOR = None
 
@@ -1015,7 +1017,7 @@ class OverlapPanel(QWidget):
 
         # ── header ──────────────────────────────────────────────────────────
         hdr = QHBoxLayout()
-        self.lbl_title = QLabel("<b>Multi-Image Overlap</b>")
+        self.lbl_title = QLabel(self.tr("<b>Multi-Image Overlap</b>"))
         hdr.addWidget(self.lbl_title)
         hdr.addStretch(1)
         root.addLayout(hdr)
@@ -1025,7 +1027,7 @@ class OverlapPanel(QWidget):
 
         # ── blend mode ──────────────────────────────────────────────────────
         blend_row = QHBoxLayout()
-        blend_row.addWidget(QLabel("Blend:"))
+        blend_row.addWidget(QLabel(self.tr("Blend:")))
         self.cmb_blend = QComboBox()
         self.cmb_blend.addItems(_BLEND_MODES)
         self.cmb_blend.setCurrentText("Screen")
@@ -1033,12 +1035,12 @@ class OverlapPanel(QWidget):
         root.addLayout(blend_row)
 
         # ── colorize toggle ─────────────────────────────────────────────────
-        self.chk_colorize = QCheckBox("Colorize images (blue / red / green / …)")
+        self.chk_colorize = QCheckBox(self.tr("Colorize images (blue / red / green / …)"))
         self.chk_colorize.setChecked(False)
         self.chk_colorize.setToolTip(
-            "Tint each image a distinct hue before blending.\n"
+            self.tr("Tint each image a distinct hue before blending.\n"
             "Overlap regions converge toward white/grey; frame edges\n"
-            "show their assigned color — makes coverage gaps obvious."
+            "show their assigned color — makes coverage gaps obvious.")
         )
         root.addWidget(self.chk_colorize)
 
@@ -1055,14 +1057,14 @@ class OverlapPanel(QWidget):
         root.addWidget(self.scroll, 1)
 
         # ── action buttons ──────────────────────────────────────────────────
-        self.btn_refresh = QPushButton("Refresh Image List")
-        self.btn_apply   = QPushButton("Apply Composite Preview")
+        self.btn_refresh = QPushButton(self.tr("Refresh Image List"))
+        self.btn_apply   = QPushButton(self.tr("Apply Composite Preview"))
         self.btn_apply.setCheckable(True)
         self.btn_apply.setToolTip(
-            "Toggle composite preview on the canvas.\n"
-            "The crop rectangle and Apply/Batch buttons still work normally."
+            self.tr("Toggle composite preview on the canvas.\n"
+            "The crop rectangle and Apply/Batch buttons still work normally.")
         )
-        self.btn_clear   = QPushButton("Back to Single Image")
+        self.btn_clear   = QPushButton(self.tr("Back to Single Image"))
         self.btn_clear.setEnabled(False)
 
         root.addWidget(self.btn_refresh)
@@ -1308,7 +1310,7 @@ class OverlapPanel(QWidget):
                     or meta.get("file_path")
                     or getattr(doc, "title", None)
                     or getattr(doc, "filename", None)
-                    or "Untitled"
+                    or self.tr("Untitled")
                 )
                 # if file_path, show just the basename
                 if title and os.path.sep in title:
@@ -1336,14 +1338,14 @@ class OverlapPanel(QWidget):
         self._composite_mode = bool(checked)
         self.btn_clear.setEnabled(self._composite_mode)
         self.btn_apply.setText(
-            "✓ Composite Active" if self._composite_mode else "Apply Composite Preview"
+            self.tr("✓ Composite Active") if self._composite_mode else self.tr("Apply Composite Preview")
         )
         self.composite_changed.emit()
 
     def _on_clear(self):
         self._composite_mode = False
         self.btn_apply.setChecked(False)
-        self.btn_apply.setText("Apply Composite Preview")
+        self.btn_apply.setText(self.tr("Apply Composite Preview"))
         self.btn_clear.setEnabled(False)
         self.composite_changed.emit()
 
@@ -1526,13 +1528,14 @@ class CropDialogPro(QDialog):
         self.btn_autostretch = QPushButton(self.tr("Toggle Autostretch"))
         self.btn_prev        = QPushButton(self.tr("Load Previous Crop"))
         self.btn_apply       = QPushButton(self.tr("Apply"))
+        self.btn_reset       = make_reset_button(self)
         self.btn_batch       = QPushButton(self.tr("Batch Crop (all open)"))
         self.btn_overlap     = QPushButton(self.tr("⊞ Multi-Image Overlap"))
         self.btn_overlap.setCheckable(True)
         self.btn_overlap.setToolTip(
-            "Open the multi-image overlap panel.\n"
+            self.tr("Open the multi-image overlap panel.\n"
             "Select which open images to composite together so you can\n"
-            "find the best shared crop region before applying."
+            "find the best shared crop region before applying.")
         )
         self.btn_close = QToolButton(); self.btn_close.setText(self.tr("Close"))
         # PI-style "new instance" grip (far left): drag to the canvas to mint a
@@ -1553,7 +1556,7 @@ class CropDialogPro(QDialog):
             btn_row.addSpacing(10)
         except Exception:
             self.preset_drag_handle = None
-        for b in (self.btn_autostretch, self.btn_prev, self.btn_apply,
+        for b in (self.btn_autostretch, self.btn_prev, self.btn_apply, self.btn_reset,
                   self.btn_batch, self.btn_overlap, self.btn_close):
             btn_row.addWidget(b)
         # small in-app documentation button at the far right (across the dialog
@@ -1577,6 +1580,7 @@ class CropDialogPro(QDialog):
         self.btn_autostretch.clicked.connect(self._toggle_autostretch)
         self.btn_prev.clicked.connect(self._load_previous)
         self.btn_apply.clicked.connect(self._apply_one)
+        self.btn_reset.clicked.connect(self._reset_to_factory)
         self.btn_batch.clicked.connect(self._apply_batch)
         self.btn_overlap.clicked.connect(self._toggle_overlap_panel)
         self.btn_close.clicked.connect(self.close)
@@ -1586,6 +1590,15 @@ class CropDialogPro(QDialog):
         self._update_margin_spin_ranges()
         self.resize(1100, 720)
         self._deferred_fit()
+        # Factory settings: aspect ratio and the overlap blend / colorize.
+        # The crop box itself (margins, angle) is the user's selection on this
+        # image and stays; so do the overlap image picks and preview toggles.
+        self._factory = snapshot_controls(self, exclude=(
+            self.sb_top, self.sb_right, self.sb_bottom, self.sb_left, self.sb_angle,
+            self.btn_overlap, self._overlap_panel.btn_apply, self._overlap_panel.scroll))
+
+    def _reset_to_factory(self):
+        restore_controls(self._factory)
 
         self.zoom_bar = PreviewZoomBar.replace(
             self,
@@ -1972,9 +1985,9 @@ class CropDialogPro(QDialog):
 
     def _on_ar_changed(self, txt: str):
         if not self._rect_item: return
-        if txt == "Free":
+        if txt in (self.tr("Free"), "Free"):
             ar = None
-        elif txt == "Original":
+        elif txt in (self.tr("Original"), "Original"):
             ar = self._orig_w / self._orig_h
         else:
             a, b = map(float, txt.split(":")); ar = a / b

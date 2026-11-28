@@ -43,7 +43,7 @@ from PyQt6.QtWidgets import QToolBar, QDockWidget, QApplication, QToolButton
 
 # Fallback glyph size if the toolbar icon-size setting can't be read. The live
 # size follows QSettings "toolbar/icon_size" via _rail_icon_size().
-_RAIL_ICON_PX = 24
+_RAIL_ICON_PX = 20
 
 # edge -> Qt toolbar area (where the rail itself lives)
 _RAIL_AREAS = {
@@ -92,8 +92,11 @@ _PANEL_ICON_FILES: dict[str, str] = {
     "StatusLogDock":       "stackingpanel",   # "Stacking Log"
     "WindowShelfDock":     "minimizedpanel",  # "Minimized Views"
     "MinimapDock":         "minimappanel",
-    # System Log and Command Search have no stable objectName here; matched by
-    # title below.
+    # Titles are translated, so the title keywords below only match in
+    # English; these two are matched by objectName too.
+    "SystemLogDock":       "systempanel",     # "System Log"
+    "CommandSearchDock":   "searchpanel",     # "Command Search"
+    # Other docks without a stable objectName are matched by title below.
 }
 
 # Fallback for docks whose objectName we can't rely on: first title substring
@@ -271,6 +274,15 @@ class DockRailMixin:
         for edge, area in _RAIL_AREAS.items():
             self._make_rail(edge, area)
 
+        self._assign_rails_by_plan()
+
+        self._refresh_all_rail_collapse_icons()
+        self._refresh_rail_visibility()
+
+    def _assign_rails_by_plan(self):
+        """Every panel's button on its planned rail (_DEFAULT_RAIL_PLAN), in
+        plan order; the rest on the edge their panel docks on. Used at startup
+        and by Reset to Factory Layout, so a reset matches a new install."""
         for edge, attr in _DEFAULT_RAIL_PLAN:
             dock = getattr(self, attr, None)
             if isinstance(dock, QDockWidget):
@@ -288,9 +300,6 @@ class DockRailMixin:
             edge = self._edge_for_dock(dock) or "bottom"
             self._assign_dock_to_rail(dock, edge)
             assigned.add(key)
-
-        self._refresh_all_rail_collapse_icons()
-        self._refresh_rail_visibility()
 
     def _repaint_dock_rail_icons(self):
         """Rebuild painted glyphs + rail stylesheets. Call this from your theme
@@ -318,9 +327,9 @@ class DockRailMixin:
             if s is None:
                 from PyQt6.QtCore import QSettings
                 s = QSettings()
-            n = int(s.value("toolbar/icon_size", 24, type=int))
+            n = int(s.value("toolbar/icon_size", 20, type=int))
         except Exception:
-            n = 24
+            n = 20
         return max(16, min(64, n))
 
     def _apply_rail_icon_size(self):

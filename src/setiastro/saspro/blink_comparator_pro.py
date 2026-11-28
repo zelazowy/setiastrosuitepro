@@ -57,6 +57,8 @@ from setiastro.saspro.cosmicclarity_engines.satellite_engine import (
 from setiastro.saspro.legacy.numba_utils import debayer_raw_fast, debayer_fits_fast
 from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.help_support import make_help_button
+from setiastro.saspro.widgets.factory_reset import (
+    make_reset_button, snapshot_controls, restore_controls)
 
 from setiastro.saspro.star_metrics import measure_stars_sep
 from setiastro.saspro.blink_fast_read import (
@@ -767,61 +769,58 @@ class MetricsPanel(QWidget):
         self._show_guides = bool(on)
 
         if not self._show_guides:
-            # ✅ hide immediately
-            if hasattr(self, "median_lines"):
-                for ln in self.median_lines:
-                    ln.hide()
-            if hasattr(self, "sigma_lines"):
-                for lo, hi in self.sigma_lines:
-                    lo.hide()
-                    hi.hide()
-                for lo, hi in self.sigma2_lines:
-                    lo.hide(); hi.hide()
-                for lo, hi in self.sigma1_lines:
-                    lo.hide(); hi.hide()                    
+            for m in range(len(self.median_lines)):
+                self._hide_guides(m)
             return
 
-        # ✅ turning ON: recompute/restore based on what’s currently plotted
+        # turning ON: recompute/restore based on what's currently plotted
         self._refresh_guides_from_current_plot()
 
     def _refresh_guides_from_current_plot(self):
         """Recompute/position guide lines using current plot data (if any)."""
-        if not getattr(self, "_show_guides", True):
-            return
-        if not hasattr(self, "median_lines") or not hasattr(self, "sigma_lines"):
-            return
-        # Use the scatter data already in each panel
         for m, scat in enumerate(self.scats):
-            x, y = scat.getData()[:2]
-            if y is None or len(y) == 0:
-                self.median_lines[m].hide()
-                lo, hi = self.sigma_lines[m]
+            y = scat.getData()[1]
+            self._position_guides(m, [] if y is None else y)
+
+    def _sigma_bands(self, m):
+        """(k, (lo_line, hi_line)) for the ±1σ/2σ/3σ guides of panel m."""
+        return ((3.0, self.sigma_lines[m]),
+                (2.0, self.sigma2_lines[m]),
+                (1.0, self.sigma1_lines[m]))
+
+    def _hide_guides(self, m):
+        self.median_lines[m].hide()
+        for _k, (lo, hi) in self._sigma_bands(m):
+            lo.hide(); hi.hide()
+
+    def _position_guides(self, m, y):
+        """Median and ±1σ/2σ/3σ lines for panel m from the values it shows.
+
+        y is exactly what the panel plots: the whole set on "All", one
+        filter's frames on a filter view. All seven lines move together --
+        the 1σ/2σ pairs used to be set only on open/refresh, so after
+        picking a filter they still showed the whole set's statistics.
+        """
+        if not self._show_guides:
+            self._hide_guides(m)
+            return
+        med, sig = self._median_and_robust_sigma(np.asarray(y, dtype=np.float32))
+        if not np.isfinite(med):
+            self._hide_guides(m)
+            return
+        mline = self.median_lines[m]
+        mline.setPos(med); mline.show()
+
+        if not (np.isfinite(sig) and sig > 0):
+            for _k, (lo, hi) in self._sigma_bands(m):
                 lo.hide(); hi.hide()
-                continue
-
-            med, sig = self._median_and_robust_sigma(np.asarray(y, dtype=np.float32))
-            mline = self.median_lines[m]
-            lo_ln, hi_ln = self.sigma_lines[m]
-
-            if np.isfinite(med):
-                mline.setPos(med); mline.show()
-            else:
-                mline.hide()
-
-            if np.isfinite(med) and np.isfinite(sig) and sig > 0:
-                # 3σ (existing)
-                lo_ln.setPos(med - 3.0 * sig); hi_ln.setPos(med + 3.0 * sig)
-                lo_ln.show(); hi_ln.show()
-                # 2σ
-                lo2, hi2 = self.sigma2_lines[m]
-                lo2.setPos(med - 2.0 * sig); hi2.setPos(med + 2.0 * sig)
-                lo2.show(); hi2.show()
-                # 1σ
-                lo1, hi1 = self.sigma1_lines[m]
-                lo1.setPos(med - 1.0 * sig); hi1.setPos(med + 1.0 * sig)
-                lo1.show(); hi1.show()
-            else:
-                lo_ln.hide(); hi_ln.hide()
+            return
+        for k, (lo, hi) in self._sigma_bands(m):
+            lo_v = med - k * sig
+            if m == 3:                       # star count cannot go below 0
+                lo_v = max(0.0, lo_v)
+            lo.setPos(lo_v); hi.setPos(med + k * sig)
+            lo.show(); hi.show()
 
 
     @staticmethod
@@ -1324,18 +1323,9 @@ class MetricsPanel(QWidget):
                 pw.getPlotItem().getViewBox().update()
                 pw.repaint()
 
-            # ✅ hide guides too
-            if hasattr(self, "median_lines"):
-                for ln in self.median_lines:
-                    ln.hide()
-            if hasattr(self, "sigma_lines"):
-                for lo, hi in self.sigma_lines:
-                    lo.hide()
-                    hi.hide()
-                for lo, hi in self.sigma2_lines:
-                    lo.hide(); hi.hide()
-                for lo, hi in self.sigma1_lines:
-                    lo.hide(); hi.hide()                    
+            # hide guides too
+            for m in range(len(self.median_lines)):
+                self._hide_guides(m)
             return
 
         # compute & cache on first call or new image list
@@ -1370,39 +1360,11 @@ class MetricsPanel(QWidget):
             ]
             scat.setData(x=x, y=y, brush=brushes, pen=pg.mkPen(None), size=8)
 
-            # --- update dashed reference lines (median + ±3σ) ---
-            if getattr(self, "_show_guides", True):
-                try:
-                    med, sig = self._median_and_robust_sigma(y)
-                    mline = self.median_lines[m]
-                    lo_ln, hi_ln = self.sigma_lines[m]
-
-                    if np.isfinite(med):
-                        mline.setPos(med)
-                        mline.show()
-                    else:
-                        mline.hide()
-
-                    if np.isfinite(med) and np.isfinite(sig) and sig > 0:
-                        lo = med - 3.0 * sig
-                        hi = med + 3.0 * sig
-                        if m == 3:
-                            lo = max(0.0, lo)
-                        lo_ln.setPos(lo); hi_ln.setPos(hi)
-                        lo_ln.show(); hi_ln.show()
-                    else:
-                        lo_ln.hide(); hi_ln.hide()
-                except Exception:
-                    if hasattr(self, "median_lines") and m < len(self.median_lines):
-                        self.median_lines[m].hide()
-                        a, b = self.sigma_lines[m]
-                        a.hide(); b.hide()
-            else:
-                # guides disabled -> force-hide
-                if hasattr(self, "median_lines") and m < len(self.median_lines):
-                    self.median_lines[m].hide()
-                    a, b = self.sigma_lines[m]
-                    a.hide(); b.hide()
+            # --- dashed reference lines (median, ±1σ/2σ/3σ) from this subset ---
+            try:
+                self._position_guides(m, y)
+            except Exception:
+                self._hide_guides(m)
 
 
             # initialize threshold line once
@@ -1557,7 +1519,7 @@ class MetricsWindow(QWidget):
         instr.setWordWrap(True)
         instr.setStyleSheet("color: #ccc; font-size: 12px;")
         vbox.addWidget(instr)
-        self.chk_guides = QCheckBox(self.tr("Show median and ±3σ guides"), self)
+        self.chk_guides = QCheckBox(self.tr("Show median and ±1σ/2σ/3σ guides"), self)
         self.chk_guides.setChecked(True)  # default on
         self.chk_guides.toggled.connect(self._on_toggle_guides)
         vbox.addWidget(self.chk_guides)
@@ -1945,7 +1907,7 @@ class _BlinkZoomPanel(QWidget):
 
         # Toolbar row
         ctrl = QHBoxLayout()
-        lbl = QLabel("Zoom:")
+        lbl = QLabel(self.tr("Zoom:"))
         lbl.setStyleSheet("font-size: 11px;")
         ctrl.addWidget(lbl)
 
@@ -1957,10 +1919,10 @@ class _BlinkZoomPanel(QWidget):
         ctrl.addWidget(self.factor_combo)
         ctrl.addStretch(1)
 
-        self.lock_btn = QPushButton("🔒 Lock")
+        self.lock_btn = QPushButton(self.tr("🔒 Lock"))
         self.lock_btn.setCheckable(True)
         self.lock_btn.setFixedWidth(64)
-        self.lock_btn.setToolTip("Lock zoom position (stop following mouse)")
+        self.lock_btn.setToolTip(self.tr("Lock zoom position (stop following mouse)"))
         self.lock_btn.setStyleSheet("font-size: 10px; padding: 2px 4px;")
         ctrl.addWidget(self.lock_btn)
         layout.addLayout(ctrl)
@@ -2133,11 +2095,10 @@ class BlinkTab(QWidget):
         except Exception:
             self.aggressive_stretch_enabled = False
 
-        try:
-            _fps = float(_s.value("blink/play_fps", 1.0, type=float))
-        except Exception:
-            _fps = 1.0
-        self.play_fps = max(0.1, min(10.0, _fps))
+        # Factory playback speed; the saved one (like the saved load scale,
+        # Frames mode, CFA colour and Sat mode) is applied after the factory
+        # snapshot, in _load_saved_options().
+        self.play_fps = 1.0
 
         try:
             self._auto_fit = bool(_s.value("blink/auto_fit", False, type=bool))
@@ -2160,14 +2121,16 @@ class BlinkTab(QWidget):
         # pixels live in this cache, keyed by file path. None in PreLoad mode.
         self._stream_cache: Optional[FrameCache] = None
         self._stream_dir = 1            # +1 forward, -1 back; drives prefetch
-        try:
-            self._stream_mode = bool(
-                _s.value("blink/stream", False, type=bool))
-        except Exception:
-            self._stream_mode = False
+        self._stream_mode = False       # factory; saved choice in _load_saved_options
 
         self.initUI()
         self.init_shortcuts()
+        # Factory = as built. The preview stretch, zoom panel, zoom-panel
+        # controls and the Show filter are view state.
+        self._factory = snapshot_controls(self, exclude=(
+            self.aggressive_button, self.zoom_panel_btn, self._zoom_panel,
+            self.tree_filter_combo))
+        self._load_saved_options(_s)
 
         # Sync the aggressive-stretch button to the restored flag so the
         # UI matches what we'll actually render.
@@ -2179,6 +2142,57 @@ class BlinkTab(QWidget):
             pass
 
         self._geom_restored = False  # <- NEW
+
+    def _load_saved_options(self, s):
+        """Saved options, applied after the factory snapshot. Each default
+        is the control's factory value as built."""
+        try:
+            fps = float(s.value("blink/play_fps", self.play_fps, type=float))
+            self.speed_spin.setValue(max(0.1, min(10.0, fps)))
+        except Exception:
+            pass
+        try:
+            saved_scale = int(s.value("blink/load_scale", self._load_scale, type=int))
+            self._load_scale = saved_scale
+            for btn in self._res_group.buttons():
+                if btn.property("scale") == saved_scale:
+                    btn.setChecked(True)
+                    break
+        except Exception:
+            pass
+        try:
+            self.rb_stream.setChecked(
+                bool(s.value("blink/stream", self._stream_mode, type=bool)))
+        except Exception:
+            pass
+        try:
+            self.chk_cfa_color.setChecked(bool(s.value(
+                "blink/cfa_color", self.chk_cfa_color.isChecked(), type=bool)))
+        except Exception:
+            pass
+        try:
+            _mi = self.sat_mode_combo.findData(s.value(
+                "blink/sat_detect_mode", self.sat_mode_combo.currentData(), type=str))
+            if _mi >= 0:
+                self.sat_mode_combo.setCurrentIndex(_mi)
+        except Exception:
+            pass
+
+    def _reset_to_factory(self):
+        """Loading, playback and satellite-detection options back to their
+        defaults. Loaded frames, flags and the view are left alone."""
+        if not self.sat_detect_btn.isEnabled():
+            return                      # satellite detection is running
+        restore_controls(self._factory)
+        # The load-scale radios only report user clicks (buttonClicked).
+        btn = self._res_group.checkedButton()
+        if btn is not None:
+            self._load_scale = btn.property("scale")
+            QSettings().setValue("blink/load_scale", self._load_scale)
+        # The wrench dialog's settings (edge exclusion, workers).
+        s = QSettings()
+        s.remove("blink/sat_edge_exclusion_px")
+        s.remove("blink/sat_detect_workers")
 
     # ------------------------------------------------------------------
     # Stream mode: demand loading
@@ -2627,6 +2641,13 @@ class BlinkTab(QWidget):
         self._save_main_splitter_state()
         self._save_tree_header_state()
         self._shutdown_stream_cache()
+        # These would index the released loaded_images if they fired before
+        # the window is deleted (it can outlive the close by a modal loop).
+        for _t in ("playback_timer", "_pending_preview_timer"):
+            try:
+                getattr(self, _t).stop()
+            except Exception:
+                pass
 
         try:
             if self.metrics_window is not None:
@@ -2747,13 +2768,7 @@ class BlinkTab(QWidget):
             self._res_group.addButton(rb)
             res_layout.addWidget(rb)
 
-        saved_scale = int(QSettings().value("blink/load_scale", 1, type=int))
-        self._load_scale = saved_scale
-        for btn in self._res_group.buttons():
-            if btn.property("scale") == saved_scale:
-                btn.setChecked(True)
-                break
-
+        # The saved scale is applied in _load_saved_options.
         # NOW connect — lambda only fires on user clicks, not setChecked
         self._res_group.buttonClicked.connect(
             lambda btn: (
@@ -2815,11 +2830,7 @@ class BlinkTab(QWidget):
             "\n"
             "Mono frames are unaffected either way. Takes effect on the next\n"
             "load, like the resolution buttons above."))
-        try:
-            self.chk_cfa_color.setChecked(
-                bool(QSettings().value("blink/cfa_color", True, type=bool)))
-        except Exception:
-            self.chk_cfa_color.setChecked(True)
+        self.chk_cfa_color.setChecked(True)     # saved choice: _load_saved_options
         self.chk_cfa_color.toggled.connect(
             lambda on: QSettings().setValue("blink/cfa_color", bool(on)))
         left_layout.addWidget(self.chk_cfa_color)
@@ -2851,14 +2862,7 @@ class BlinkTab(QWidget):
             "in the preview so you can see exactly where it is. Significantly slower, especially on frames\n"
             "that actually contain trails."
         ))
-        try:
-            saved_mode = QSettings().value("blink/sat_detect_mode", "fast", type=str) or "fast"
-        except Exception:
-            saved_mode = "fast"
-        _mi = self.sat_mode_combo.findData(saved_mode)
-        if _mi < 0:
-            _mi = 0
-        self.sat_mode_combo.setCurrentIndex(_mi)
+        # Factory = Fast (index 0); the saved mode: _load_saved_options.
         self.sat_mode_combo.currentIndexChanged.connect(self._on_sat_mode_changed)
         sat_row.addWidget(self.sat_mode_combo)
 
@@ -3137,6 +3141,9 @@ class BlinkTab(QWidget):
         self.zoom_panel_btn.setFixedWidth(110)
         self.zoom_panel_btn.clicked.connect(self._toggle_zoom_panel)
         zoom_controls_layout.addWidget(self.zoom_panel_btn)
+        self.btn_reset = make_reset_button(self)
+        self.btn_reset.clicked.connect(self._reset_to_factory)
+        zoom_controls_layout.addWidget(self.btn_reset)
         self.btn_doc_help = make_help_button("blink", self)
         zoom_controls_layout.addWidget(self.btn_doc_help)
         self.scroll_area = QScrollArea(self)
@@ -3728,6 +3735,7 @@ class BlinkTab(QWidget):
 
         using_imageio = (backend == "imageio-ffmpeg")
         frames_written = 0
+        window_closed = False
 
         try:
             for i, idx in enumerate(order):
@@ -3762,11 +3770,24 @@ class BlinkTab(QWidget):
 
                 prog.setValue(i + 1)
                 QApplication.processEvents()
+                # The progress box is modeless: the Blink window can be closed
+                # from inside processEvents(), which releases loaded_images and
+                # may already have deleted the window (and prog with it).
+                if getattr(self, "_memory_released", False):
+                    window_closed = True
+                    break
         finally:
             try:
                 writer.close() if using_imageio else writer.release()
             except Exception:
                 pass
+
+        if window_closed:
+            try:
+                os.remove(out_path)       # a partial video is not an export
+            except Exception:
+                pass
+            return
 
         if prog.wasCanceled():
             try:
@@ -3794,8 +3815,8 @@ class BlinkTab(QWidget):
         layout.addWidget(QLabel(self.tr("Size:")), 0, 0)
         size_combo = QComboBox(dlg)
         size_combo.addItem("HD 1280×720", (1280, 720))
-        size_combo.addItem("Full HD 1920×1080", (1920, 1080))
-        size_combo.addItem("Square 1080×1080", (1080, 1080))
+        size_combo.addItem(self.tr("Full HD 1920×1080"), (1920, 1080))
+        size_combo.addItem(self.tr("Square 1080×1080"), (1080, 1080))
         size_combo.setCurrentIndex(0)
         layout.addWidget(size_combo, 0, 1)
 
@@ -3982,7 +4003,8 @@ class BlinkTab(QWidget):
 
     def _update_loaded_count_label(self, n: int):
         # pluralize nicely
-        self.loading_label.setText(self.tr("Loaded {0} image{1}.").format(n, 's' if n != 1 else ''))
+        self.loading_label.setText((self.tr("Loaded {0} image.") if n == 1
+                                    else self.tr("Loaded {0} images.")).format(n))
 
     def _apply_playback_interval(self, *_):
         # read from custom spin if present (support both .value() and .value attribute)
@@ -4877,13 +4899,11 @@ class BlinkTab(QWidget):
 
         QMessageBox.information(
             self, self.tr("Satellite Detection Complete"),
-            self.tr(
-                "Checked {0} image{1}.\n"
-                "{2} potential satellite trail{3} detected.\n"
-                "{4} could not be checked.\n"
-            ).format(ctx["n_images"], "s" if ctx["n_images"] != 1 else "",
-                     n_detected, "s" if n_detected != 1 else "",
-                     res["n_unknown"])
+            (self.tr("Checked {0} image.\n") if ctx["n_images"] == 1
+             else self.tr("Checked {0} images.\n")).format(ctx["n_images"])
+            + (self.tr("{0} potential satellite trail detected.\n") if n_detected == 1
+               else self.tr("{0} potential satellite trails detected.\n")).format(n_detected)
+            + self.tr("{0} could not be checked.\n").format(res["n_unknown"])
             + _art
             + self.tr(
                 "\nImages with trails are marked ⚠ in the Sat column.\n"
@@ -5061,13 +5081,11 @@ class BlinkTab(QWidget):
 
         QMessageBox.information(
             self, self.tr("Satellite Detection Complete"),
-            self.tr(
-                "Checked {0} image{1}.\n"
-                "{2} potential satellite trail{3} detected.\n"
-                "{4} could not be checked.\n"
-            ).format(n_images, "s" if n_images != 1 else "",
-                     n_pass2, "s" if n_pass2 != 1 else "",
-                     res["n_unknown"])
+            (self.tr("Checked {0} image.\n") if n_images == 1
+             else self.tr("Checked {0} images.\n")).format(n_images)
+            + (self.tr("{0} potential satellite trail detected.\n") if n_pass2 == 1
+               else self.tr("{0} potential satellite trails detected.\n")).format(n_pass2)
+            + self.tr("{0} could not be checked.\n").format(res["n_unknown"])
             + _art
             + self.tr(
                 "\nImages with trails are marked ⚠ in the Sat column and\n"
@@ -5744,6 +5762,7 @@ class BlinkTab(QWidget):
         mem_tripped = None
         mem_last_check = time.monotonic()
         futures = {}
+        window_closed = False
 
         # Make sure numba's threading layer is resolved & recorded before we
         # fan out — otherwise the lock's decision falls back to an OS guess
@@ -5814,6 +5833,15 @@ class BlinkTab(QWidget):
                         print(f"[WARN][Attempt {attempt}] Failed to load {path}: {e}")
                         failed.append(path)
 
+                    # The window can be closed from inside processEvents():
+                    # its frames were released (and its widgets may be gone).
+                    # Stop here -- loading on would refill the released window
+                    # and retry every remaining frame as "failed".
+                    if getattr(self, "_memory_released", False):
+                        window_closed = True
+                        executor.shutdown(wait=False, cancel_futures=True)
+                        break
+
                     # Throttled: virtual_memory() is a syscall and this loop
                     # runs once per frame.
                     _now = time.monotonic()
@@ -5828,6 +5856,10 @@ class BlinkTab(QWidget):
 
             if mem_tripped:
                 break
+            if window_closed:
+                completed.clear()
+                futures.clear()
+                return
 
             remaining = failed
             attempt += 1
@@ -5974,9 +6006,10 @@ class BlinkTab(QWidget):
         self.progress_bar.setValue(max(1, total))
         self._rebuild_tree_from_loaded()
         self.imagesChanged.emit(len(self.loaded_images))
-        self.loading_label.setText(self.tr(
-            "Streaming {0} frame{1} — frames load when you select them.").format(
-                len(self.loaded_images), 's' if len(self.loaded_images) != 1 else ''))
+        _n = len(self.loaded_images)
+        self.loading_label.setText(
+            (self.tr("Streaming {0} frame — frames load when you select them.") if _n == 1
+             else self.tr("Streaming {0} frames — frames load when you select them.")).format(_n))
 
         self._sync_metrics_after_list_change()
 
@@ -6639,8 +6672,8 @@ class BlinkTab(QWidget):
 
         self._sync_metrics_flags()
         QMessageBox.information(self, self.tr("Flag Satellite Detections"),
-            self.tr("Flagged {0} image{1} with satellite trails.").format(
-                flagged, "s" if flagged != 1 else ""))
+            (self.tr("Flagged {0} image with satellite trails.") if flagged == 1
+             else self.tr("Flagged {0} images with satellite trails.")).format(flagged))
 
     def remove_items_from_list(self):
         """Remove selected images from the blink session without touching files on disk."""
@@ -6937,7 +6970,7 @@ class BlinkTab(QWidget):
 
             # Avoid overwriting an existing file
             if os.path.exists(new_path):
-                failures.append((old_path, "target already exists"))
+                failures.append((old_path, self.tr("target already exists")))
                 continue
 
             try:
@@ -6969,7 +7002,8 @@ class BlinkTab(QWidget):
         # Also sync the metrics panel flags/colors
         self._sync_metrics_flags()
 
-        msg = self.tr("Renamed {0} flagged image{1}.").format(successes, 's' if successes != 1 else '')
+        msg = (self.tr("Renamed {0} flagged image.") if successes == 1
+               else self.tr("Renamed {0} flagged images.")).format(successes)
         if failures:
             msg += self.tr("\n\n{0} file(s) could not be renamed:").format(len(failures))
             for old, err in failures[:10]:  # don’t spam too hard
@@ -7070,7 +7104,8 @@ class BlinkTab(QWidget):
         self._after_list_changed()
         self._sync_metrics_flags()
 
-        msg = self.tr("Batch renamed {0} file{1}.").format(renamed, "s" if renamed != 1 else "")
+        msg = (self.tr("Batch renamed {0} file.") if renamed == 1
+               else self.tr("Batch renamed {0} files.")).format(renamed)
         if failures:
             msg += self.tr("\n\n{0} file(s) failed:").format(len(failures))
             for old, err in failures[:10]:

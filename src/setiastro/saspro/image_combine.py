@@ -25,6 +25,8 @@ from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.luminancerecombine import recombine_luminance_linear_scale as _recombine_luma_into_rgb
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.thread_keeper import start_owned_thread, thread_running
+from setiastro.saspro.widgets.factory_reset import (
+    make_reset_button, snapshot_controls, restore_controls)
 
 _LUMA_WEIGHTS = np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
 
@@ -253,7 +255,7 @@ class ImageCombineDialog(QDialog):
     """
     def __init__(self, main_window):
         super().__init__(main_window)
-        self.setWindowTitle("Image Combine")
+        self.setWindowTitle(self.tr("Image Combine"))
         self.setWindowFlag(Qt.WindowType.Window, True)
         import platform
         if platform.system() == "Darwin":
@@ -290,30 +292,30 @@ class ImageCombineDialog(QDialog):
 
         frm = QFormLayout()
         self.cbA = QComboBox(); self.cbB = QComboBox()
-        frm.addRow("Source A:", self.cbA)
-        frm.addRow("Source B:", self.cbB)
+        frm.addRow(self.tr("Source A:"), self.cbA)
+        frm.addRow(self.tr("Source B:"), self.cbB)
 
         row = QHBoxLayout()
-        row.addWidget(QLabel("Mode:"))
+        row.addWidget(QLabel(self.tr("Mode:")))
         self.cbMode = QComboBox()
         self.cbMode.addItems(["Average","Add","Subtract","Blend","Multiply","Divide","Screen","Overlay","Difference"])
         row.addWidget(self.cbMode, 1)
-        row.addWidget(QLabel("Opacity:"))
+        row.addWidget(QLabel(self.tr("Opacity:")))
         self.slAlpha = QSlider(Qt.Orientation.Horizontal); self.slAlpha.setRange(0,100); self.slAlpha.setValue(100)
         row.addWidget(self.slAlpha, 2)
         frm.addRow(row)
 
         # luma-only
-        self.chkLuma = QCheckBox("Combine luminance only (keep A’s color)")
+        self.chkLuma = QCheckBox(self.tr("Combine luminance only (keep A’s color)"))
         frm.addRow(self.chkLuma)
 
         # mask overlay
         mrow = QHBoxLayout()
-        self.chkOverlay = QCheckBox("Show mask overlay")
-        self.chkInvert  = QCheckBox("Invert mask")
+        self.chkOverlay = QCheckBox(self.tr("Show mask overlay"))
+        self.chkInvert  = QCheckBox(self.tr("Invert mask"))
         mrow.addWidget(self.chkOverlay)
         mrow.addWidget(self.chkInvert)
-        mrow.addWidget(QLabel("Overlay opacity:"))
+        mrow.addWidget(QLabel(self.tr("Overlay opacity:")))
         self.slOverlay = QSlider(Qt.Orientation.Horizontal); self.slOverlay.setRange(5,95); self.slOverlay.setValue(40)
         mrow.addWidget(self.slOverlay, 1)
         frm.addRow(mrow)
@@ -328,9 +330,9 @@ class ImageCombineDialog(QDialog):
         # zoom (themed)
         zrow = QHBoxLayout()
 
-        btnOut = themed_toolbtn("zoom-out", "Zoom Out")
-        btnFit = themed_toolbtn("zoom-fit-best", "Fit to Preview")
-        btnIn  = themed_toolbtn("zoom-in", "Zoom In")
+        btnOut = themed_toolbtn("zoom-out", self.tr("Zoom Out"))
+        btnFit = themed_toolbtn("zoom-fit-best", self.tr("Fit to Preview"))
+        btnIn  = themed_toolbtn("zoom-in", self.tr("Zoom In"))
 
         btnOut.clicked.connect(self._zoom_out)
         btnIn .clicked.connect(self._zoom_in)
@@ -349,8 +351,11 @@ class ImageCombineDialog(QDialog):
 
         # buttons
         btns = QDialogButtonBox()
-        self.btnApply = btns.addButton("Apply", QDialogButtonBox.ButtonRole.AcceptRole)
-        self.btnClose = btns.addButton("Close", QDialogButtonBox.ButtonRole.RejectRole)
+        self.btnApply = btns.addButton(self.tr("Apply"), QDialogButtonBox.ButtonRole.AcceptRole)
+        self.btnReset = make_reset_button(self)
+        btns.addButton(self.btnReset, QDialogButtonBox.ButtonRole.ActionRole)
+        self.btnReset.clicked.connect(self._reset_to_factory)
+        self.btnClose = btns.addButton(self.tr("Close"), QDialogButtonBox.ButtonRole.RejectRole)
         self.btnClose.clicked.connect(self.reject)
         self.btnApply.clicked.connect(self._commit)
         root.addWidget(btns)
@@ -375,6 +380,10 @@ class ImageCombineDialog(QDialog):
         self.chkInvert.toggled.connect(lambda *_: _save())
         self.slOverlay.sliderReleased.connect(_save)
         self._populate_docs()
+        # Factory defaults for Reset, before showEvent restores the saved
+        # state. Sources A/B and the mask overlay (view only) stay.
+        self._factory = snapshot_controls(self, exclude=(
+            self.cbA, self.cbB, self.chkOverlay, self.slOverlay))
         self._update_preview()
 
         self.zoom_bar = PreviewZoomBar.replace(
@@ -387,6 +396,12 @@ class ImageCombineDialog(QDialog):
 
     def _k(self, key: str) -> str:
         return f"{self._persist_prefix}/{key}"
+
+    def _reset_to_factory(self):
+        if thread_running(self._apply_thread):
+            return
+        restore_controls(self._factory)
+        self._save_ui_state()       # the opacity slider saves only on release
 
     def _save_ui_state(self):
         # Don't save while we are initializing/restoring or before first show
@@ -578,11 +593,11 @@ class ImageCombineDialog(QDialog):
         imgA = getattr(A, "image", None); imgB = getattr(B, "image", None)
         if imgA is None or imgB is None: return
         if imgA.shape[:2] != imgB.shape[:2]:
-            self.lbl.setText("Images must be the same size.")
+            self.lbl.setText(self.tr("Images must be the same size."))
             return
         luma = self.chkLuma.isChecked()
         if luma and (imgA.ndim != 3 or imgA.shape[2] != 3):
-            self.lbl.setText("Luminance mode requires RGB A."); return
+            self.lbl.setText(self.tr("Luminance mode requires RGB A.")); return
 
         H, W = imgA.shape[:2]
         self._full_hw = (H, W)
@@ -603,7 +618,7 @@ class ImageCombineDialog(QDialog):
 
     def _on_preview_ready(self, res: dict):
         if "error" in res:
-            self.lbl.setText(f"Error: {res['error']}")
+            self.lbl.setText(self.tr("Error: {0}").format(res['error']))
             return
         w, h = res["pw"], res["ph"]
         self._proxies = {(id(res["imgA"]), w, h): (res["imgA"], res["pa"]),
@@ -626,7 +641,7 @@ class ImageCombineDialog(QDialog):
         imgA = getattr(A, "image", None); imgB = getattr(B, "image", None)
         if imgA is None or imgB is None: return
         if imgA.shape[:2] != imgB.shape[:2]:
-            QMessageBox.warning(self, "Image Combine", "Image sizes must match."); return
+            QMessageBox.warning(self, self.tr("Image Combine"), self.tr("Image sizes must match.")); return
 
         thr = _CombineJob(_combine_full_job, dict(
             imgA=imgA, imgB=imgB, mode=self.cbMode.currentText(),
@@ -692,7 +707,7 @@ class ImageCombineDialog(QDialog):
                     logging.debug(f"Exception suppressed: {type(e).__name__}: {e}")
 
         except Exception as e:
-            QMessageBox.critical(self, "Image Combine", f"Failed:\n{e}")
+            QMessageBox.critical(self, self.tr("Image Combine"), self.tr("Failed:\n{0}").format(e))
             
     # ---------- zoom/pan ----------
     def _apply_zoom(self):

@@ -851,6 +851,7 @@ class WaveScaleHDRDialogPro(QDialog):
 
     def _start_preview(self):
         self.btn_preview.setEnabled(False); self.btn_apply.setEnabled(False)
+        self.btn_reset.setEnabled(False)    # the running preview owns these settings
         n_scales = int(self.s_scales.value())
         comp     = float(self.s_comp.value()) / 100.0
         mgamma   = float(self.s_gamma.value()) / 100.0
@@ -882,6 +883,7 @@ class WaveScaleHDRDialogPro(QDialog):
         if getattr(self, "_memory_released", False):
             return              # dialog closed while the worker ran
         self.btn_preview.setEnabled(True)
+        self.btn_reset.setEnabled(True)
         if payload is None:
             QMessageBox.critical(self, self.tr("WaveScale HDR"), self.tr("Processing failed."))
             if self._headless:
@@ -1043,6 +1045,20 @@ class WaveScaleHDRDialogPro(QDialog):
             self._update_mask_from_gamma()
 
     def closeEvent(self, ev):
+        self._close_teardown()
+        super().closeEvent(ev)
+
+    def done(self, r):
+        # Close / Esc and the headless accept()/reject() end a QDialog through
+        # done(), which never delivers closeEvent: without this they skipped
+        # the teardown and the dialog kept its full-size buffers. Runs once.
+        self._close_teardown()
+        super().done(r)
+
+    def _close_teardown(self):
+        if getattr(self, "_close_torn_down", False):
+            return
+        self._close_torn_down = True
         # Running jobs are held by thread_keeper and finish on their own; their
         # results are dropped once the dialog has released its buffers.
         try:
@@ -1055,7 +1071,6 @@ class WaveScaleHDRDialogPro(QDialog):
             self._release_memory()
         except Exception:
             pass
-        super().closeEvent(ev)
 
     def _release_memory(self):
         """Drop full-frame RGB/LAB buffers and preview pixmap on close."""

@@ -734,6 +734,20 @@ class CLAHEDialogPro(QDialog):
             pass
 
     def closeEvent(self, ev):
+        self._close_teardown()
+        super().closeEvent(ev)
+
+    def done(self, r):
+        # Esc / Cancel end a QDialog through done(), which never delivers
+        # closeEvent: without this they skipped the teardown (settings save,
+        # released buffers) and the dialog kept its image until collected.
+        self._close_teardown()
+        super().done(r)
+
+    def _close_teardown(self):
+        if getattr(self, "_close_torn_down", False):
+            return
+        self._close_torn_down = True
         self._gen_box[0] += 1          # in-flight renders become stale and self-discard
         try: self._pool.clear()        # drop anything still queued
         except Exception: pass
@@ -749,13 +763,20 @@ class CLAHEDialogPro(QDialog):
             self._release_memory()
         except Exception:
             pass
-        super().closeEvent(ev)
 
     def _release_memory(self):
         """Drop full-frame orig/preview buffers and pixmaps on close."""
         if getattr(self, "_memory_released", False):
             return
         self._memory_released = True
+        # The dialog is only deleted when control gets back to the event loop
+        # it was closed in; a modal loop running first lets a pending preview
+        # debounce fire on the released dialog (orig is None). Stop it here;
+        # _request_preview also bails.
+        try:
+            self._timer.stop()
+        except Exception:
+            pass
 
         self.orig = None
         self._disp_base = None
@@ -875,6 +896,8 @@ class CLAHEDialogPro(QDialog):
         self._request_preview()
 
     def _request_preview(self):
+        if self.orig is None:          # closed already (see _release_memory)
+            return
         clip = float(self.sp_clip.value())
         tile_px = int(self.sp_tile.value())
         blend = float(self.sp_blend.value()) / 100.0
@@ -1279,7 +1302,7 @@ class CLAHEDialogPro(QDialog):
         except Exception as e:
             try: QApplication.restoreOverrideCursor()
             except Exception: pass
-            QMessageBox.critical(self, "CLAHE", f"Failed to apply:\n{e}")
+            QMessageBox.critical(self, "CLAHE", self.tr("Failed to apply:\n{0}").format(e))
 
     def _rebind_doc(self, doc):
         """Point the dialog at doc and rebuild every preview cache."""

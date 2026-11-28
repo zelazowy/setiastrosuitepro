@@ -21,6 +21,8 @@ from setiastro.saspro.widgets.image_utils import nearest_resize_2d as _nearest_r
 from setiastro.saspro.widgets.image_utils import float_to_qimage_rgb8 as _float_to_qimage_rgb8
 from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.help_support import make_help_button
+from setiastro.saspro.widgets.factory_reset import (
+    make_reset_button, snapshot_controls, restore_controls)
 # ---- Optional accelerators from setiastro.saspro.legacy.numba_utils -------------------------
 try:
     from setiastro.saspro.legacy.numba_utils import fast_mad as _fast_mad
@@ -1130,7 +1132,7 @@ class PixelMathDialogPro(QDialog):
 
 
         # First item = active view
-        active_item = QListWidgetItem("img (active)")
+        active_item = QListWidgetItem(self.tr("img (active)"))
         active_item.setData(Qt.ItemDataRole.UserRole, "img")   # ← stash the real name
         active_item.setToolTip(self.tr("img (active)"))
         self.vars_list.addItem(active_item)
@@ -1243,6 +1245,7 @@ class PixelMathDialogPro(QDialog):
         self._tgt_group = QActionGroup(self); self._tgt_group.setExclusive(True)
         for label, val in ((self.tr("0.18 (soft)"), 0.18), (self.tr("0.25 (default)"), 0.25), (self.tr("0.35 (brighter)"), 0.35)):
             a = tgt_menu.addAction(label)
+            a.setData(val)   # the label is translated; _refresh_target_checks reads this
             a.setCheckable(True)
             a.setChecked(abs(self._as_target - val) < 1e-6)
             self._tgt_group.addAction(a)
@@ -1253,6 +1256,7 @@ class PixelMathDialogPro(QDialog):
         self._sig_group = QActionGroup(self); self._sig_group.setExclusive(True)
         for label, val in ((self.tr("σ=2.5"), 2.5), (self.tr("σ=3 (default)"), 3.0), (self.tr("σ=4 (deeper black)"), 4.0)):
             a = sig_menu.addAction(label)
+            a.setData(val)   # the label is translated; _refresh_sigma_checks reads this
             a.setCheckable(True)
             a.setChecked(abs(self._as_sigma - val) < 1e-6)
             self._sig_group.addAction(a)
@@ -1293,15 +1297,12 @@ class PixelMathDialogPro(QDialog):
         # tiny helpers for radio menus
         def _refresh_target_checks():
             for a in self._tgt_group.actions():
-                txt = a.text()  # "0.18 (soft)" / "0.25 (default)" / "0.35 (brighter)"
-                v = 0.18 if txt.startswith("0.18") else 0.25 if txt.startswith("0.25") else 0.35
+                v = float(a.data())  # 0.18 / 0.25 / 0.35 (set at creation; the text is translated)
                 a.setChecked(abs(self._as_target - v) < 1e-6)
 
         def _refresh_sigma_checks():
             for a in self._sig_group.actions():
-                # texts are "σ=2.5", "σ=3 (default)", "σ=4 (deeper black)"
-                tail = a.text().split("=", 1)[-1].strip().split()[0]  # "2.5" / "3" / "4"
-                v = float(tail)
+                v = float(a.data())  # 2.5 / 3.0 / 4.0 (set at creation; the text is translated)
                 a.setChecked(abs(self._as_sigma - v) < 1e-6)
 
         # API used by the actions above
@@ -1402,6 +1403,9 @@ class PixelMathDialogPro(QDialog):
         btns = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel, parent=self)
         btns.accepted.connect(self._apply)
         btns.rejected.connect(self.reject)
+        self.btn_reset = make_reset_button(self)
+        btns.addButton(self.btn_reset, QDialogButtonBox.ButtonRole.ActionRole)   # OK | Reset | Cancel
+        self.btn_reset.clicked.connect(self._reset_to_factory)
         b_help = btns.addButton(self.tr("Help"), QDialogButtonBox.ButtonRole.HelpRole)
         b_help.clicked.connect(self._help)
         
@@ -1443,6 +1447,14 @@ class PixelMathDialogPro(QDialog):
             self._comparison_before_image, self._redraw_comparison,
             source_key=lambda: id(self.doc.image),
         )
+        # Reset covers Output and expression Mode. Left alone: the typed
+        # expressions (user input), favourites, the example picker and the
+        # preview auto-stretch.
+        self._factory = snapshot_controls(
+            self, exclude=(self.btn_autostretch, self.cb_examples, self.cb_fav))
+
+    def _reset_to_factory(self):
+        restore_controls(self._factory)
 
     # ─────────────── Auto-stretch prefs ───────────────
     def _as_settings(self):
@@ -1876,8 +1888,8 @@ class PixelMathDialogPro(QDialog):
             "      A = med(img)",
             "      B = avg(img, other)",
             "      B / A",
-            self.tr("  • The last line is the returned result and must be an"),
-            self.tr("    expression (e.g. B / A), not an assignment (C = B / A)."),
+            self.tr("  • The last line is the returned result and must be an\n"
+                    "    expression (e.g. B / A), not an assignment (C = B / A)."),
             self.tr("Output: Overwrite active or Create new view."),
             "",
             self.tr("Functions:")
@@ -1965,6 +1977,6 @@ class PixelMathDialogPro(QDialog):
         except Exception as e:
             msg = str(e)
             if "name '" in msg and "' is not defined" in msg:
-                msg += self.tr("\n\nTip: use the identifier shown beside Variables (e.g. 'andromeda_png'), ")
-                msg += self.tr("or just type the raw title; it will be auto-mapped.")
-            QMessageBox.critical(self, "Pixel Math", f"Failed:\n{msg}")
+                msg += self.tr("\n\nTip: use the identifier shown beside Variables (e.g. 'andromeda_png'), "
+                               "or just type the raw title; it will be auto-mapped.")
+            QMessageBox.critical(self, self.tr("Pixel Math"), self.tr("Failed:\n{0}").format(msg))

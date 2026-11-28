@@ -25,7 +25,7 @@ import os
 import platform
 import numpy as np
 
-from PyQt6.QtCore import Qt, QThread, pyqtSignal
+from PyQt6.QtCore import QCoreApplication, Qt, QThread, pyqtSignal
 from PyQt6.QtGui import QPixmap, QImage
 from PyQt6.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QLabel, QSlider, QComboBox,
@@ -36,11 +36,17 @@ from PyQt6.QtWidgets import (
     QWidget, QGridLayout, QToolButton,
 )
 
+
+def _tr(text: str) -> str:
+    return QCoreApplication.translate("CosmeticCorrection", text)
+
 # ---------- shared helpers ----------
 from setiastro.saspro.widgets.image_utils import (
     to_float01 as _to_float01,
     extract_mask_from_document as _active_mask_array_from_doc,
 )
+from setiastro.saspro.widgets.factory_reset import (
+    make_reset_button, snapshot_controls, restore_controls)
 try:
     from setiastro.saspro.imageops.stretch import (
         stretch_color_image, stretch_mono_image,
@@ -364,6 +370,29 @@ def cosmetic_correction_headless(
 # =====================================================================
 # Preview worker
 # =====================================================================
+# A QThread deleted while it runs is a Qt fatal error ("QThread: Destroyed
+# while thread is still running", exit 0xC0000409, nothing in the crash log).
+# Both workers are parentless, so closing a dialog, or the Stacking Suite or
+# main window that owns it, can never delete one; each is held here until its
+# own QThread.finished, after run() returns.
+_LIVE_WORKERS: set = set()
+
+
+def _release_worker(wid: int):
+    for w in list(_LIVE_WORKERS):
+        if id(w) == wid:
+            _LIVE_WORKERS.discard(w)
+
+
+def _start_worker(w: QThread):
+    _LIVE_WORKERS.add(w)
+    # Capture the id, not the thread: a slot holding the thread would form a
+    # cycle through PyQt's slot proxy and leak every preview tile.
+    wid = id(w)
+    w.finished.connect(lambda: _release_worker(wid))
+    w.start()
+
+
 class _CosmeticPreviewWorker(QThread):
     """Runs cosmetic correction on a tile so the preview stays responsive."""
     finished_ok = pyqtSignal(object)     # np.ndarray (corrected tile)
@@ -840,7 +869,7 @@ class CosmeticCorrectionDialog(QDialog):
             self._orig_mono = False
         try:
             self.cmb_bayer.setItemText(
-                0, self.tr(f"Auto-detect  ({self._auto_bayer})") if self._auto_bayer
+                0, self.tr("Auto-detect  ({0})").format(self._auto_bayer) if self._auto_bayer
                    else self.tr("Auto-detect"))
         except Exception:
             pass
@@ -954,7 +983,7 @@ class CosmeticCorrectionDialog(QDialog):
             self.cmb_bayer.addItem(pat, userData=pat)
         # If auto-detected, tack the actual value into the "Auto" label so it's visible
         if self._auto_bayer:
-            self.cmb_bayer.setItemText(0, self.tr(f"Auto-detect  ({self._auto_bayer})"))
+            self.cmb_bayer.setItemText(0, self.tr("Auto-detect  ({0})").format(self._auto_bayer))
         self.cmb_bayer.setToolTip(self.tr(
             "How to treat the image for neighbour comparison.\n"
             "• Auto-detect: read BAYERPAT from FITS header if the image is a 2-D mosaic.\n"
@@ -983,9 +1012,8 @@ class CosmeticCorrectionDialog(QDialog):
         # ---- preview area (before | after) ----
         prev_bar = QHBoxLayout()
         prev_bar.addWidget(QLabel(self.tr(
-            "<b>Preview</b> — %d px tile, always autostretched"
-            % self._PREVIEW_MAX_LONG_SIDE
-        )))
+            "<b>Preview</b> — {0} px tile, always autostretched"
+        ).format(self._PREVIEW_MAX_LONG_SIDE)))
         prev_bar.addStretch(1)
 
         # 3x3 region selector — lets the user pick which corner / edge /
@@ -1100,12 +1128,14 @@ class CosmeticCorrectionDialog(QDialog):
         else:
             self.btn_apply = QPushButton(self.tr("Apply"))
         self.btn_apply.clicked.connect(self._apply)
+        self.btn_reset = make_reset_button(self)
+        self.btn_reset.clicked.connect(self._reset_to_factory)
         self.btn_cancel = QPushButton(self.tr("Cancel"))
         self.btn_cancel.setToolTip(self.tr(
             "Close without touching the image."
         ))
         self.btn_cancel.clicked.connect(self.reject)
-        row.addStretch(1); row.addWidget(self.btn_apply); row.addWidget(self.btn_cancel)
+        row.addStretch(1); row.addWidget(self.btn_apply); row.addWidget(self.btn_reset); row.addWidget(self.btn_cancel)
         root.addLayout(row)
 
         # Preset drag handle (grip) — skipped in tuning mode (no doc target)
@@ -1141,6 +1171,8 @@ class CosmeticCorrectionDialog(QDialog):
         # signals, so seeding doesn't fire a preview refresh per widget.
         # An explicit preset still wins: the openers call seed_from_preset()
         # after construction.
+        # Factory defaults first; the preview region is view state.
+        self._factory = snapshot_controls(self, exclude=tuple(self._region_btns.values()))
         if not self._tuning_mode:
             self._load_persisted_settings()
 
@@ -1157,6 +1189,14 @@ class CosmeticCorrectionDialog(QDialog):
         self._sync_gate_enabled()
 
         self.resize(1050, 700)
+
+    def _reset_to_factory(self):
+        """Detection settings back to their factory defaults. Each control
+        queues the preview as for a user change (one pass runs, the rest
+        coalesce). Saved on close as usual; in tuning mode nothing reaches
+        the Stacking Suite until Save σ Settings."""
+        restore_controls(self._factory)
+        self._sync_gate_enabled()
 
     def _star_ratio(self) -> float:
         """Kernel evidence threshold for the current widget value.
@@ -1507,7 +1547,7 @@ class CosmeticCorrectionDialog(QDialog):
             )
         except Exception as e:
             QMessageBox.critical(self, self.tr("Cosmetic Correction"),
-                                 self.tr(f"Pixel map failed:\n{e}"))
+                                 self.tr("Pixel map failed:\n{0}").format(e))
             return
 
         # diff > 0 → original brighter → hot  → red
@@ -1554,7 +1594,7 @@ class CosmeticCorrectionDialog(QDialog):
 
         self.status_label.setStyleSheet("color: #4caf50; font-weight: bold;")
         self.status_label.setText(
-            self.tr(f"✓ Pixel map created — {n_hot} hot, {n_cold} cold"))
+            self.tr("✓ Pixel map created — {0} hot, {1} cold").format(n_hot, n_cold))
         if hasattr(self.main, "_log"):
             try:
                 self.main._log(
@@ -1625,7 +1665,7 @@ class CosmeticCorrectionDialog(QDialog):
             s.sync()
         except Exception as e:
             QMessageBox.warning(self, self.tr("Push to Stacking Suite"),
-                                self.tr(f"Could not update settings:\n{e}"))
+                                self.tr("Could not update settings:\n{0}").format(e))
             return
 
         if hasattr(self.main, "_log"):
@@ -1638,7 +1678,7 @@ class CosmeticCorrectionDialog(QDialog):
 
         self.status_label.setStyleSheet("color: #4caf50; font-weight: bold;")
         self.status_label.setText(
-            self.tr(f"✓ Pushed σ to Stacking Suite (hot={hs:.2f}, cold={cs:.2f})")
+            self.tr("✓ Pushed σ to Stacking Suite (hot={0:.2f}, cold={1:.2f})").format(hs, cs)
         )
 
     def _request_preview_refresh(self):
@@ -1667,11 +1707,11 @@ class CosmeticCorrectionDialog(QDialog):
             hot_sigma=hs, cold_sigma=cs, bayer_pattern=bp,
             protect_sigma=float(self.sp_protect.value()),
             star_ratio=self._star_ratio(),
-            parent=self,
+            parent=None,
         )
         self._preview_worker.finished_ok.connect(self._on_preview_ok)
         self._preview_worker.failed.connect(self._on_preview_fail)
-        self._preview_worker.start()
+        _start_worker(self._preview_worker)
 
     def _on_preview_ok(self, corrected: np.ndarray):
         try:
@@ -1686,7 +1726,7 @@ class CosmeticCorrectionDialog(QDialog):
 
     def _on_preview_fail(self, msg: str):
         self.status_label.setStyleSheet("color: #d05050; font-weight: bold;")
-        self.status_label.setText(self.tr(f"Preview failed: {msg}"))
+        self.status_label.setText(self.tr("Preview failed: {0}").format(msg))
         self.btn_refresh.setEnabled(True)
         self.btn_apply.setEnabled(True)
 
@@ -1724,7 +1764,7 @@ class CosmeticCorrectionDialog(QDialog):
                 s.sync()
             except Exception as e:
                 QMessageBox.warning(self, self.tr("Cosmetic Correction"),
-                    self.tr(f"Could not save settings:\n{e}"))
+                    self.tr("Could not save settings:\n{0}").format(e))
                 return
             if hasattr(self.main, "_log"):
                 try:
@@ -1770,7 +1810,7 @@ class CosmeticCorrectionDialog(QDialog):
             )
         except Exception as e:
             QMessageBox.critical(self, self.tr("Cosmetic Correction"),
-                                 self.tr(f"Apply failed:\n{e}"))
+                                 self.tr("Apply failed:\n{0}").format(e))
             return
 
         # Refresh the preview tile from the corrected image
@@ -1807,7 +1847,8 @@ class CosmeticCorrectionDialog(QDialog):
         n_cold = int(_counts.get("cold", 0)) if isinstance(_counts, dict) else 0
         target = f"“{name}”" if name else self.tr("image")
         self.status_label.setText(
-            self.tr(f"✓ Applied to {target} — corrected {n_hot} hot, {n_cold} cold pixel(s)")
+            self.tr("✓ Applied to {0} — corrected {1} hot, {2} cold pixel(s)").format(
+                target, n_hot, n_cold)
         )
         # The edit is committed to the document (undo lives in DocManager
         # history), so "Cancel" would be a lie from here on — relabel it.
@@ -1825,7 +1866,7 @@ class CosmeticCorrectionDialog(QDialog):
                     self.doc = new_doc
                     self._auto_bayer = _bayer_from_doc(self.doc)
                     if self._auto_bayer:
-                        self.cmb_bayer.setItemText(0, self.tr(f"Auto-detect  ({self._auto_bayer})"))
+                        self.cmb_bayer.setItemText(0, self.tr("Auto-detect  ({0})").format(self._auto_bayer))
                     else:
                         self.cmb_bayer.setItemText(0, self.tr("Auto-detect"))
                     try:
@@ -2054,8 +2095,35 @@ class CosmeticCorrectionBatchDialog(QDialog):
         self._n_ok = 0
         self._n_fail = 0
 
-        self._build_ui(initial_preset or {})
+        # Built with the defaults so Reset has them, then seeded from the
+        # opener's preset (the interactive dialog's current settings).
+        self._build_ui({})
+        self._factory = snapshot_controls(self, text_fields=(self.ed_suffix,))
+        self._seed_from_preset(initial_preset or {})
         self.resize(760, 620)
+
+    def _seed_from_preset(self, preset: dict):
+        """The detection knobs from a preset; keys it lacks keep the default."""
+        self.sp_hot.setValue(float(preset.get("hot_sigma", self.sp_hot.value())))
+        self.sp_cold.setValue(float(preset.get("cold_sigma", self.sp_cold.value())))
+        self.sp_protect.setValue(float(preset.get("protect_sigma", self.sp_protect.value())))
+        if "star_ratio" in preset:
+            # preset stores the kernel ratio; the widget shows protection
+            self.sp_star.setValue(_ratio_to_protection(float(preset["star_ratio"])))
+        self.cb_hot.setChecked(bool(preset.get("correct_hot", self.cb_hot.isChecked())))
+        self.cb_cold.setChecked(bool(preset.get("correct_cold", self.cb_cold.isChecked())))
+        bp = str(preset.get("bayer_pattern", "") or "")
+        if bp == "__none__":
+            self.cmb_bayer.setCurrentIndex(1)
+        elif bp.upper() in ("RGGB", "BGGR", "GRBG", "GBRG"):
+            self.cmb_bayer.setCurrentIndex(max(0, self.cmb_bayer.findData(bp.upper())))
+
+    def _reset_to_factory(self):
+        """Detection knobs, output mode and suffix back to their defaults.
+        The file list and the output directory are kept."""
+        if self._worker is not None and self._worker.isRunning():
+            return
+        restore_controls(self._factory)
 
     def _build_ui(self, preset: dict):
         root = QVBoxLayout(self)
@@ -2140,8 +2208,8 @@ class CosmeticCorrectionBatchDialog(QDialog):
             "  0.40  no effective protection\n"
             "\n"
             "A star lights every photosite under the PSF; a hot pixel lights\n"
-            "only itself.  This sets how much company a candidate's adjacent\n"
-            "differently-coloured photosites must keep it before it is kept.\n"
+            "only itself.  A candidate is left alone when its adjacent\n"
+            "differently-coloured photosites are lit too; this sets how much is enough.\n"
             "\n"
             "Has no effect on mono / debayered input."
         ))
@@ -2248,9 +2316,12 @@ class CosmeticCorrectionBatchDialog(QDialog):
         self.btn_stop = QPushButton(self.tr("Cancel"))
         self.btn_stop.clicked.connect(self._on_cancel)
         self.btn_stop.setEnabled(False)
+        self.btn_reset = make_reset_button(self)
+        self.btn_reset.clicked.connect(self._reset_to_factory)
         self.btn_close = QPushButton(self.tr("Close"))
         self.btn_close.clicked.connect(self.reject)
         btn_row.addWidget(self.btn_run)
+        btn_row.addWidget(self.btn_reset)
         btn_row.addWidget(self.btn_stop)
         btn_row.addWidget(self.btn_close)
         root.addLayout(btn_row)
@@ -2273,7 +2344,7 @@ class CosmeticCorrectionBatchDialog(QDialog):
             s.sync()
         except Exception as e:
             QMessageBox.warning(self, self.tr("Push to Stacking Suite"),
-                                self.tr(f"Could not update settings:\n{e}"))
+                                self.tr("Could not update settings:\n{0}").format(e))
             return
 
         if hasattr(self.main, "_log"):
@@ -2286,7 +2357,7 @@ class CosmeticCorrectionBatchDialog(QDialog):
 
         self.status_label.setStyleSheet("color: #4caf50; font-weight: bold;")
         self.status_label.setText(
-            self.tr(f"✓ Pushed σ to Stacking Suite (hot={hs:.2f}, cold={cs:.2f})")
+            self.tr("✓ Pushed σ to Stacking Suite (hot={0:.2f}, cold={1:.2f})").format(hs, cs)
         )
 
     # ------------------------------------------------------------------
@@ -2312,12 +2383,12 @@ class CosmeticCorrectionBatchDialog(QDialog):
             added += 1
         if added:
             self.status_label.setStyleSheet("color: #4caf50; font-weight: bold;")
-            self.status_label.setText(self.tr(f"Added {added} file(s)."))
+            self.status_label.setText(self.tr("Added {0} file(s).").format(added))
 
     def _on_add_files(self):
         paths, _ = QFileDialog.getOpenFileNames(
             self, self.tr("Add files"), "",
-            self.tr(f"Images ({self._SUPPORTED_EXTS});;All files (*)"),
+            f"Images ({self._SUPPORTED_EXTS});;All files (*)",
         )
         if paths:
             self._add_paths(paths)
@@ -2426,8 +2497,8 @@ class CosmeticCorrectionBatchDialog(QDialog):
         if out_mode == "overwrite":
             ret = QMessageBox.question(
                 self, self.tr("Overwrite source files?"),
-                self.tr(f"This will overwrite {len(paths)} source file(s) in place. "
-                        "This cannot be undone.  Continue?"),
+                self.tr("This will overwrite {0} source file(s) in place. "
+                        "This cannot be undone.  Continue?").format(len(paths)),
                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
                 QMessageBox.StandardButton.No,
             )
@@ -2440,7 +2511,7 @@ class CosmeticCorrectionBatchDialog(QDialog):
         self.progress.setRange(0, len(paths))
         self.progress.setValue(0)
         self.status_label.setStyleSheet("color: #4caf50; font-weight: bold;")
-        self.status_label.setText(self.tr(f"Processing {len(paths)} file(s)…"))
+        self.status_label.setText(self.tr("Processing {0} file(s)…").format(len(paths)))
 
         bp_raw = str(self.cmb_bayer.currentData() or "")
 
@@ -2454,13 +2525,17 @@ class CosmeticCorrectionBatchDialog(QDialog):
             out_mode=out_mode, out_dir=out_dir, suffix=suffix,
             protect_sigma=float(self.sp_protect.value()),
             star_ratio=_protection_to_ratio(self.sp_star.value()),
-            parent=self,
+            parent=None,
         )
         self._worker.file_started.connect(self._on_file_started)
         self._worker.file_done.connect(self._on_file_done)
         self._worker.file_failed.connect(self._on_file_failed)
         self._worker.all_done.connect(self._on_all_done)
-        self._worker.start()
+        # Opened from the interactive dialog, this window is that dialog's
+        # child and is deleted with it; stop after the current file then
+        # rather than carry on with no window.
+        self.destroyed.connect(self._worker.cancel)
+        _start_worker(self._worker)
 
     def _on_cancel(self):
         if self._worker is not None and self._worker.isRunning():
@@ -2475,7 +2550,7 @@ class CosmeticCorrectionBatchDialog(QDialog):
                   self.cmb_bayer, self.btn_push_stacking,
                   self.rb_overwrite, self.rb_suffix, self.rb_dir,
                   self.ed_suffix, self.ed_dir, self.btn_pick_dir, self.btn_run,
-                  self.btn_close):
+                  self.btn_reset, self.btn_close):
             w.setEnabled(enabled)
         self.btn_stop.setEnabled(not enabled)
 
@@ -2527,11 +2602,12 @@ class CosmeticCorrectionBatchDialog(QDialog):
         self._set_controls_enabled(True)
         if n_fail == 0:
             self.status_label.setStyleSheet("color: #4caf50; font-weight: bold;")
-            self.status_label.setText(self.tr(f"✓ Done — {n_ok} file(s) processed."))
+            self.status_label.setText(self.tr("✓ Done — {0} file(s) processed.").format(n_ok))
         else:
             self.status_label.setStyleSheet("color: #ffb020; font-weight: bold;")
             self.status_label.setText(
-                self.tr(f"Done — {n_ok} ok, {n_fail} failed.  See list for details.")
+                self.tr("Done — {0} ok, {1} failed.  See list for details.").format(
+                    n_ok, n_fail)
             )
         if hasattr(self.main, "_log"):
             try:
@@ -2545,6 +2621,13 @@ class CosmeticCorrectionBatchDialog(QDialog):
             self._worker.cancel()
             self._worker.wait(3000)
         super().closeEvent(ev)
+
+    def done(self, r):
+        # Esc never reaches closeEvent: cancel here too (after the current
+        # file). The worker is parentless, so nothing waits for it.
+        if self._worker is not None and self._worker.isRunning():
+            self._worker.cancel()
+        super().done(r)
 
 
 # =====================================================================
@@ -2728,25 +2811,25 @@ def open_cosmetic_correction_tune(main, sample_light_path: str,
     try:
         from setiastro.saspro.legacy.image_manager import load_image
     except Exception as e:
-        QMessageBox.critical(main, "Cosmetic Correction",
-                             f"Could not import image loader:\n{e}")
+        QMessageBox.critical(main, _tr("Cosmetic Correction"),
+                             _tr("Could not import image loader:\n{0}").format(e))
         return None
 
     if not sample_light_path or not os.path.isfile(sample_light_path):
-        QMessageBox.warning(main, "Cosmetic Correction",
-                            "Could not find a sample light frame to load.")
+        QMessageBox.warning(main, _tr("Cosmetic Correction"),
+                            _tr("Could not find a sample light frame to load."))
         return None
 
     # Load the sample light
     try:
         image, header, _bit_depth, _is_mono = load_image(sample_light_path)
     except Exception as e:
-        QMessageBox.critical(main, "Cosmetic Correction",
-                             f"Failed to load sample light:\n{e}")
+        QMessageBox.critical(main, _tr("Cosmetic Correction"),
+                             _tr("Failed to load sample light:\n{0}").format(e))
         return None
     if image is None:
-        QMessageBox.warning(main, "Cosmetic Correction",
-                            f"Sample load returned no image:\n{sample_light_path}")
+        QMessageBox.warning(main, _tr("Cosmetic Correction"),
+                            _tr("Sample load returned no image:\n{0}").format(sample_light_path))
         return None
 
     # Wrap it as a stub doc for the dialog

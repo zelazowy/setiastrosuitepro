@@ -10,12 +10,36 @@ from PyQt6.QtGui import QImage, QPixmap, QPen, QBrush, QAction, QKeySequence, QC
 from PyQt6.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QFormLayout, QGroupBox, QLabel, QPushButton, QSlider,
     QGraphicsView, QGraphicsScene, QGraphicsPixmapItem, QGraphicsEllipseItem, QMessageBox,
-    QScrollArea, QCheckBox, QDoubleSpinBox, QGraphicsLineItem, QWidget, QFrame, QSizePolicy
+    QScrollArea, QCheckBox, QDoubleSpinBox, QGraphicsLineItem, QWidget, QFrame, QSizePolicy,
+    QRadioButton, QButtonGroup
 )
 
 from setiastro.saspro.imageops.stretch import stretch_color_image, stretch_mono_image
+from setiastro.saspro.eraser_brush import EraserFillPicker, fill_dab_inplace, display_fill
 from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.help_support import make_help_button
+from setiastro.saspro.widgets.factory_reset import (
+    make_reset_button, snapshot_controls, restore_controls)
+
+
+def _reset_eraser_fill(picker) -> None:
+    """The eraser fill back to its factory default: Black, grey swatch.
+    EraserFillPicker reads its remembered choice while it is built, so a
+    snapshot cannot see the default; these are the defaults its QSettings
+    reads fall back to. The choice is shared by Clone Stamp and Blemish
+    Blaster, as it is when the user changes it."""
+    if picker is None:
+        return
+    picker._color = QColor(128, 128, 128)          # KEY_COLOR default "#808080"
+    try:
+        QSettings().setValue(picker.KEY_COLOR, picker._color.name())
+    except Exception:
+        pass
+    picker._paint_swatch()
+    if picker.rb_black.isChecked():
+        picker._show_value()
+    else:
+        picker.rb_black.setChecked(True)            # its toggle handler saves KEY_FILL
 
 def _circle_mask(radius: int, feather: float) -> np.ndarray:
     """
@@ -174,6 +198,9 @@ class CloneStampDialogPro(QDialog):
         self._painting = False
         self._stroke_last_pos: Optional[Tuple[float, float]] = None
         self._stroke_spacing_frac = 0.25
+        self._eraser = False          # Eraser mode: paint the fill instead of a source
+        self._fill = None             # this stroke's fill, image values
+        self._fill_st = None          # ... and as the stretched preview shows it
 
         self.scene = QGraphicsScene(self)
         self.view = QGraphicsView(self.scene)
@@ -209,12 +236,36 @@ class CloneStampDialogPro(QDialog):
         self.scroll.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
 
         self._zoom = 1.0
-        self.btn_zoom_out = themed_toolbtn("zoom-out", "Zoom Out")
-        self.btn_zoom_in = themed_toolbtn("zoom-in", "Zoom In")
-        self.btn_zoom_fit = themed_toolbtn("zoom-fit-best", "Fit to Preview")
+        self.btn_zoom_out = themed_toolbtn("zoom-out", self.tr("Zoom Out"))
+        self.btn_zoom_in = themed_toolbtn("zoom-in", self.tr("Zoom In"))
+        self.btn_zoom_fit = themed_toolbtn("zoom-fit-best", self.tr("Fit to Preview"))
 
         ctrls = QGroupBox(self.tr("Controls"))
         form = QFormLayout(ctrls)
+
+        self.rb_clone = QRadioButton(self.tr("Clone"))
+        self.rb_eraser = QRadioButton(self.tr("Eraser"))
+        self.rb_clone.setChecked(True)
+        self.rb_eraser.setToolTip(self.tr(
+            "Paint black, the image median or a chosen color with the brush, "
+            "e.g. to remove nebula left in a stars-only image."))
+        self._tool_group = QButtonGroup(self)
+        self._tool_group.addButton(self.rb_clone, 0)
+        self._tool_group.addButton(self.rb_eraser, 1)
+        _tool_row = QHBoxLayout()
+        _tool_row.setContentsMargins(0, 0, 0, 0)
+        _tool_row.addWidget(self.rb_clone)
+        _tool_row.addWidget(self.rb_eraser)
+        _tool_row.addStretch(1)
+        _tool_w = QWidget(self)
+        _tool_w.setLayout(_tool_row)
+        form.addRow(self.tr("Mode:"), _tool_w)
+
+        self.lbl_fill = QLabel(self.tr("Fill:"))
+        self.eraser_fill = EraserFillPicker(lambda: self._image, self._orig_mono, self)
+        form.addRow(self.lbl_fill, self.eraser_fill)
+        self.lbl_fill.setVisible(False)
+        self.eraser_fill.setVisible(False)
 
         self.s_radius = QSlider(Qt.Orientation.Horizontal)
         self.s_radius.setRange(1, 900)
@@ -237,11 +288,7 @@ class CloneStampDialogPro(QDialog):
         self.brush_preview.setStyleSheet("background:#000; border:1px solid #333;")
         form.addRow(self.tr("Brush preview:"), self.brush_preview)
 
-        self.lbl_help = QLabel(self.tr(
-            "Ctrl+Click to set source. Then Left-drag to paint.\n"
-            "Source follows the cursor (classic clone stamp).\n"
-            "Use [ and ] to decrease/increase brush size."
-        ))
+        self.lbl_help = QLabel(self._help_text())
         self.lbl_help.setStyleSheet("color:#888;")
         self.lbl_help.setWordWrap(True)
         form.addRow(self.lbl_help)
@@ -279,6 +326,7 @@ class CloneStampDialogPro(QDialog):
         self.btn_undo = QPushButton(self.tr("Undo"))
         self.btn_redo = QPushButton(self.tr("Redo"))
         self.btn_apply = QPushButton(self.tr("Apply to Document"))
+        self.btn_reset = make_reset_button(self)
         self.btn_close = QPushButton(self.tr("Close"))
 
         self.btn_undo.setEnabled(False)
@@ -291,6 +339,7 @@ class CloneStampDialogPro(QDialog):
         bb.addWidget(self.btn_redo)
         bb.addSpacing(12)
         bb.addWidget(self.btn_apply)
+        bb.addWidget(self.btn_reset)
         bb.addWidget(self.btn_close)
 
         root = QHBoxLayout(self)
@@ -345,6 +394,7 @@ class CloneStampDialogPro(QDialog):
         self.btn_zoom_fit.clicked.connect(self._fit_view)
 
         self.btn_apply.clicked.connect(self._commit_to_doc)
+        self.btn_reset.clicked.connect(self._reset_to_factory)
         self.btn_close.clicked.connect(self.reject)
         self.btn_undo.clicked.connect(self._undo_step)
         self.btn_redo.clicked.connect(self._redo_step)
@@ -352,6 +402,7 @@ class CloneStampDialogPro(QDialog):
         self.s_radius.valueChanged.connect(self._update_brush_preview)
         self.s_feather.valueChanged.connect(self._update_brush_preview)
         self.s_opacity.valueChanged.connect(self._update_brush_preview)
+        self.rb_eraser.toggled.connect(self._on_tool_changed)
 
         self._undo, self._redo = [], []
         self._update_undo_redo_buttons()
@@ -385,6 +436,17 @@ class CloneStampDialogPro(QDialog):
         self._update_brush_preview()
         self._update_display_autostretch()
         self._fit_view()
+        # Factory brush settings. Left alone: the Clone/Eraser mode (the active
+        # tool), the preview stretch, and the eraser fill (reset explicitly).
+        self._factory = snapshot_controls(self, exclude=(
+            self.rb_clone, self.rb_eraser, self.eraser_fill,
+            self.cb_autostretch, self.s_target_median, self.cb_linked))
+
+    def _reset_to_factory(self):
+        if self._painting:
+            return
+        restore_controls(self._factory)
+        _reset_eraser_fill(self.eraser_fill)
 
         self.zoom_bar = PreviewZoomBar.replace(
             self,
@@ -430,6 +492,8 @@ class CloneStampDialogPro(QDialog):
 
     def _do_paint_refresh(self):
         self._paint_refresh_pending = False
+        if self._image is None:       # fired after close released the buffers
+            return
         self._display = self._display_stretched if self.cb_autostretch.isChecked() else self._display_raw
         self._refresh_pix()
 
@@ -446,6 +510,35 @@ class CloneStampDialogPro(QDialog):
         self.src_x1.setVisible(False)
         self.src_x2.setVisible(False)
         self.link.setVisible(False)
+
+    def _help_text(self) -> str:
+        if self._eraser:
+            return self.tr(
+                "Left-drag to paint with the fill.\n"
+                "Use [ and ] to decrease/increase brush size."
+            )
+        return self.tr(
+            "Ctrl+Click to set source. Then Left-drag to paint.\n"
+            "Source follows the cursor (classic clone stamp).\n"
+            "Use [ and ] to decrease/increase brush size."
+        )
+
+    def _on_tool_changed(self, *_):
+        """Clone <-> Eraser. The clone source is kept for when Clone comes back."""
+        self._eraser = self.rb_eraser.isChecked()
+        self.lbl_fill.setVisible(self._eraser)
+        self.eraser_fill.setVisible(self._eraser)
+        self.btn_clear_src.setVisible(not self._eraser)
+        self.lbl_help.setText(self._help_text())
+        if self._eraser:
+            self.src_x1.setVisible(False)
+            self.src_x2.setVisible(False)
+            self.link.setVisible(False)
+        elif self._has_source:
+            sx, sy = self._src_point
+            self._draw_source_x(float(sx), float(sy), size=8)
+            self.src_x1.setVisible(True)
+            self.src_x2.setVisible(True)
 
     def _update_undo_redo_buttons(self):
         self.btn_undo.setEnabled(len(self._undo) > 0)
@@ -546,7 +639,7 @@ class CloneStampDialogPro(QDialog):
                 pos = self.view.mapToScene(ev.position().toPoint())
                 if ev.button() == Qt.MouseButton.LeftButton:
                     mods = ev.modifiers()
-                    if mods & Qt.KeyboardModifier.ControlModifier:
+                    if (mods & Qt.KeyboardModifier.ControlModifier) and not self._eraser:
                         self._set_source_at(pos)
                     else:
                         self._start_paint_at(pos)
@@ -569,7 +662,7 @@ class CloneStampDialogPro(QDialog):
         self.circle.setRect(x - r, y - r, 2 * r, 2 * r)
         self.circle.setVisible(True)
 
-        if self._painting and self._has_source:
+        if self._painting and (self._has_source or self._eraser):
             self._paint_segment(scene_pos)
 
         self._update_source_overlay(scene_pos)
@@ -590,14 +683,19 @@ class CloneStampDialogPro(QDialog):
         self.link.setVisible(False)
 
     def _start_paint_at(self, scene_pos: QPointF) -> None:
-        if not self._has_source:
-            QMessageBox.information(self, "Clone Stamp", "Ctrl+Click to set a source point first.")
+        if not self._has_source and not self._eraser:
+            QMessageBox.information(self, self.tr("Clone Stamp"), self.tr("Ctrl+Click to set a source point first."))
             return
         tx, ty = int(round(scene_pos.x())), int(round(scene_pos.y()))
         if not (0 <= tx < self._image.shape[1] and 0 <= ty < self._image.shape[0]):
             return
-        sx, sy = self._src_point
-        self._offset = (sx - tx, sy - ty)
+        if self._eraser:
+            self._fill = self.eraser_fill.fill()
+            self._fill_st = display_fill(self._image, self._display_stretched, self._fill,
+                                         linked=self._orig_mono or self.cb_linked.isChecked())
+        else:
+            sx, sy = self._src_point
+            self._offset = (sx - tx, sy - ty)
         self._redo.clear()
         self._stroke_dirty_patches = []
         self._stroke_dirty_mask = set()
@@ -644,7 +742,7 @@ class CloneStampDialogPro(QDialog):
         self._refresh_pix()
 
     def _paint_segment(self, scene_pos: QPointF) -> None:
-        if not (self._painting and self._has_source):
+        if not (self._painting and (self._has_source or self._eraser)):
             return
         x1, y1 = float(scene_pos.x()), float(scene_pos.y())
         if self._stroke_last_pos is None:
@@ -661,6 +759,9 @@ class CloneStampDialogPro(QDialog):
         mask = self._get_mask(radius, feather)
         ox, oy = self._offset
         h, w = self._image.shape[:2]
+        # _display_raw is normally the very array _image is; blending into it
+        # as well would apply every dab twice (50 % opacity came out as 75 %).
+        raw_separate = self._display_raw is not self._image
         for i in range(1, steps + 1):
             t = i / steps
             xt = x0 + dx * t
@@ -668,16 +769,23 @@ class CloneStampDialogPro(QDialog):
             tx, ty = int(round(xt)), int(round(yt))
             if not (0 <= tx < w and 0 <= ty < h):
                 continue
-            sx, sy = tx + ox, ty + oy
             self._snapshot_tiles_for_dab(tx, ty, radius)
+            if self._eraser:
+                fill_dab_inplace(self._image, tx, ty, self._fill, mask, radius, opacity)
+                if raw_separate:
+                    fill_dab_inplace(self._display_raw, tx, ty, self._fill, mask, radius, opacity)
+                fill_dab_inplace(self._display_stretched, tx, ty, self._fill_st, mask, radius, opacity)
+                continue
+            sx, sy = tx + ox, ty + oy
             _blend_clone_inplace(self._image, tx, ty, sx, sy, mask, radius, opacity)
-            _blend_clone_inplace(self._display_raw, tx, ty, sx, sy, mask, radius, opacity)
+            if raw_separate:
+                _blend_clone_inplace(self._display_raw, tx, ty, sx, sy, mask, radius, opacity)
             _blend_clone_inplace(self._display_stretched, tx, ty, sx, sy, mask, radius, opacity)
         self._stroke_last_pos = (x1, y1)
         self._schedule_paint_refresh()
 
     def _update_source_overlay(self, tgt_scene_pos: QPointF):
-        if not self._has_source:
+        if not self._has_source or self._eraser:
             self.src_x1.setVisible(False)
             self.src_x2.setVisible(False)
             self.link.setVisible(False)
@@ -828,7 +936,7 @@ class CloneStampDialogPro(QDialog):
                 self._doc.image = out
                 applied = True
         except Exception as e:
-            QMessageBox.critical(self, "Clone Stamp", f"Failed to write to document:\n{e}")
+            QMessageBox.critical(self, self.tr("Clone Stamp"), self.tr("Failed to write to document:\n{0}").format(e))
             return
 
         if applied and hasattr(self.parent(), "_refresh_active_view"):
