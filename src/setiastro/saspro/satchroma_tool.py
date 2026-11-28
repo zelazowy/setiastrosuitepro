@@ -352,6 +352,11 @@ class _SplitPreviewWidget(QWidget):
         if not self._near_split(x):
             self.reset_view()
 
+    def pan_by(self, delta):
+        self._offset += delta
+        self._fit_mode = False
+        self.update()
+
     def wheelEvent(self, ev):
         dy = ev.pixelDelta().y() or ev.angleDelta().y()
         if dy == 0:

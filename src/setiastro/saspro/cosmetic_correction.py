@@ -641,11 +641,23 @@ class _PreviewPane(QGraphicsView):
     # ------------------------------------------------------------------
     # Wheel zoom — mirror to peer
     # ------------------------------------------------------------------
+    def event(self, event):
+        from setiastro.saspro.widgets.preview_gestures import view_native_gesture
+        if view_native_gesture(self, event, self.zoom_by):
+            return True
+        return super().event(event)
+
     def wheelEvent(self, ev):
+        from setiastro.saspro.widgets.preview_gestures import pan_touchpad
+        if pan_touchpad(self, ev):
+            return
         if self._item is None:
             return
         delta = ev.angleDelta().y()
         factor = 1.15 if delta > 0 else (1.0 / 1.15)
+        self.zoom_by(factor)
+
+    def zoom_by(self, factor):
         new_zoom = self._zoom * factor
         if 0.05 <= new_zoom <= 40.0:
             self._zoom = new_zoom

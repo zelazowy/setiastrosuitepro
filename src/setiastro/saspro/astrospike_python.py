@@ -1862,6 +1862,19 @@ class CanvasPreview(QWidget):
         self.update()
         super().leaveEvent(event)
 
+    def pan_by(self, delta):
+        self.offset_x += delta.x()
+        self.offset_y += delta.y()
+        self.update()
+
+    def zoom_by(self, factor):
+        old_scale = self.scale
+        self.scale = max(0.05, min(20.0, old_scale * factor))
+        pos = self.rect().center()
+        self.offset_x = pos.x() - (pos.x() - self.offset_x) * self.scale / old_scale
+        self.offset_y = pos.y() - (pos.y() - self.offset_y) * self.scale / old_scale
+        self.update()
+
     def wheelEvent(self, event: QWheelEvent):
         zoom_sensitivity = 0.001
         delta = event.angleDelta().y() * zoom_sensitivity

@@ -51,6 +51,9 @@ class ZoomableGraphicsView(QGraphicsView):
     
     def wheelEvent(self, event: QWheelEvent):
         """Handle wheel events - zoom with Ctrl modifier."""
+        from .preview_gestures import pan_touchpad
+        if pan_touchpad(self, event):
+            return
         if event.modifiers() & Qt.KeyboardModifier.ControlModifier:
             delta = event.angleDelta().y()
             if delta == 0:
@@ -63,6 +66,25 @@ class ZoomableGraphicsView(QGraphicsView):
             event.accept()
         else:
             super().wheelEvent(event)
+
+    def event(self, event):
+        from .preview_gestures import view_native_gesture
+        if view_native_gesture(self, event, self.zoom_by):
+            return True
+        return super().event(event)
+
+    def zoom_by(self, factor):
+        """Apply a continuous pinch factor while retaining renderer limits."""
+        if factor <= 0:
+            return
+        current = abs(self.transform().m11())
+        if current <= 0:
+            return
+        lower = min(self._zoom_min, current * min(factor, 1.0))
+        upper = max(self._zoom_max, current)
+        target = max(lower, min(upper, current * factor))
+        self.scale(target / current, target / current)
+        self._zoom = abs(self.transform().m11())
     
     def _apply_zoom(self, up: bool, anchor: QGraphicsView.ViewportAnchor | None = None):
         """Apply zoom in/out with optional anchor point."""
