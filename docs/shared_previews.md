@@ -11,6 +11,16 @@ previews share one pane and one control bar. Graphics views nested in outer
 scroll areas retain their scrolling arrangement. Legacy button objects remain
 available to their owners, while common QToolButtons provide the visible UI.
 
+## Touchpad navigation
+
+Two-finger scrolling pans image previews and main document views without zooming,
+including diagonal movement, momentum and scroll begin/end markers. It does not
+simulate mouse drags or modify painted masks. Native pinch controls zoom.
+The same routing covers linked graphics views, scroll-area previews and custom
+canvases. Masks and canvases with continuous zoom APIs use native scale deltas;
+other renderers retain their existing zoom callbacks and resolution transitions.
+Traditional mouse-wheel controls and keyboard shortcuts remain available.
+
 ## Closing tools
 
 Unmodified Escape closes the focused tool using its normal close handler, so

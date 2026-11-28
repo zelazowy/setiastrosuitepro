@@ -8,9 +8,9 @@
       "commit": "a878fbeff06a2ed8a7c1708c86c4fbef038dc795"
     },
     {
-      "name": "Unified tool previews: zoom, layout, background, hold-Space comparison and Escape",
+      "name": "Unified tool previews, keyboard interactions and global touchpad navigation",
       "provided_by": "feat/unified-tool-previews",
-      "commit": "94afdd80870d11d22769c826c34bb0dbfce1484c"
+      "commit": "06116bd1f60005ab4419c487a33445a4ee434572"
     }
   ],
   "qa": "Fork-only tests and CI are retained on this integration branch",
