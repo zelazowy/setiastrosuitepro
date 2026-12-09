@@ -1,0 +1,47 @@
+{
+  "feature_revision": "41572de1461e9d24a783f4ec7abf755b30761f72",
+  "upstream_base": "5df322aefd234c53a6643022fcaf535334df6d1a",
+  "checked_at": "2026-12-09",
+  "latest_release": {
+    "tag": "V2.2.2",
+    "commit": "4735af00614db218fafbc1199668d81e2dc3e501",
+    "starx_mask_support": false
+  },
+  "upstream_branches": {
+    "main": "6290527000f8af46a4d8ba5517c13da5c8ecb770",
+    "dev": "5df322aefd234c53a6643022fcaf535334df6d1a",
+    "24-bit-hq-autostretch": "a7313a7c80c327fac0421568d960f387b45efa9d",
+    "allow-loading-xisf-master-flats": "eeaaf8d5a1faf2e184e89f6b4202156c19445e3d",
+    "diagnostics-report-feature": "33e3c6aa3337c38995647cc1c8547aaafd88dbc6"
+  },
+  "upstream_audit": "No mask references in RC-Astro integration on main/dev/latest release. The other three branches predate the RC-Astro module and their remove_stars.py has no StarXTerminator or RC-Astro references. No matching PR found by StarXTerminator mask and rcastro searches.",
+  "reviewers": 3,
+  "review_outcome": [
+    "No lifecycle or normalized RGB/mono data-correctness regressions found.",
+    "Documented inherited input clipping to [0,1]; protected values outside this range are not preserved. No processing policy change.",
+    "Corrected menu name to Masks.",
+    "Added direct entrypoint snapshot tests and production TIFF round trips."
+  ],
+  "local_tests": {
+    "passed": 35,
+    "warnings": "10 upstream tifffile deprecation warnings about implicit RGB photometric interpretation",
+    "coverage": [
+      "black/gray/white masks",
+      "RGB, 2-D mono and singleton-channel input",
+      "stars-only enabled/disabled",
+      "subtraction and unscreen recombination",
+      "source and mask immutability",
+      "invalid source/mask geometry aborts without applying",
+      "interactive/preset capture original target and pre-launch mask after active-document change",
+      "BXT/NXT and unmasked path preserved",
+      "real float TIFF load/save via production image_manager"
+    ]
+  },
+  "limits": [
+    "Licensed RC-Astro engine was not executed in this automated QA run.",
+    "User reported successful use of the original mask change in the local packaged Lab build.",
+    "No real keystrokes or keyboard layout changes are used by these tests.",
+    "QA files and workflows are fork-only and absent from the source PR branch."
+  ],
+  "pr_target": "setiastro/setiastrosuitepro:dev"
+}
