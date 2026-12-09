@@ -1,5 +1,5 @@
 {
-  "feature_revision": "41572de1461e9d24a783f4ec7abf755b30761f72",
+  "feature_revision": "989ca42377dc066bd1b5128f50b60af3bfbfbbf3",
   "upstream_base": "5df322aefd234c53a6643022fcaf535334df6d1a",
   "checked_at": "2026-12-09",
   "latest_release": {
@@ -43,5 +43,6 @@
     "No real keystrokes or keyboard layout changes are used by these tests.",
     "QA files and workflows are fork-only and absent from the source PR branch."
   ],
-  "pr_target": "setiastro/setiastrosuitepro:dev"
+  "pr_target": "setiastro/setiastrosuitepro:dev",
+  "documentation_followup": "Shortened shipped help to StarXTerminator mask behavior and the existing clipping limit. Runtime code is identical to reviewed revision 41572de1461e9d24a783f4ec7abf755b30761f72; updated HTML fragment is balanced."
 }
