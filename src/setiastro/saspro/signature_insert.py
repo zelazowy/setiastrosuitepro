@@ -1,6 +1,6 @@
 #saspro/signature_insert.py
 from __future__ import annotations
-from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 import math
 import numpy as np
 
@@ -507,7 +507,7 @@ class InsertView(QGraphicsView):
         super().wheelEvent(e)
 
     def set_zoom(self, z):
-        z = max(self.min_zoom, min(self.max_zoom, z))
+        z = zoom_step(self.zoom_factor, z / self.zoom_factor, self.min_zoom, self.max_zoom)
         self.zoom_factor = z
         self.setTransform(QTransform().scale(z, z))
 

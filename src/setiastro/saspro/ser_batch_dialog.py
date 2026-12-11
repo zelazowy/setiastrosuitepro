@@ -1,7 +1,7 @@
 # src/setiastro/saspro/ser_batch_dialog.py
 from __future__ import annotations
 
-from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 import os
 import traceback
 from typing import Optional, List
@@ -193,10 +193,10 @@ class _AnchorPickerDialog(QDialog):
     def _fit_to_window(self):
         vw = max(1, self._scroll.viewport().width() - 4)
         vh = max(1, self._scroll.viewport().height() - 4)
-        self._set_zoom(min(vw / max(1, self._W), vh / max(1, self._H)))
+        self._set_zoom(min(vw / max(1, self._W), vh / max(1, self._H)), fitting=True)
 
-    def _set_zoom(self, z: float):
-        self._zoom = float(max(0.05, min(8.0, z)))
+    def _set_zoom(self, z: float, *, fitting=False):
+        self._zoom = max(1e-6, float(z)) if fitting else zoom_step(self._zoom, z / self._zoom, 0.05, 8.0)
         self._render()
 
     def showEvent(self, e):

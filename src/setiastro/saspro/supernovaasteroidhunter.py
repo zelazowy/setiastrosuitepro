@@ -50,7 +50,7 @@ threaded via MinorBodyWorker in the original, and that part still works.
 
 from __future__ import annotations
 
-from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 import os
 import sys
 import platform
@@ -1888,7 +1888,7 @@ class ZoomableImageView(QGraphicsView):
         if self._pix.pixmap().isNull():
             return
         self._fit_mode = False
-        new_scale = max(0.05, min(32.0, self._scale * factor))
+        new_scale = zoom_step(self._scale, factor, 0.05, 32.0)
         factor = new_scale / self._scale
         if abs(factor - 1.0) < 1e-6:
             return

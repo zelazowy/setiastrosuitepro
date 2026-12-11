@@ -19,7 +19,7 @@ setting it uses has changed since, a re-align when the alignment points
 changed. Log lines stay English (support reads them).
 """
 from __future__ import annotations
-from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 
 import os
 import platform as _platform
@@ -306,7 +306,8 @@ class _Canvas(QWidget):
     def set_zoom(self, z: float, anchor: QPointF | None = None):
         if self._img is None:
             return
-        z = float(max(0.02, min(32.0, z)))
+        current = self.zoom()
+        z = zoom_step(current, float(z) / current, 0.02, 32.0)
         if anchor is None:
             anchor = QPointF(self.width() * 0.5, self.height() * 0.5)
         ix, iy = self.to_image(anchor)

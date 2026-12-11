@@ -1,6 +1,6 @@
 #saspro/tools/star_spikes.py
 from __future__ import annotations
-from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 import numpy as np
 import math
 import threading
@@ -1263,7 +1263,7 @@ class StarSpikesDialogPro(QDialog):
         if self._fit_mode:
             self._fit_mode = False
             self._zoom = abs(self.view.transform().m11())
-        self._zoom = min(self._zoom * 1.25, 20.0)
+        self._zoom = zoom_step(self._zoom, 1.25, 0.05, 20.0)
         self._apply_zoom()
 
     def _zoom_out(self):
@@ -1272,7 +1272,7 @@ class StarSpikesDialogPro(QDialog):
         if self._fit_mode:
             self._fit_mode = False
             self._zoom = abs(self.view.transform().m11())
-        self._zoom = max(self._zoom / 1.25, 0.05)
+        self._zoom = zoom_step(self._zoom, 1 / 1.25, 0.05, 20.0)
         self._apply_zoom()
 
     def _fit_to_preview(self):

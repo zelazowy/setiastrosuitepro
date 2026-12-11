@@ -1,6 +1,6 @@
 # saspro/mask_creation.py
 from __future__ import annotations
-from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 import uuid
 import numpy as np
 import math
@@ -295,8 +295,9 @@ class _ZoomableImageView(QGraphicsView):
 
     # ── zoom API ──────────────────────────────────────────────────────────────
 
-    def set_zoom(self, z: float):
-        self._zoom = max(self._min_zoom, min(float(z), self._max_zoom))
+    def set_zoom(self, z: float, *, fitting=False):
+        self._zoom = max(1e-6, float(z)) if fitting else zoom_step(
+            self._zoom, float(z) / self._zoom, self._min_zoom, self._max_zoom)
         self.resetTransform()
         self.scale(self._zoom, self._zoom)
         self._update_zoom_label()
@@ -325,7 +326,7 @@ class _ZoomableImageView(QGraphicsView):
         if iw == 0 or ih == 0:
             return
         s = min(vw / iw, vh / ih)
-        self.set_zoom(s)
+        self.set_zoom(s, fitting=True)
 
     def sync_view_from(self, other: "QGraphicsView"):
         """
@@ -784,9 +785,10 @@ class MaskCanvas(QGraphicsView):
         super().mouseDoubleClickEvent(ev)
 
     # ------------------- NEW: Zoom API -------------------
-    def set_zoom(self, z: float):
+    def set_zoom(self, z: float, *, fitting=False):
         """Absolute zoom setter (resets transform, then scales)."""
-        self._zoom = max(self._min_zoom, min(float(z), self._max_zoom))
+        self._zoom = max(1e-6, float(z)) if fitting else zoom_step(
+            self._zoom, float(z) / self._zoom, self._min_zoom, self._max_zoom)
         self.resetTransform()
         self.scale(self._zoom, self._zoom)
 
@@ -808,7 +810,7 @@ class MaskCanvas(QGraphicsView):
         if iw == 0 or ih == 0:
             return
         s = min(vw / iw, vh / ih)
-        self.set_zoom(s)
+        self.set_zoom(s, fitting=True)
 
     def wheelEvent(self, ev):
         """Wheel zooms at the cursor, like the other SASpro image views
@@ -3007,7 +3009,7 @@ class MaskCreationDialog(QDialog):
                 return
             if hasattr(c, "set_zoom"):
                 z = getattr(c, "_zoom", 1.0)
-                c.set_zoom(max(0.05, min(z * float(factor), 8.0)))
+                c.set_zoom(zoom_step(z, float(factor), 0.05, 8.0))
                 return
             # If it's a QGraphicsView or similar, scale its view transform
             if isinstance(c, QGraphicsView):

@@ -1,6 +1,6 @@
 #saspro/comet_stacking.py
 from __future__ import annotations
-from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 import os
 import sys
 import tempfile
@@ -1514,7 +1514,7 @@ class CometCentroidPreview(QDialog):
 
     # --- zoom helpers ---
     def _zoom_by(self, factor: float):
-        self.zoom = max(0.05, min(self.zoom * factor, 32.0))
+        self.zoom = zoom_step(self.zoom, factor, 0.05, 32.0)
         self.view.resetTransform()
         self.view.scale(self.zoom, self.zoom)
 

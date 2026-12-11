@@ -22,7 +22,7 @@ same settings (get_preset) to a shortcut or, dropped on an image, to
 run_recombine_luminance_via_preset.
 """
 from __future__ import annotations
-from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 
 import math
 import threading
@@ -369,7 +369,7 @@ class _PreviewView(QGraphicsView):
         z = self.zoom()
         if z <= 0:
             return
-        nz = max(_ZOOM_MIN, min(_ZOOM_MAX, z * float(f)))
+        nz = zoom_step(z, float(f), _ZOOM_MIN, _ZOOM_MAX)
         if abs(nz - z) < 1e-9:
             return
         old = self.transformationAnchor()
