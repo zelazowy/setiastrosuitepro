@@ -1,6 +1,6 @@
 {
   "feature_branch": "feat/unified-tool-zoom",
-  "feature_revision": "ea99e620232eebf9e2471d964d88c90984df478b",
+  "feature_revision": "ac1614c740cdc67cc08a9927d2cad9382458157a",
   "upstream_target": "setiastro/setiastrosuitepro:dev",
   "upstream_base": "64e5d94ba447b3b2b506ffa4004696f136fc80b1",
   "scope": [
@@ -18,15 +18,34 @@
   ],
   "local_validation": {
     "platform": "macOS Apple Silicon, Python 3.13.7, Qt 6.12, offscreen",
-    "focused_suite": {"passed": 131, "skipped": 2, "seconds": 56.47},
+    "focused_suite": {
+      "passed": 150,
+      "skipped": 2,
+      "seconds": 61.91
+    },
     "skipped_reason": "Windows SendInput tests require Windows and explicit SAS_RUN_NATIVE_INPUT=1",
-    "additional_real_main_window_tools": {"passed": 29, "failed": 0, "details": "broad-smoke.json"},
-    "builder_safety_tests": {"passed": 5},
+    "additional_real_main_window_tools": {
+      "passed": 29,
+      "failed": 0,
+      "details": "broad-smoke.json"
+    },
+    "builder_safety_tests": {
+      "passed": 5
+    },
     "visual_checks": "Real Curves, CLAHE, mask creation and Planetary Stacker dialogs captured offscreen",
-    "hardware_limitation": "No physical Windows/Linux mouse or touchpad session; synthetic Qt input tests and isolated native Windows CI provide additional coverage"
+    "hardware_limitation": "No physical Windows/Linux mouse or touchpad session; synthetic Qt input tests and isolated native Windows CI provide additional coverage",
+    "display_scaling": {
+      "scale": 2,
+      "shared_suite_passed": 46,
+      "history_pixel_test_passed": 1
+    }
   },
   "review": {
-    "agents": ["review_zoom_input", "review_zoom_tools", "review_zoom_simplicity"],
+    "agents": [
+      "review_zoom_input",
+      "review_zoom_tools",
+      "review_zoom_simplicity"
+    ],
     "limitations": "All three supplied findings; input and simplicity sessions later stopped at the usage limit. Final fixes were verified locally, not approved by a second complete agent pass.",
     "fixed_and_regression_tested": [
       "Selective Color callback scope NameError",
@@ -35,9 +54,22 @@
       "Zoom direction and bounds when Fit is outside ordinary manual limits",
       "Correct History comparison window targeted by 100%",
       "Hidden controls stop polling; disabled controls ignore input",
-      "Duplicate zoom indicators and redundant projection zoom state removed"
+      "Duplicate zoom indicators and redundant projection zoom state removed",
+      "Cold asynchronous preview readiness in QA",
+      "Legacy zoom bounds in Blemish, Clone, Crop, Halo and narrowband tools",
+      "History comparison now paints at actual source 100%, with Fit applied once"
     ]
   },
-  "ci": {"status": "pending", "matrix": ["ubuntu-latest", "windows-latest", "macos-15-intel"]},
-  "packaged_build": {"status": "pending", "profile": "zoom-review"}
+  "ci": {
+    "status": "pending",
+    "matrix": [
+      "ubuntu-latest",
+      "windows-latest",
+      "macos-15-intel"
+    ]
+  },
+  "packaged_build": {
+    "status": "pending",
+    "profile": "zoom-review"
+  }
 }
