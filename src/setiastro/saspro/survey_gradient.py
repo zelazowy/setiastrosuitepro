@@ -4307,12 +4307,14 @@ class _PreviewPane(QScrollArea):
 
     def zoom_in(self):
         self.fit_mode = False
-        self.scale = zoom_step(self.scale, 1.25, 0.02, 8.0)
+        ratio = self._render_to_image()
+        self.scale = zoom_step(self.scale, 1.25, 0.02 * ratio, 8.0 * ratio)
         self._apply_scale()
 
     def zoom_out(self):
         self.fit_mode = False
-        self.scale = zoom_step(self.scale, 1 / 1.25, 0.02, 8.0)
+        ratio = self._render_to_image()
+        self.scale = zoom_step(self.scale, 1 / 1.25, 0.02 * ratio, 8.0 * ratio)
         self._apply_scale()
 
     def zoom_fit(self):
