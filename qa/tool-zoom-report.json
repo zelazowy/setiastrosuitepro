@@ -65,8 +65,9 @@
     "matrix": [
       "ubuntu-latest",
       "windows-latest",
-      "macos-15-intel"
-    ]
+      "macos-15"
+    ],
+    "environment_note": "Intel macOS dependency installation failed before tests while building upstream-pinned llvmlite 0.46.0. Use the Apple Silicon macos-15 runner without changing production requirements. Intel runtime is not validated."
   },
   "packaged_build": {
     "status": "pending",
