@@ -9,6 +9,7 @@ from __future__ import annotations
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QWheelEvent, QPainter
 from PyQt6.QtWidgets import QGraphicsView
+from .preview_zoom import zoom_step
 
 
 class ZoomableGraphicsView(QGraphicsView):
@@ -51,6 +52,9 @@ class ZoomableGraphicsView(QGraphicsView):
     
     def wheelEvent(self, event: QWheelEvent):
         """Handle wheel events - zoom with Ctrl modifier."""
+        from .preview_gestures import pan_touchpad
+        if pan_touchpad(self, event):
+            return
         if event.modifiers() & Qt.KeyboardModifier.ControlModifier:
             delta = event.angleDelta().y()
             if delta == 0:
@@ -66,12 +70,13 @@ class ZoomableGraphicsView(QGraphicsView):
     
     def _apply_zoom(self, up: bool, anchor: QGraphicsView.ViewportAnchor | None = None):
         """Apply zoom in/out with optional anchor point."""
+        self._zoom = abs(self.transform().m11())
         old_anchor = self.transformationAnchor()
         if anchor is not None:
             self.setTransformationAnchor(anchor)
         
         step = self._zoom_step if up else (1.0 / self._zoom_step)
-        new_zoom = max(self._zoom_min, min(self._zoom_max, self._zoom * step))
+        new_zoom = zoom_step(self._zoom, step, self._zoom_min, self._zoom_max)
         factor = new_zoom / self._zoom
         
         if factor != 1.0:
@@ -99,6 +104,7 @@ class ZoomableGraphicsView(QGraphicsView):
         self._zoom = 1.0
         self.resetTransform()
         self.fitInView(item, Qt.AspectRatioMode.KeepAspectRatio)
+        self._zoom = abs(self.transform().m11())
     
     # Alias for compatibility
     fit_item = fit_to_item
@@ -106,11 +112,12 @@ class ZoomableGraphicsView(QGraphicsView):
     @property
     def zoom_level(self) -> float:
         """Get current zoom level."""
-        return self._zoom
+        return abs(self.transform().m11())
     
     def set_zoom(self, level: float):
         """Set zoom to a specific level."""
         level = max(self._zoom_min, min(self._zoom_max, level))
+        self._zoom = abs(self.transform().m11())
         factor = level / self._zoom
         if factor != 1.0:
             self.scale(factor, factor)
@@ -120,3 +127,20 @@ class ZoomableGraphicsView(QGraphicsView):
         """Reset zoom to 1:1."""
         self.resetTransform()
         self._zoom = 1.0
+
+    def zoom_by(self, factor):
+        """Apply a continuous pinch factor while retaining renderer limits."""
+        if factor <= 0:
+            return
+        current = abs(self.transform().m11())
+        if current <= 0:
+            return
+        target = zoom_step(current, factor, self._zoom_min, self._zoom_max)
+        self.scale(target / current, target / current)
+        self._zoom = abs(self.transform().m11())
+
+    def event(self, event):
+        from .preview_gestures import view_native_gesture
+        if view_native_gesture(event, self.zoom_by):
+            return True
+        return super().event(event)

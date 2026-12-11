@@ -1,4 +1,5 @@
 from __future__ import annotations
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, preview_ratio
 import numpy as np
 
 try:
@@ -1183,6 +1184,23 @@ class SelectiveColorCorrection(QDialog):
             self.splitter.splitterMoved.connect(lambda *_: self._save_window_state())
         except Exception:
             pass
+
+        def ratio():
+            return preview_ratio(getattr(self, '_last_base', None), self.img)
+
+        self.zoom_bar = PreviewZoomBar.replace(
+            self,
+            self.scroll.viewport(),
+            buttons={
+                'out': self.btn_zoom_out,
+                'in': self.btn_zoom_in,
+                'actual': self.btn_zoom_1,
+                'fit': self.btn_fit,
+            },
+            actual=lambda: self._apply_zoom(1.0 / ratio()),
+            scale=lambda: self._zoom * ratio(),
+            reduced=lambda: ratio() < 0.999,
+        )
         # First paint: done by the constructor right after this (the preset
         # change recomputes the mask); painting here too only built a mask
         # for the "Custom" range that was thrown away at once.
@@ -1197,6 +1215,8 @@ class SelectiveColorCorrection(QDialog):
             self._left_widget.setMinimumWidth(need)
         except Exception:
             pass
+
+
 
     # --- Lasso helpers ---------------------------------------------------
     def _clear_region_mask(self):
@@ -1333,7 +1353,8 @@ class SelectiveColorCorrection(QDialog):
         """
         self._fit_mode = False          # any zoom but Fit stops following the window
         old_zoom = getattr(self, "_zoom", 1.0)
-        new_zoom = max(0.05, min(16.0, float(new_zoom)))
+        ratio = preview_ratio(getattr(self, "_last_base", None), self.img)
+        new_zoom = max(1e-6, min(16.0 / ratio, float(new_zoom)))
         if abs(new_zoom - old_zoom) < 1e-6:
             return
 
