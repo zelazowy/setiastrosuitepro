@@ -20,6 +20,7 @@
 # ============================================================
 from __future__ import annotations
 
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, preview_ratio, zoom_step
 import math
 from typing import List, Optional, Tuple
 
@@ -389,23 +390,33 @@ class _SplitPreviewWidget(QWidget):
         if dy == 0:
             return
         factor = 1.15 if dy > 0 else 1.0 / 1.15
+        self.zoom_by(factor, ev.position().toPoint())
+        ev.accept()
+
+    def zoom_by(self, factor, pos=None):
+        """Zoom around a viewport point, defaulting to its center."""
         old_zoom = self._zoom
-        self._zoom = max(0.05, min(32.0, self._zoom * factor))
+        self._zoom = zoom_step(self._zoom, factor, 1e-6, 128.0)
         self._fit_mode = False
-        # zoom toward cursor
-        pos = ev.position().toPoint()
+        if pos is None:
+            pos = self.rect().center()
         self._offset = QPoint(
             int(pos.x() - (pos.x() - self._offset.x()) * self._zoom / old_zoom),
             int(pos.y() - (pos.y() - self._offset.y()) * self._zoom / old_zoom),
         )
         self.update()
-        ev.accept()
 
     def resizeEvent(self, ev):
         super().resizeEvent(ev)
         if self._before is not None and self._fit_mode:
             self._fit()
             self.update()
+
+    def pan_by(self, delta):
+        self._offset += delta
+        self._fit_mode = False
+        self.update()
+
 
 # ─────────────────────────────────────────────────────────────
 # Hue-curve canvas widget
@@ -960,6 +971,22 @@ class SatChromaTool(QDialog):
         splitter.setSizes([380, 340])
         splitter.setStretchFactor(0, 0)
         splitter.setStretchFactor(1, 1)
+
+        def ratio():
+            return preview_ratio(self._preview_src, self._source)
+
+        self.zoom_bar = PreviewZoomBar.replace(
+            self,
+            self.preview,
+            buttons={'fit': btn_fit},
+            zoom_in=lambda: self.preview.zoom_by(1.25),
+            zoom_out=lambda: self.preview.zoom_by(0.8),
+            actual=lambda: self.preview.zoom_by(
+                1.0 / max(self.preview._zoom * ratio(), 1e-09),
+            ),
+            scale=lambda: self.preview._zoom * ratio(),
+            reduced=lambda: ratio() < 0.999,
+        )
     # ── change / debounce ─────────────────────────────────────
 
     def _on_changed(self):

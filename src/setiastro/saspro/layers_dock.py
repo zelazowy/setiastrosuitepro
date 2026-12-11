@@ -5,6 +5,7 @@
 #  All rights reserved.
 # ============================================================
 from __future__ import annotations
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 from typing import Optional
 import dataclasses
 import json
@@ -620,16 +621,18 @@ class _PreviewCanvas(QWidget):
         if dy == 0:
             return
         factor = 1.15 if dy > 0 else 1.0 / 1.15
+        self._zoom_around(factor, ev.position().toPoint())
+        ev.accept()
+
+    def _zoom_around(self, factor, pos):
         old_zoom = self._zoom
-        self._zoom = max(0.05, min(32.0, self._zoom * factor))
+        self._zoom = zoom_step(self._zoom, factor, 1e-6, 32.0)
         self._fit_mode = False
-        pos = ev.position().toPoint()
         self._offset = QPoint(
             int(pos.x() - (pos.x() - self._offset.x()) * self._zoom / old_zoom),
             int(pos.y() - (pos.y() - self._offset.y()) * self._zoom / old_zoom),
         )
         self.update()
-        ev.accept()
 
     # ── keys ─────────────────────────────────────────────────
 
@@ -681,6 +684,16 @@ class _PreviewCanvas(QWidget):
         if self._fit_mode:
             self._fit()
             self.update()
+
+    def pan_by(self, delta):
+        self._offset += delta
+        self._fit_mode = False
+        self.update()
+
+
+    def zoom_by(self, factor):
+        self._zoom_around(factor, self.rect().center())
+
 
 
 # ─────────────────────────────────────────────────────────────
@@ -757,6 +770,22 @@ class LayersPreviewWindow(QDialog):
         root.addWidget(self.canvas, 1)
         self.btn_fit.clicked.connect(self.canvas.reset_view)
 
+        self.zoom_bar = PreviewZoomBar.replace(
+            self,
+            self.canvas,
+            buttons={'fit': self.btn_fit},
+            zoom_in=lambda: self.canvas._zoom_around(
+                1.25,
+                self.canvas.rect().center(),
+            ),
+            zoom_out=lambda: self.canvas._zoom_around(
+                0.8,
+                self.canvas.rect().center(),
+            ),
+            actual=lambda: self._actual_preview_size(),
+            scale=lambda: self.canvas._zoom,
+        )
+
         # Enter must not "click" whichever button has focus.
         for b in self.findChildren(QPushButton):
             b.setAutoDefault(False)
@@ -766,6 +795,10 @@ class LayersPreviewWindow(QDialog):
         self._tf_orig: Optional[LayerTransform] = None   # put back on Cancel
         self._tf_cb = None                               # (t, final) -> None
         self._tf_split_was = True
+
+    def _actual_preview_size(self):
+        self.canvas._zoom_around(1.0 / max(self.canvas._zoom, 1e-9),
+                                 self.canvas.rect().center())
 
     # ── transform bar ────────────────────────────────────────
 

@@ -1,5 +1,6 @@
 #saspro/halobgon.py
 from __future__ import annotations
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
 import numpy as np
 import cv2
 from typing import Optional
@@ -352,7 +353,7 @@ class _PreviewView(QGraphicsView):
     def fit_to(self, rect: QRectF):
         if rect.isEmpty(): return
         self.fitInView(rect, Qt.AspectRatioMode.KeepAspectRatio)
-        self._zoom = 1.0
+        self._zoom = abs(self.transform().m11())
 
 class _HaloPreviewWorker(QThread):
     """One preview off the GUI thread (2-3.5 s on 22 MP, all of it on the GUI
@@ -528,6 +529,14 @@ class HaloBGonDialogPro(QDialog):
         self._timer.start(0)
         self.resize(900, 620)
         self._factory = snapshot_controls(self)   # before any preset seeds the controls
+
+        self.zoom_bar = PreviewZoomBar.replace(
+            self,
+            self.view.viewport(),
+            buttons={'out': b_minus, 'in': b_plus, 'fit': b_fit},
+            actual=lambda: self.view.set_zoom(1.0),
+            scale=lambda: abs(self.view.transform().m11()),
+        )
 
     def _debounce(self): self._timer.start(180)
 

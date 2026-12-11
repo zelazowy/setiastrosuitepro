@@ -827,7 +827,6 @@ class ImageSubWindow(QWidget):
         self._readout_dragging = False
         self._loupe: _LoupeWindow | None = None
         # Pinch gesture state (macOS trackpad)
-        self._gesture_zoom_start = None
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
 
         # Title (doc/view) sync
@@ -5378,40 +5377,11 @@ class ImageSubWindow(QWidget):
             p = p.parent()
         return p
 
-    def event(self, e):
-        """Override event() to handle native macOS gestures (pinch zoom)."""
-        # Handle native gestures (macOS trackpad pinch zoom)
-        if e.type() == QEvent.Type.NativeGesture:
-            gesture_type = e.gestureType()
-
-            if gesture_type == Qt.NativeGestureType.BeginNativeGesture:
-                # Start of pinch gesture - store initial scale
-                self._gesture_zoom_start = self.scale
-                e.accept()
-                return True
-
-            elif gesture_type == Qt.NativeGestureType.ZoomNativeGesture:
-                # Ongoing pinch zoom - value() is cumulative scale factor
-                # Typical values: -0.5 to +0.5 for moderate pinches
-                zoom_delta = e.value()
-
-                # Convert delta to zoom factor
-                # Use smaller multiplier for smoother feel (0.5x damping)
-                factor = 1.0 + (zoom_delta * 0.5)
-
-                # Apply incremental zoom
-                self._zoom_at_anchor(factor)
-                e.accept()
-                return True
-
-            elif gesture_type == Qt.NativeGestureType.EndNativeGesture:
-                # End of pinch gesture - cleanup
-                self._gesture_zoom_start = None
-                e.accept()
-                return True
-
-        # Let parent handle all other events
-        return super().event(e)
+    def event(self, event):
+        from setiastro.saspro.widgets.preview_gestures import view_native_gesture
+        if view_native_gesture(event, self._zoom_at_anchor):
+            return True
+        return super().event(event)
 
 
 
@@ -5443,42 +5413,16 @@ class ImageSubWindow(QWidget):
                 ev.accept(); return True
             # don’t swallow unrelated events
 
-        # 1) Ctrl + wheel → zoom
-        # 1) Mouse wheel → zoom
-        #    Keep Ctrl+wheel working, but also allow plain wheel zoom.
         if ev.type() == QEvent.Type.Wheel:
-            # Try pixelDelta first (macOS trackpad gives smooth values)
-            dy = ev.pixelDelta().y()
-
-            if dy != 0:
-                # Smooth trackpad scrolling: use smaller base factor
-                # Scale proportionally to delta magnitude for natural feel
-                abs_dy = abs(dy)
-
-                # Keep Ctrl as a slightly stronger zoom gesture if user uses it,
-                # while plain wheel still zooms naturally.
-                ctrl_down = bool(ev.modifiers() & Qt.KeyboardModifier.ControlModifier)
-
-                if abs_dy <= 3:
-                    base_factor = 1.012 if ctrl_down else 1.010
-                elif abs_dy <= 10:
-                    base_factor = 1.025 if ctrl_down else 1.020
-                else:
-                    base_factor = 1.040 if ctrl_down else 1.030
-
-                factor = base_factor if dy > 0 else 1 / base_factor
-
-            else:
-                # Traditional mouse wheel: use angleDelta
-                dy = ev.angleDelta().y()
-                if dy == 0:
-                    return True
-
-                ctrl_down = bool(ev.modifiers() & Qt.KeyboardModifier.ControlModifier)
-
-                # Keep old-ish Ctrl behavior, but let normal wheel zoom too
-                step = 1.15 if ctrl_down else 1.12
-                factor = step if dy > 0 else 1 / step
+            from setiastro.saspro.widgets.preview_gestures import pan_touchpad
+            if pan_touchpad(self.scroll.viewport(), ev):
+                return True
+            dy = ev.angleDelta().y()
+            if dy == 0:
+                return True
+            ctrl_down = bool(ev.modifiers() & Qt.KeyboardModifier.ControlModifier)
+            step = 1.15 if ctrl_down else 1.12
+            factor = step if dy > 0 else 1 / step
 
             self._zoom_at_anchor(factor)
             ev.accept()

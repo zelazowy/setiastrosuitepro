@@ -1,3 +1,4 @@
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 import numpy as np
 import math
 from dataclasses import dataclass, field
@@ -1375,6 +1376,21 @@ class AstroSpikeWindow(QDialog):
             QScrollBar::handle:vertical { background: #424242; min-height: 20px; border-radius: 5px; }
             QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0px; }
         """)
+
+        self.zoom_bar = PreviewZoomBar.replace(
+            self,
+            self.canvas,
+            buttons={
+                'out': self.btn_zoom_out,
+                'in': self.btn_zoom_in,
+                'fit': self.btn_fit,
+            },
+            actual=lambda: (
+                setattr(self.canvas, 'scale', 1.0),
+                self.canvas.center_image(),
+            ),
+            scale=lambda: self.canvas.scale,
+        )
         
     def detect_stars(self):
         if self.image_data is None:
@@ -1951,7 +1967,7 @@ class CanvasPreview(QWidget):
         delta = event.angleDelta().y() * zoom_sensitivity
         
         old_scale = self.scale
-        new_scale = max(0.05, min(20.0, self.scale * (1 + delta)))
+        new_scale = zoom_step(self.scale, 1 + delta, 0.05, 20.0)
         
         mouse_pos = event.position()
         rel_x = (mouse_pos.x() - self.offset_x) / old_scale
@@ -2006,6 +2022,21 @@ class CanvasPreview(QWidget):
             self.stars = filtered_stars
             self.stars_updated.emit(filtered_stars, push_history)
             self.update()
+
+    def pan_by(self, delta):
+        self.offset_x += delta.x()
+        self.offset_y += delta.y()
+        self.update()
+
+
+    def zoom_by(self, factor):
+        old_scale = self.scale
+        self.scale = zoom_step(old_scale, factor, 0.05, 20.0)
+        pos = self.rect().center()
+        self.offset_x = pos.x() - (pos.x() - self.offset_x) * self.scale / old_scale
+        self.offset_y = pos.y() - (pos.y() - self.offset_y) * self.scale / old_scale
+        self.update()
+
 
 
 if __name__ == "__main__":

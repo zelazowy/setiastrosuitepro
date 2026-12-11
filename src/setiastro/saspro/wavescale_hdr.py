@@ -1,5 +1,6 @@
 #saspro/wavescale_hdr.py
 from __future__ import annotations
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
 import functools
 import numpy as np
 
@@ -939,6 +940,19 @@ class WaveScaleHDRDialogPro(QDialog):
 
         # show initial mask (and the image) as soon as the job is done
         self._update_mask_from_gamma()
+
+        self.zoom_bar = PreviewZoomBar.replace(
+            self,
+            self.view.viewport(),
+            buttons={
+                'out': self.btn_zoom_out,
+                'in': self.btn_zoom_in,
+                'fit': self.btn_fit,
+            },
+            actual=self.view.reset_zoom,
+            scale=lambda: abs(self.view.transform().m11()),
+            ctrl_wheel=True,
+        )
 
     def apply_preset(self, p: dict):
         # sliders are integer; map floats to their scales

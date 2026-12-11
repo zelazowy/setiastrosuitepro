@@ -22,6 +22,7 @@ same settings (get_preset) to a shortcut or, dropped on an image, to
 run_recombine_luminance_via_preset.
 """
 from __future__ import annotations
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
 
 import math
 import threading
@@ -584,6 +585,14 @@ class RecombineLuminanceDialog(QDialog):
 
         self._schedule_preview()
 
+        self.zoom_bar = PreviewZoomBar.replace(
+            self, self.view.viewport(),
+            buttons={'out': self.btn_zoom_out, 'in': self.btn_zoom_in,
+                     'fit': self.btn_fit, 'actual': self.btn_zoom_1},
+            scale=self.view.zoom, pinch_zoom=self.view.zoom_by,
+        )
+
+
     # ── UI ──────────────────────────────────────────────────────────────
     def _build_ui(self):
         from setiastro.saspro.widgets.before_after import BeforeAfterCompare
@@ -629,9 +638,6 @@ class RecombineLuminanceDialog(QDialog):
         self.btn_zoom_in.clicked.connect(lambda: self.view.zoom_by(1.25))
         self.btn_zoom_1.clicked.connect(lambda: self.view.zoom_to(1.0))
         self.btn_fit.clicked.connect(self.view.fit)
-        self.lbl_zoom = QLabel("")
-        self.lbl_zoom.setMinimumWidth(44)
-        zrow.addWidget(self.lbl_zoom)
         zrow.addSpacing(12)
         self.cb_autostretch = QCheckBox(self.tr("Auto-stretch preview"))
         self.cb_autostretch.setToolTip(self.tr(
@@ -1271,7 +1277,8 @@ class RecombineLuminanceDialog(QDialog):
     def _on_view_changed(self):
         if self._closed:
             return
-        self.lbl_zoom.setText(f"{self.view.zoom() * 100.0:.0f}%")
+        if hasattr(self, 'zoom_bar'):
+            self.zoom_bar.refresh()
         self._sync_transform_modes()
         want = self._wanted_roi()
         if want is None:

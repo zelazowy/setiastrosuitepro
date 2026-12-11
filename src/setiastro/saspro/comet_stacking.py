@@ -1,5 +1,6 @@
 #saspro/comet_stacking.py
 from __future__ import annotations
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
 import os
 import sys
 import tempfile
@@ -1459,6 +1460,18 @@ class CometCentroidPreview(QDialog):
         self.view.installEventFilter(self)
         # Start with the image focused so the arrow-key nudge works at once.
         self.view.setFocus(Qt.FocusReason.OtherFocusReason)
+
+        self.zoom_bar = PreviewZoomBar.replace(
+            self,
+            self.view.viewport(),
+            buttons={
+                'out': self.btn_zoom_out,
+                'in': self.btn_zoom_in,
+                'fit': self.btn_zoom_fit,
+                'actual': self.btn_zoom_100,
+            },
+            scale=lambda: abs(self.view.transform().m11()),
+        )
 
     def eventFilter(self, obj, ev):
         # The view scrolls on arrow keys before the dialog sees them; take

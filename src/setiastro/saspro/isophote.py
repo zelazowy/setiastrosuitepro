@@ -116,9 +116,13 @@ class _SyncedView(QGraphicsView):
         self._emit_view_changed()
 
     def wheelEvent(self, e):
+        from setiastro.saspro.widgets.preview_gestures import pan_touchpad
+        if pan_touchpad(self, e):
+            return
+        if e.angleDelta().y() == 0:
+            return super().wheelEvent(e)
         factor = 1.25 if e.angleDelta().y() > 0 else 0.8
-        self.scale(factor, factor)
-        self._emit_view_changed()
+        self.zoom_by(factor)
 
     def resizeEvent(self, e):
         super().resizeEvent(e)
@@ -153,6 +157,18 @@ class _SyncedView(QGraphicsView):
             ev.accept()
             return
         super().mousePressEvent(ev)
+
+    def event(self, event):
+        from setiastro.saspro.widgets.preview_gestures import view_native_gesture
+        if view_native_gesture(event, self.zoom_by):
+            return True
+        return super().event(event)
+
+    def zoom_by(self, factor):
+        self.scale(factor, factor)
+        self._emit_view_changed()
+
+
 
 
 class FloatSlider(QWidget):

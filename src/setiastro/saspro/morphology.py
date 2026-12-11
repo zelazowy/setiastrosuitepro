@@ -1,5 +1,6 @@
 #saspro/morphology.py
 from __future__ import annotations
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
 import numpy as np
 import cv2
 
@@ -320,6 +321,15 @@ class MorphologyDialogPro(QDialog):
         # First preview on the worker once the event loop runs; the view is
         # fitted to it when it lands (seed_from_preset starts it at once).
         self._timer.start(0)
+
+        self.zoom_bar = PreviewZoomBar.replace(
+            self,
+            self.view.viewport(),
+            buttons={'out': btn_out, 'in': btn_in, 'fit': btn_fit},
+            actual=self.view.reset_zoom,
+            scale=lambda: abs(self.view.transform().m11()),
+            ctrl_wheel=True,
+        )
 
     def _debounce(self): self._timer.start(200)
 

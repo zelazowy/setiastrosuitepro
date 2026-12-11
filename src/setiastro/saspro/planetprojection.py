@@ -1,5 +1,6 @@
 # src/setiastro/saspro/planetprojection.py
 from __future__ import annotations
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
 
 import numpy as np
 import os
@@ -3423,6 +3424,17 @@ class PlanetDiskAdjustDialog(QDialog):
         self._build_ui()
         self._redraw()
 
+        self.preview.pan_by = self._pan_preview
+        self.zoom_bar = PreviewZoomBar.replace(
+            self, self.preview,
+            buttons={'out': self.btn_zoom_out, 'in': self.btn_zoom_in,
+                     'fit': self.btn_zoom_fit, 'actual': self.btn_zoom_100},
+            scale=lambda: self._scale, pinch_zoom=self._zoom_by,
+            actual=lambda: self._set_display_scale(1.0),
+            fit=lambda: self._set_preview_zoom(1.0),
+        )
+
+
     def _build_ui(self):
         outer = QVBoxLayout(self)
         outer.setContentsMargins(10, 10, 10, 10)
@@ -3752,7 +3764,9 @@ class PlanetDiskAdjustDialog(QDialog):
 
         fit = self._fit_scale()
         z = float(self._preview_zoom)
-        self._scale = fit if z == 1.0 else (1.0 if z == 0.0 else fit * z)
+        self._scale = getattr(self, "_manual_display_scale", None)
+        if self._scale is None:
+            self._scale = fit if z == 1.0 else (1.0 if z == 0.0 else fit * z)
 
         draw_w = self.W * self._scale
         draw_h = self.H * self._scale
@@ -3776,6 +3790,7 @@ class PlanetDiskAdjustDialog(QDialog):
         self._pix_w, self._pix_h = pw, ph
         self._pix_scale = self._scale
 
+
     def _img_to_label(self, x: float, y: float) -> tuple[float, float]:
         return (self._offx + x * self._scale, self._offy + y * self._scale)
 
@@ -3789,6 +3804,7 @@ class PlanetDiskAdjustDialog(QDialog):
         return (self._pix_offx + x * self._pix_scale, self._pix_offy + y * self._pix_scale)
     
     def _set_preview_zoom(self, z: float):
+        self._manual_display_scale = None
         hi = max(8.0, 8.0 / max(self._fit_scale(), 1e-9))   # up to 8 screen px per image px
         if z < 0.05 and z != 0.0:
             z = 0.05
@@ -3798,11 +3814,9 @@ class PlanetDiskAdjustDialog(QDialog):
         self._view_c = (self.cx, self.cy)      # zoom in on the disk
         self._redraw()
 
-    def _zoom_by(self, f: float):
-        z = float(self._preview_zoom)
-        if z == 0.0:                            # 1:1, as a factor of Fit
-            z = 1.0 / max(self._fit_scale(), 1e-9)
-        self._set_preview_zoom(z * float(f))
+
+    def _zoom_by(self, factor: float):
+        self._set_display_scale(self._scale * factor)
 
 
     # ---------- drawing ----------
@@ -4130,6 +4144,18 @@ class PlanetDiskAdjustDialog(QDialog):
     def get_result(self) -> tuple[float, float, float]:
         return (float(self.cx), float(self.cy), float(self.r))
 
+    def _pan_preview(self, delta):
+        if self._preview_zoom == 1.0 and getattr(self, "_manual_display_scale", None) is None:
+            return
+        x, y = self._view_c or (self.W / 2, self.H / 2)
+        self._view_c = (x - delta.x() / self._scale, y - delta.y() / self._scale)
+        self._redraw()
+
+    def _set_display_scale(self, scale):
+        self._manual_display_scale = max(1e-6, min(max(8.0, self._scale), scale))
+        self._redraw()
+
+
 class PlanetProjectionPreviewDialog(QDialog):
     """
     Separate preview window:
@@ -4159,9 +4185,22 @@ class PlanetProjectionPreviewDialog(QDialog):
         self._pan_x = 0.0  # pan in SOURCE PIXELS
         self._pan_y = 0.0
 
-        self._preview_zoom = 1.0  # 1.0 = Fit, 0.0 = 1:1, else relative to Fit
 
         self._build_ui()
+
+        self.preview.pan_by = self._pan_preview
+        self.zoom_bar = PreviewZoomBar.replace(
+            self, self.preview,
+            buttons={'out': self.btn_zoom_out, 'in': self.btn_zoom_in,
+                     'fit': self.btn_zoom_fit, 'actual': self.btn_zoom_100},
+            zoom_in=lambda: self._zoom_image(1.25),
+            zoom_out=lambda: self._zoom_image(.8),
+            fit=self._reset_img_view,
+            actual=lambda: self._set_image_zoom(1 / self._source_fit_scale()),
+            scale=lambda: self._source_fit_scale() * self._content_zoom,
+            pinch_zoom=self._zoom_image,
+        )
+
 
     def _build_ui(self):
         outer = QVBoxLayout(self)
@@ -4182,7 +4221,6 @@ class PlanetProjectionPreviewDialog(QDialog):
             "Open what the preview shows, with its zoom and pan, as a new image window in SASpro."))
 
 
-
         self.btn_save_view.clicked.connect(self._save_current_view)
         self.btn_push.clicked.connect(self._push_to_new_document)
         zoom_row.addStretch(1)
@@ -4193,31 +4231,6 @@ class PlanetProjectionPreviewDialog(QDialog):
         zoom_row.addWidget(self.btn_save_view)
         zoom_row.addWidget(self.btn_push)
         outer.addLayout(zoom_row)
-
-        self.btn_zoom_out.clicked.connect(lambda: self.set_zoom(self._preview_zoom * 0.8 if self._preview_zoom not in (0.0, 1.0) else 0.8))
-        self.btn_zoom_in.clicked.connect(lambda: self.set_zoom(self._preview_zoom * 1.25 if self._preview_zoom not in (0.0, 1.0) else 1.25))
-        self.btn_zoom_fit.clicked.connect(lambda: self.set_zoom(1.0))
-        self.btn_zoom_100.clicked.connect(lambda: self.set_zoom(0.0))
-
-        imgzoom_row = QHBoxLayout()
-        self.btn_img_reset = themed_toolbtn("edit-undo", self.tr("Reset Image Pan/Zoom"))
-
-        self.sld_img_zoom = QSlider(Qt.Orientation.Horizontal, self)
-        self.sld_img_zoom.setRange(0, 200)   # 0 -> fit, +200 -> zoom in
-        self.sld_img_zoom.setValue(0)
-        zoom_tip = self.tr("Zooms into the result (a stereo pair's two views together). The mouse wheel "
-                           "over the preview does the same; drag the preview to pan.")
-        self.sld_img_zoom.setToolTip(zoom_tip)
-        lbl_img_zoom = QLabel(self.tr("Image zoom:"))
-        lbl_img_zoom.setToolTip(zoom_tip)
-
-        imgzoom_row.addWidget(lbl_img_zoom)
-        imgzoom_row.addWidget(self.sld_img_zoom, 1)
-        imgzoom_row.addWidget(self.btn_img_reset)
-        outer.addLayout(imgzoom_row)
-
-        self.sld_img_zoom.valueChanged.connect(self._on_img_zoom_changed)
-        self.btn_img_reset.clicked.connect(self._reset_img_view)
 
         # Preview label
         self.preview = QLabel(self)
@@ -4232,24 +4245,6 @@ class PlanetProjectionPreviewDialog(QDialog):
         self.preview.installEventFilter(self)
         self._last_rgb8 = None
 
-    def set_zoom(self, z: float):
-        if z < 0.05 and z != 0.0:
-            z = 0.05
-        if z > 8.0:
-            z = 8.0
-        self._preview_zoom = float(z)
-
-        # IMPORTANT: redraw whichever mode we’re in
-        if self._last_left8 is not None and self._last_right8 is not None:
-            self._redraw()  # stereo path uses _preview_zoom inside _render_stereo()
-        elif self._last_rgb8 is not None:
-            self.set_frame_u8(self._last_rgb8)
-
-    def _fit_scaled_size(self, img_w: int, img_h: int) -> tuple[int, int]:
-        pw = max(1, self.preview.width())
-        ph = max(1, self.preview.height())
-        s = min(pw / float(img_w), ph / float(img_h))
-        return int(round(img_w * s)), int(round(img_h * s))
 
     def set_frame_u8(self, rgb8: np.ndarray):
         self._last_rgb8 = np.asarray(rgb8)
@@ -4257,6 +4252,7 @@ class PlanetProjectionPreviewDialog(QDialog):
         # and Push must not fall back to that old pair
         self._last_left8 = self._last_right8 = None
         self._last_L8 = self._last_R8 = None
+        self._sync_display_scale()
         self._clamp_img_view()
 
         # apply content zoom/pan by cropping to viewport size
@@ -4284,25 +4280,8 @@ class PlanetProjectionPreviewDialog(QDialog):
         qimg = QImage(ptr, w, h, bytes_per_line, QImage.Format.Format_RGB888)
         base = QPixmap.fromImage(qimg)
 
-        # NOTE: from this point onward, use disp8 dimensions (not rgb8)
-        if self._preview_zoom == 1.0:
-            self.preview.setPixmap(base)  # already fit-with-aspect (letterboxed by QLabel alignment)
-            return
+        self.preview.setPixmap(base)
 
-        if self._preview_zoom == 0.0:
-            self.preview.setPixmap(base)
-            return
-
-        fit_w, fit_h = self._fit_scaled_size(w, h)
-        target_w = max(1, int(round(fit_w * self._preview_zoom)))
-        target_h = max(1, int(round(fit_h * self._preview_zoom)))
-
-        pix = base.scaled(
-            QSize(target_w, target_h),
-            Qt.AspectRatioMode.KeepAspectRatio,
-            Qt.TransformationMode.SmoothTransformation,
-        )
-        self.preview.setPixmap(pix)
 
     def set_stereo_u8(self, left8: np.ndarray, right8: np.ndarray, *, swap_eyes: bool, gap_px: int = 16):
         self._last_left8 = np.asarray(left8)
@@ -4318,6 +4297,7 @@ class PlanetProjectionPreviewDialog(QDialog):
         self._last_gap_px = self._gap_px
 
         self._clamp_pan()
+        self._sync_display_scale()
         self._redraw()
 
     def _redraw(self):
@@ -4373,22 +4353,7 @@ class PlanetProjectionPreviewDialog(QDialog):
         qimg = QImage(ptr, w, h, int(canvas.strides[0]), QImage.Format.Format_RGB888)
         base = QPixmap.fromImage(qimg)
 
-        # preview zoom (same as before)
-        if self._preview_zoom == 1.0:
-            pix = base.scaled(self.preview.size(), Qt.AspectRatioMode.KeepAspectRatio,
-                            Qt.TransformationMode.SmoothTransformation)
-            self.preview.setPixmap(pix)
-            return
-        if self._preview_zoom == 0.0:
-            self.preview.setPixmap(base)
-            return
-
-        fit_w, fit_h = self._fit_scaled_size(w, h)
-        target_w = max(1, int(round(fit_w * self._preview_zoom)))
-        target_h = max(1, int(round(fit_h * self._preview_zoom)))
-        pix = base.scaled(QSize(target_w, target_h), Qt.AspectRatioMode.KeepAspectRatio,
-                        Qt.TransformationMode.SmoothTransformation)
-        self.preview.setPixmap(pix)
+        self.preview.setPixmap(base)
 
 
     def _ensure_rgb8(self, img: np.ndarray) -> np.ndarray:
@@ -4449,6 +4414,8 @@ class PlanetProjectionPreviewDialog(QDialog):
         s_fit = max(1e-9, float(s_fit))
 
         z = float(max(1e-6, self._content_zoom))
+        if z < 1:
+            return self._zoomed_out_canvas(src, out_w, out_h, z)
 
         # visible window in SOURCE pixels:
         win_w = int(round(out_w / (s_fit * z)))
@@ -4470,6 +4437,7 @@ class PlanetProjectionPreviewDialog(QDialog):
             crop = cv2.resize(crop, (out_w, out_h), interpolation=cv2.INTER_LINEAR)
 
         return crop
+
 
     def _clamp_pan(self):
         if self._last_left8 is None:
@@ -4504,6 +4472,7 @@ class PlanetProjectionPreviewDialog(QDialog):
 
     def resizeEvent(self, e):
         super().resizeEvent(e)
+        self._sync_display_scale()
 
         # Clamp whichever pan system you’re using
         self._clamp_pan()
@@ -4516,22 +4485,13 @@ class PlanetProjectionPreviewDialog(QDialog):
             self.set_frame_u8(self._last_rgb8)
 
 
-    def _on_img_zoom_changed(self, v: int):
-        # 0 -> 1.0 (fit), +50 -> 2.0, +100 -> 4.0
-        # negative values zoom OUT from fit: -50 -> 0.5, -100 -> 0.25
-        self._content_zoom = float(2.0 ** (v / 50.0))
-        self._clamp_pan()
-        self._clamp_img_view()
-        self._redraw()
-
     def _reset_img_view(self):
+        self._manual_display_scale = None
         self._content_zoom = 1.0
         self._pan_x = 0.0
         self._pan_y = 0.0
-        self.sld_img_zoom.blockSignals(True)
-        self.sld_img_zoom.setValue(0)
-        self.sld_img_zoom.blockSignals(False)
         self._redraw()
+
 
     def _clamp_img_view(self):
         # single frames share the stereo pair's image zoom / pan (_content_zoom,
@@ -4592,6 +4552,8 @@ class PlanetProjectionPreviewDialog(QDialog):
         a = out_w / float(out_h)  # target aspect matches IMAGE aspect, not label’s
 
         z = float(max(1e-6, self._content_zoom))
+        if z < 1:
+            return self._zoomed_out_canvas(img, out_w, out_h, z)
 
         # aspect-correct window size in source pixels, driven by zoom
         win_w = int(round(W / z))
@@ -4616,6 +4578,7 @@ class PlanetProjectionPreviewDialog(QDialog):
         if crop.shape[1] != out_w or crop.shape[0] != out_h:
             crop = cv2.resize(crop, (out_w, out_h), interpolation=cv2.INTER_LINEAR)
         return crop
+
 
     def eventFilter(self, obj, ev):
         if obj is self.preview:
@@ -4659,9 +4622,6 @@ class PlanetProjectionPreviewDialog(QDialog):
                     _, _, rw, rh = self._fit_rect(max(8, self.preview.width()),
                                                   max(8, self.preview.height()), W, H)
                     scale = max(1e-9, rw / float(W)) * float(max(1e-6, self._content_zoom))
-                    pz = float(self._preview_zoom)
-                    if pz not in (0.0, 1.0):
-                        scale *= pz
                     self._pan_x -= float(d.x()) / scale
                     self._pan_y -= float(d.y()) / scale
                     self._clamp_img_view()
@@ -4674,15 +4634,13 @@ class PlanetProjectionPreviewDialog(QDialog):
                 return True
 
             if ev.type() == ev.Type.Wheel:
-                # wheel zoom: update slider (keeps everything synced)
                 delta = ev.angleDelta().y()
-                step = 6 if delta > 0 else -6
-                v = int(self.sld_img_zoom.value()) + step
-                v = max(self.sld_img_zoom.minimum(), min(self.sld_img_zoom.maximum(), v))
-                self.sld_img_zoom.setValue(v)
+                if delta:
+                    self._zoom_image(1.25 ** (delta / 120))
                 return True
 
         return super().eventFilter(obj, ev)
+
     
     def _get_current_view_canvas_u8(self) -> np.ndarray | None:
         """
@@ -4694,11 +4652,6 @@ class PlanetProjectionPreviewDialog(QDialog):
             if self._last_rgb8 is None:
                 return None
             view = self._ensure_rgb8(self._apply_camera_crop(self._last_rgb8))
-            pz = float(self._preview_zoom)
-            if pz not in (0.0, 1.0):
-                view = cv2.resize(view, (max(8, int(round(view.shape[1] * pz))),
-                                         max(8, int(round(view.shape[0] * pz)))),
-                                  interpolation=cv2.INTER_LINEAR)
             return view
 
         L = np.asarray(self._last_L8)
@@ -4742,20 +4695,8 @@ class PlanetProjectionPreviewDialog(QDialog):
         canvas[:, :view_w] = Lview
         canvas[:, view_w + gap:view_w + gap + view_w] = Rview
 
-        # --- now apply the existing "preview zoom" (fit/100%/relative-to-fit)
-        # Fit is already "canvas == label size", so:
-        if self._preview_zoom == 1.0:
-            return canvas
-
-        if self._preview_zoom == 0.0:
-            # 1:1 means: no scaling beyond current composed pixels
-            return canvas
-
-        # relative-to-fit scaling
-        target_w = max(8, int(round(canvas.shape[1] * float(self._preview_zoom))))
-        target_h = max(8, int(round(canvas.shape[0] * float(self._preview_zoom))))
-        canvas = cv2.resize(canvas, (target_w, target_h), interpolation=cv2.INTER_LINEAR)
         return canvas
+
 
     def _apply_camera_crop_to_viewport(self, rgb8: np.ndarray, view_w: int, view_h: int) -> np.ndarray:
         """
@@ -4766,6 +4707,8 @@ class PlanetProjectionPreviewDialog(QDialog):
         H, W = img.shape[:2]
 
         z = float(max(1e-6, self._content_zoom))
+        if z < 1:
+            return self._zoomed_out_canvas(img, view_w, view_h, z)
 
         win_w = int(round(view_w / z))
         win_h = int(round(view_h / z))
@@ -4876,3 +4819,48 @@ class PlanetProjectionPreviewDialog(QDialog):
 
         except Exception as e:
             QMessageBox.critical(self, self.tr("Push to New Document"), self.tr("Failed to open new view:\n{0}").format(e))
+
+    def _sync_display_scale(self):
+        manual = getattr(self, '_manual_display_scale', None)
+        if manual is not None:
+            self._content_zoom = manual / self._source_fit_scale()
+
+    def _source_fit_scale(self):
+        source = self._last_left8 if self._last_left8 is not None else self._last_rgb8
+        if source is None:
+            return 1.0
+        h, w = source.shape[:2]
+        width = self.preview.width()
+        if self._last_left8 is not None:
+            width = (width - self._gap_px) / 2
+        return max(1e-9, min(max(1, width) / w, max(1, self.preview.height()) / h))
+
+    def _set_image_zoom(self, zoom):
+        fit = self._source_fit_scale()
+        current = fit * self._content_zoom
+        self._manual_display_scale = max(1e-6, min(max(32.0, current), fit * zoom))
+        self._content_zoom = self._manual_display_scale / fit
+        self._clamp_pan()
+        self._clamp_img_view()
+        self._redraw()
+
+
+    def _zoom_image(self, factor):
+        self._set_image_zoom(self._content_zoom * factor)
+
+    def _pan_preview(self, delta):
+        scale = max(1e-9, self._source_fit_scale() * self._content_zoom)
+        self._pan_x -= delta.x() / scale
+        self._pan_y -= delta.y() / scale
+        self._clamp_pan()
+        self._clamp_img_view()
+        self._redraw()
+
+    @staticmethod
+    def _zoomed_out_canvas(image, width, height, zoom):
+        w, h = max(1, round(width * zoom)), max(1, round(height * zoom))
+        resized = cv2.resize(image, (w, h), interpolation=cv2.INTER_AREA)
+        canvas = np.zeros((height, width, 3), dtype=image.dtype)
+        x, y = (width - w) // 2, (height - h) // 2
+        canvas[y:y+h, x:x+w] = resized
+        return canvas

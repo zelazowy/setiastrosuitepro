@@ -1,5 +1,6 @@
 #saspro/wavescalede.py
 from __future__ import annotations
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
 import functools
 import math
 import numpy as np
@@ -640,6 +641,19 @@ class WaveScaleDarkEnhancerDialogPro(QDialog):
         # init preview & initial mask (built by a background job; the dialog
         # opens without waiting for it)
         self._update_mask_only()
+
+        self.zoom_bar = PreviewZoomBar.replace(
+            self,
+            self.view.viewport(),
+            buttons={
+                'out': self.btn_zout,
+                'in': self.btn_zin,
+                'fit': self.btn_fit,
+            },
+            actual=self.view.reset_zoom,
+            scale=lambda: abs(self.view.transform().m11()),
+            ctrl_wheel=True,
+        )
 
     def _combine_with_doc_mask(self, op_mask: np.ndarray | None) -> np.ndarray | None:
         doc_m = self._get_doc_active_mask_2d()
