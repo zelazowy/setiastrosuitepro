@@ -60,7 +60,7 @@
 # fetch fast and keeps the fit well conditioned.
 # -----------------------------------------------------------------------------
 from __future__ import annotations
-from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 
 import functools
 import inspect
@@ -4295,7 +4295,7 @@ class _PreviewPane(QScrollArea):
             vp = self.viewport().size()
             sx = vp.width() / max(1, self._pm.width())
             sy = vp.height() / max(1, self._pm.height())
-            self.scale = max(0.02, min(sx, sy))
+            self.scale = max(1e-6, min(sx, sy))
         w = max(1, int(self._pm.width() * self.scale))
         h = max(1, int(self._pm.height() * self.scale))
         self.label.setPixmap(self._pm.scaled(
@@ -4307,12 +4307,12 @@ class _PreviewPane(QScrollArea):
 
     def zoom_in(self):
         self.fit_mode = False
-        self.scale = min(8.0, self.scale * 1.25)
+        self.scale = zoom_step(self.scale, 1.25, 0.02, 8.0)
         self._apply_scale()
 
     def zoom_out(self):
         self.fit_mode = False
-        self.scale = max(0.02, self.scale / 1.25)
+        self.scale = zoom_step(self.scale, 1 / 1.25, 0.02, 8.0)
         self._apply_scale()
 
     def zoom_fit(self):
@@ -4322,7 +4322,7 @@ class _PreviewPane(QScrollArea):
     def zoom_1_1(self):
         """1:1 against the ORIGINAL image, not the reduced render."""
         self.fit_mode = False
-        self.scale = min(8.0, max(0.02, self._render_to_image()))
+        self.scale = self._render_to_image()
         self._apply_scale()
 
     # A QScrollArea reports its child widget's sizeHint as its own, and a

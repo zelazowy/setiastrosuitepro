@@ -1,6 +1,6 @@
 #saspro/halobgon.py
 from __future__ import annotations
-from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 import numpy as np
 import cv2
 from typing import Optional
@@ -344,7 +344,7 @@ class _PreviewView(QGraphicsView):
         super().wheelEvent(e)
 
     def set_zoom(self, z):
-        z = max(0.1, min(10.0, float(z)))
+        z = zoom_step(self._zoom, float(z) / self._zoom, 0.1, 10.0)
         self._zoom = z
         self.setTransform(QTransform().scale(z, z))
 

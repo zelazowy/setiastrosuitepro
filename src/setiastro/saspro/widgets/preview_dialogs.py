@@ -202,7 +202,7 @@ class ImagePreviewDialog(QDialog):
 
         zx = vp.width() / float(base_w)
         zy = vp.height() / float(base_h)
-        self.zoom_factor = max(0.01, min(zx, zy))
+        self.zoom_factor = max(1e-6, min(zx, zy))
         self._apply_display()
 
 
