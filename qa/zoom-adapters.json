@@ -1,0 +1,322 @@
+[
+  {
+    "file": "src/setiastro/saspro/abe.py",
+    "scope": "ABEDialog._build_toolbar",
+    "line": 3628
+  },
+  {
+    "file": "src/setiastro/saspro/add_stars.py",
+    "scope": "AddStarsDialog._build_ui",
+    "line": 573
+  },
+  {
+    "file": "src/setiastro/saspro/astrospike_python.py",
+    "scope": "AstroSpikeWindow._init_ui",
+    "line": 1380
+  },
+  {
+    "file": "src/setiastro/saspro/backgroundneutral.py",
+    "scope": "BackgroundNeutralizationDialog.__init__",
+    "line": 488
+  },
+  {
+    "file": "src/setiastro/saspro/blemish_blaster.py",
+    "scope": "BlemishBlasterDialogPro.__init__",
+    "line": 979
+  },
+  {
+    "file": "src/setiastro/saspro/blink_comparator_pro.py",
+    "scope": "BlinkTab.initUI",
+    "line": 3438
+  },
+  {
+    "file": "src/setiastro/saspro/clahe.py",
+    "scope": "CLAHEDialogPro._build_preview",
+    "line": 870
+  },
+  {
+    "file": "src/setiastro/saspro/clone_stamp.py",
+    "scope": "CloneStampDialogPro.__init__",
+    "line": 513
+  },
+  {
+    "file": "src/setiastro/saspro/comet_stacking.py",
+    "scope": "CometCentroidPreview.__init__",
+    "line": 1464
+  },
+  {
+    "file": "src/setiastro/saspro/continuum_subtract.py",
+    "scope": "QPreviewDialog._build_ui",
+    "line": 445
+  },
+  {
+    "file": "src/setiastro/saspro/continuum_subtract.py",
+    "scope": "ContinuumSubtractTab._showEnlarged",
+    "line": 4047
+  },
+  {
+    "file": "src/setiastro/saspro/convo.py",
+    "scope": "ConvoDeconvoDialog.__init__",
+    "line": 572
+  },
+  {
+    "file": "src/setiastro/saspro/crop_dialog_pro.py",
+    "scope": "CropDialogPro.__init__",
+    "line": 2006
+  },
+  {
+    "file": "src/setiastro/saspro/curve_editor_pro.py",
+    "scope": "CurvesDialogPro.__init__",
+    "line": 1995
+  },
+  {
+    "file": "src/setiastro/saspro/exoplanet_detector.py",
+    "scope": "ReferenceOverlayDialog._build_ui",
+    "line": 1064
+  },
+  {
+    "file": "src/setiastro/saspro/frequency_separation.py",
+    "scope": "FrequencySeperationTab._build_ui",
+    "line": 1133
+  },
+  {
+    "file": "src/setiastro/saspro/fx_module.py",
+    "scope": "FXDialog._build_ui",
+    "line": 856
+  },
+  {
+    "file": "src/setiastro/saspro/ghs_dialog_pro.py",
+    "scope": "GhsDialogPro.__init__",
+    "line": 957
+  },
+  {
+    "file": "src/setiastro/saspro/halobgon.py",
+    "scope": "HaloBGonDialogPro.__init__",
+    "line": 533
+  },
+  {
+    "file": "src/setiastro/saspro/histogram_transform_pro.py",
+    "scope": "HistogramTransformDialogPro._build_ui",
+    "line": 876
+  },
+  {
+    "file": "src/setiastro/saspro/history_explorer.py",
+    "scope": "HistoryImagePreview.__init__",
+    "line": 996
+  },
+  {
+    "file": "src/setiastro/saspro/history_explorer.py",
+    "scope": "HistoryImagePreview._open_compare",
+    "line": 1103
+  },
+  {
+    "file": "src/setiastro/saspro/image_combine.py",
+    "scope": "ImageCombineDialog.__init__",
+    "line": 532
+  },
+  {
+    "file": "src/setiastro/saspro/image_peeker_pro.py",
+    "scope": "PreviewPane.__init__",
+    "line": 140
+  },
+  {
+    "file": "src/setiastro/saspro/layers_dock.py",
+    "scope": "LayersPreviewWindow.__init__",
+    "line": 773
+  },
+  {
+    "file": "src/setiastro/saspro/live_stacking.py",
+    "scope": "LiveStackWindow.__init__",
+    "line": 1235
+  },
+  {
+    "file": "src/setiastro/saspro/luminancerecombine_dialog.py",
+    "scope": "RecombineLuminanceDialog.__init__",
+    "line": 588
+  },
+  {
+    "file": "src/setiastro/saspro/magnitude_tool.py",
+    "scope": "MagnitudeRegionDialog.__init__",
+    "line": 1718
+  },
+  {
+    "file": "src/setiastro/saspro/magnitude_tool.py",
+    "scope": "FullImageAnnotatedDialog.__init__",
+    "line": 2566
+  },
+  {
+    "file": "src/setiastro/saspro/mask_creation.py",
+    "scope": "LivePreviewDialog.__init__",
+    "line": 465
+  },
+  {
+    "file": "src/setiastro/saspro/mask_creation.py",
+    "scope": "MaskPreviewDialog.__init__",
+    "line": 1125
+  },
+  {
+    "file": "src/setiastro/saspro/mask_creation.py",
+    "scope": "MaskCreationDialog._build_ui",
+    "line": 1794
+  },
+  {
+    "file": "src/setiastro/saspro/morphology.py",
+    "scope": "MorphologyDialogPro.__init__",
+    "line": 325
+  },
+  {
+    "file": "src/setiastro/saspro/mosaic_master.py",
+    "scope": "MosaicPreviewWindow.initUI",
+    "line": 657
+  },
+  {
+    "file": "src/setiastro/saspro/multiscale_decomp.py",
+    "scope": "MultiscaleDecompDialog._build_ui",
+    "line": 1571
+  },
+  {
+    "file": "src/setiastro/saspro/narrowband_normalization.py",
+    "scope": "NarrowbandNormalization._build_ui",
+    "line": 355
+  },
+  {
+    "file": "src/setiastro/saspro/narrowbandintegration.py",
+    "scope": "NarrowbandIntegrationDialog._build_ui",
+    "line": 1034
+  },
+  {
+    "file": "src/setiastro/saspro/nbtorgb_stars.py",
+    "scope": "NBtoRGBStars._build_ui",
+    "line": 456
+  },
+  {
+    "file": "src/setiastro/saspro/pedestal.py",
+    "scope": "RemovePedestalDialog.__init__",
+    "line": 493
+  },
+  {
+    "file": "src/setiastro/saspro/perfect_palette_picker.py",
+    "scope": "PaletteAdjustDialog.__init__",
+    "line": 793
+  },
+  {
+    "file": "src/setiastro/saspro/perfect_palette_picker.py",
+    "scope": "PerfectPalettePicker._build_ui",
+    "line": 1365
+  },
+  {
+    "file": "src/setiastro/saspro/pixelmath.py",
+    "scope": "PixelMathDialogPro.__init__",
+    "line": 1566
+  },
+  {
+    "file": "src/setiastro/saspro/planetary_stacker.py",
+    "scope": "PlanetaryStacker.__init__",
+    "line": 709
+  },
+  {
+    "file": "src/setiastro/saspro/planetprojection.py",
+    "scope": "PlanetDiskAdjustDialog.__init__",
+    "line": 3428
+  },
+  {
+    "file": "src/setiastro/saspro/planetprojection.py",
+    "scope": "PlanetProjectionPreviewDialog.__init__",
+    "line": 4192
+  },
+  {
+    "file": "src/setiastro/saspro/satchroma_tool.py",
+    "scope": "SatChromaTool._build_ui",
+    "line": 978
+  },
+  {
+    "file": "src/setiastro/saspro/selective_color.py",
+    "scope": "SelectiveColorCorrection._build_ui",
+    "line": 1191
+  },
+  {
+    "file": "src/setiastro/saspro/selective_luma.py",
+    "scope": "SelectiveLuminanceCorrection._build_ui",
+    "line": 1116
+  },
+  {
+    "file": "src/setiastro/saspro/ser_batch_dialog.py",
+    "scope": "_AnchorPickerDialog.__init__",
+    "line": 130
+  },
+  {
+    "file": "src/setiastro/saspro/signature_insert.py",
+    "scope": "SignatureInsertDialogPro._build_ui",
+    "line": 1271
+  },
+  {
+    "file": "src/setiastro/saspro/snr_tool.py",
+    "scope": "RegionPickerDialog.__init__",
+    "line": 940
+  },
+  {
+    "file": "src/setiastro/saspro/stacking_suite.py",
+    "scope": "ReferenceFrameReviewDialog.initUI",
+    "line": 3059
+  },
+  {
+    "file": "src/setiastro/saspro/stacking_suite.py",
+    "scope": "_SimplePickDialog.__init__",
+    "line": 4286
+  },
+  {
+    "file": "src/setiastro/saspro/stacking_suite.py",
+    "scope": "FlatStrengthPreviewDialog._build_ui",
+    "line": 9150
+  },
+  {
+    "file": "src/setiastro/saspro/star_spikes.py",
+    "scope": "StarSpikesDialogPro._build_ui",
+    "line": 365
+  },
+  {
+    "file": "src/setiastro/saspro/star_stretch.py",
+    "scope": "StarStretchDialog.__init__",
+    "line": 402
+  },
+  {
+    "file": "src/setiastro/saspro/stat_stretch.py",
+    "scope": "StatisticalStretchDialog.__init__",
+    "line": 657
+  },
+  {
+    "file": "src/setiastro/saspro/supernovaasteroidhunter.py",
+    "scope": "ResultsDialog._init_ui",
+    "line": 2331
+  },
+  {
+    "file": "src/setiastro/saspro/survey_gradient.py",
+    "scope": "SurveyGradientDialog.__init__",
+    "line": 5050
+  },
+  {
+    "file": "src/setiastro/saspro/texture_clarity.py",
+    "scope": "TextureClarityDialog._build_ui",
+    "line": 702
+  },
+  {
+    "file": "src/setiastro/saspro/wavescale_hdr.py",
+    "scope": "WaveScaleHDRDialogPro.__init__",
+    "line": 944
+  },
+  {
+    "file": "src/setiastro/saspro/wavescalede.py",
+    "scope": "WaveScaleDarkEnhancerDialogPro.__init__",
+    "line": 645
+  },
+  {
+    "file": "src/setiastro/saspro/widgets/preview_dialogs.py",
+    "scope": "ImagePreviewDialog.__init__",
+    "line": 134
+  },
+  {
+    "file": "src/setiastro/saspro/wimi.py",
+    "scope": "WIMIDialog.__init__",
+    "line": 4987
+  }
+]

@@ -5,6 +5,14 @@ import pytest
 from PyQt6.QtTest import QTest
 
 
+def wait_until(predicate, timeout=30):
+    deadline = time.monotonic() + timeout
+    while not predicate():
+        if time.monotonic() > deadline:
+            pytest.fail('Preview did not become ready within 30 seconds')
+        QTest.qWait(20)
+
+
 def wait_for_preview_workers(timeout=30):
     from setiastro.saspro.thread_keeper import LIVE_THREADS, thread_running
     deadline = time.monotonic() + timeout

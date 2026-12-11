@@ -31,6 +31,7 @@ def qapp():
 ])
 def test_migrated_image_tools(
         qapp, tmp_path, monkeypatch, module_name, class_name):
+    from conftest import wait_until, wait_for_preview_workers
     from setiastro.saspro.doc_manager import ImageDocument
 
     module = importlib.import_module('setiastro.saspro.' + module_name)
@@ -49,6 +50,13 @@ def test_migrated_image_tools(
     dialog = getattr(module, class_name)(main, doc)
     dialog.show()
     QTest.qWait(200)
+    # These tools display their first image from an asynchronous worker.
+    # Cold CI imports/compilation can take longer than a fixed desktop delay.
+    if module_name == 'pedestal':
+        wait_until(lambda: dialog._pix is not None)
+    elif module_name in ('wavescalede', 'wavescale_hdr'):
+        wait_until(lambda: not dialog.pix.pixmap().isNull())
+    wait_for_preview_workers()
     bar = dialog.zoom_bar
 
     def press(sequence):
@@ -96,6 +104,7 @@ def test_migrated_image_tools(
 ])
 def test_special_preview_renderers(
         qapp, tmp_path, monkeypatch, module_name, class_name, kind):
+    from conftest import wait_until, wait_for_preview_workers
     from setiastro.saspro.doc_manager import ImageDocument
 
     module = importlib.import_module('setiastro.saspro.' + module_name)
@@ -130,6 +139,9 @@ def test_special_preview_renderers(
         dialog.update_composite(rgb, rgb)
     dialog.show()
     QTest.qWait(100)
+    if kind == 'flat':
+        wait_until(lambda: dialog.split_view._before is not None)
+    wait_for_preview_workers()
     bar = dialog.zoom_bar
 
     def press(sequence):
