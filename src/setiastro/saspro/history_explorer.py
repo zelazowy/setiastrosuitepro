@@ -1,5 +1,5 @@
 from __future__ import annotations
-from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 from PyQt6.QtCore import Qt, QSize, QPointF, QEvent, QMimeData
 from PyQt6.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QListWidget, QPushButton, QLabel,
@@ -1023,8 +1023,8 @@ class HistoryImagePreview(QWidget):
         self._update_scaled()
 
     # zoom/pan
-    def _set_zoom(self, z: float):
-        self.zoom = float(max(0.05, min(z, 8.0)))
+    def _set_zoom(self, z: float, *, fitting=False):
+        self.zoom = max(1e-6, float(z)) if fitting else zoom_step(self.zoom, z / self.zoom, 0.05, 8.0)
         self.slider.blockSignals(True)
         self.slider.setValue(int(self.zoom * 100))
         self.slider.blockSignals(False)
@@ -1037,7 +1037,7 @@ class HistoryImagePreview(QWidget):
         if self._qimg_src.width() == 0 or self._qimg_src.height() == 0:
             return
         s = min(vp.width() / self._qimg_src.width(), vp.height() / self._qimg_src.height())
-        self._set_zoom(max(0.05, s))
+        self._set_zoom(s, fitting=True)
 
     def _update_scaled(self):
         if self._qimg_src is None:
@@ -1221,8 +1221,9 @@ class ComparisonSlider(QWidget):
         self._q_after,  self._buf_after  = qa, ba
 
     # public controls
-    def set_zoom(self, z: float):
-        self.zoom = float(max(0.05, min(z, 8.0))); self.update()
+    def set_zoom(self, z: float, *, fitting=False):
+        self.zoom = max(1e-6, float(z)) if fitting else zoom_step(self.zoom, z / self.zoom, 0.05, 8.0)
+        self.update()
     def zoom_in(self):  self.set_zoom(self.zoom * 1.25)
     def zoom_out(self): self.set_zoom(self.zoom / 1.25)
     def fit_to_view(self):
@@ -1233,7 +1234,7 @@ class ComparisonSlider(QWidget):
         s = min(W/iw, H/ih)
         self.pan_x = 0.0
         self.pan_y = 0.0
-        self.set_zoom(max(0.05, s))
+        self.set_zoom(s, fitting=True)
 
     def toggle_autostretch(self):
         self.autostretch_on = not self.autostretch_on
@@ -1247,7 +1248,7 @@ class ComparisonSlider(QWidget):
         W,H = self.width(), self.height()
         iw, ih = self._q_before.width(), self._q_before.height()
         if iw==0 or ih==0: return
-        s = min(W/iw, H/ih) * self.zoom
+        s = self.zoom
         tw, th = int(iw*s), int(ih*s)
         b = self._q_before.scaled(tw, th, Qt.AspectRatioMode.KeepAspectRatio,
                                   Qt.TransformationMode.SmoothTransformation)

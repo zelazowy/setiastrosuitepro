@@ -1,7 +1,7 @@
 #saspro/crop_dialog_pro.py
 from __future__ import annotations
 
-from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 import math
 import os
 import sys
@@ -2565,7 +2565,7 @@ class CropDialogPro(QDialog):
     def _zoom_by(self, factor: float):
         self._zoom = abs(self.view.transform().m11())
         self._fit_mode = False
-        newz = min(16.0, max(0.05, self._zoom * float(factor)))
+        newz = zoom_step(self._zoom, float(factor), 0.05, 16.0)
         if abs(newz - self._zoom) < 1e-4: return
         self._zoom = newz
         self._apply_zoom_transform()

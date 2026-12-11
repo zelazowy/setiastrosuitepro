@@ -4041,7 +4041,7 @@ class ABEDialog(QDialog):
             vw, vh = max(1, vp.width()), max(1, vp.height())
             if iw == 0 or ih == 0:
                 return None
-            return max(0.05, min(min(vw / iw, vh / ih), 8.0))
+            return max(1e-6, min(vw / iw, vh / ih))
         except Exception:
             return None
 

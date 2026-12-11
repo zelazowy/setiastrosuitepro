@@ -1,6 +1,6 @@
 #saspro/perfect_palette_picker.py
 from __future__ import annotations
-from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 import os
 import re
 import sys
@@ -897,7 +897,7 @@ class PaletteAdjustDialog(QDialog):
         self.preview_label.resize(scaled.size())
 
     def _change_zoom(self, factor: float):
-        self.zoom_factor = max(0.1, min(10.0, self.zoom_factor * factor))
+        self.zoom_factor = zoom_step(self.zoom_factor, factor, 0.1, 10.0)
         self._rescale_pixmap()
 
     def _fit_to_preview(self):
@@ -908,7 +908,7 @@ class PaletteAdjustDialog(QDialog):
         if pm.width() <= 0 or pm.height() <= 0:
             return
         k = min(vp.width() / pm.width(), vp.height() / pm.height())
-        self.zoom_factor = max(0.1, min(10.0, k))
+        self.zoom_factor = max(1e-6, k)
         self._rescale_pixmap()
 
 
@@ -2137,8 +2137,9 @@ class PerfectPalettePicker(QWidget):
         self.preview.setPixmap(scaled)
         self.preview.resize(scaled.size())
 
-    def _set_zoom(self, new_zoom: float):
-        self._zoom = max(self._min_zoom, min(self._max_zoom, new_zoom))
+    def _set_zoom(self, new_zoom: float, *, fitting=False):
+        self._zoom = max(1e-6, float(new_zoom)) if fitting else zoom_step(
+            self._zoom, new_zoom / self._zoom, self._min_zoom, self._max_zoom)
         self._update_preview_pixmap()
 
     def _zoom_at(self, factor: float = 1.25, anchor_vp: QPoint | None = None):
@@ -2153,7 +2154,7 @@ class PerfectPalettePicker(QWidget):
         lbl_before = self.preview.mapFrom(vp, anchor_vp)
 
         old_zoom = self._zoom
-        new_zoom = max(self._min_zoom, min(self._max_zoom, old_zoom * factor))
+        new_zoom = zoom_step(old_zoom, factor, self._min_zoom, self._max_zoom)
         ratio = new_zoom / max(old_zoom, 1e-6)
         if abs(ratio - 1.0) < 1e-6:
             return
@@ -2181,7 +2182,7 @@ class PerfectPalettePicker(QWidget):
         if pm.width() == 0 or pm.height() == 0:
             return
         k = min(vp.width() / pm.width(), vp.height() / pm.height())
-        self._set_zoom(max(self._min_zoom, min(self._max_zoom, k)))
+        self._set_zoom(k, fitting=True)
         self._center_scrollbars()
 
     def _center_scrollbars(self):

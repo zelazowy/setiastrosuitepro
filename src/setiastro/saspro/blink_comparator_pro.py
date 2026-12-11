@@ -2,7 +2,7 @@
 # thread safe version
 from __future__ import annotations
 
-from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 from setiastro.saspro.main_helpers import non_blocking_sleep
 
 # ⬇️ keep your existing imports used by the code you pasted
@@ -7121,7 +7121,7 @@ class BlinkTab(QWidget):
 
     def zoom_in(self):
         """Increase the zoom level and refresh the image."""
-        self.zoom_level = min(self.zoom_level * 1.2, 3.0)  # Cap at 3x
+        self.zoom_level = zoom_step(self.zoom_level, 1.2, 0.05, 3.0)
         # User took manual control — stop auto-fitting on image switch.
         self._set_auto_fit(False)
         self.apply_zoom()
@@ -7129,7 +7129,7 @@ class BlinkTab(QWidget):
 
     def zoom_out(self):
         """Decrease the zoom level and refresh the image."""
-        self.zoom_level = max(self.zoom_level / 1.2, 0.05)  # Cap at 0.2x
+        self.zoom_level = zoom_step(self.zoom_level, 1 / 1.2, 0.05, 3.0)
         # User took manual control — stop auto-fitting on image switch.
         self._set_auto_fit(False)
         self.apply_zoom()
@@ -8063,7 +8063,7 @@ class BlinkTab(QWidget):
             factor = step if dy > 0 else 1.0 / step
 
         old_zoom = float(self.zoom_level)
-        new_zoom = max(0.05, min(old_zoom * factor, 3.0))
+        new_zoom = zoom_step(old_zoom, factor, 0.05, 3.0)
 
         if abs(new_zoom - old_zoom) < 1e-6:
             event.accept()

@@ -1,7 +1,7 @@
 #src/setiastro/saspro/clone_stamp.py
 from __future__ import annotations
 
-from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 import numpy as np
 from typing import Optional, Tuple
 
@@ -982,7 +982,7 @@ class CloneStampDialogPro(QDialog):
             step = 1.25 if ctrl_down else 1.15
             factor = step if dy > 0 else 1.0 / step
 
-        new_zoom = max(0.05, min(4.0, self._zoom * factor))
+        new_zoom = zoom_step(self._zoom, factor, 0.05, 4.0)
         if abs(new_zoom - self._zoom) < 1e-6:
             ev.accept()
             return
@@ -1001,7 +1001,7 @@ class CloneStampDialogPro(QDialog):
         ev.accept()
 
     def _set_zoom(self, z: float):
-        z = float(max(0.05, min(4.0, z)))
+        z = zoom_step(self._zoom, float(z) / self._zoom, 0.05, 4.0)
         if abs(z - self._zoom) < 1e-4:
             return
         self._zoom = z
