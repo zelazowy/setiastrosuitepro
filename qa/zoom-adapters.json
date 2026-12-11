@@ -147,17 +147,17 @@
   {
     "file": "src/setiastro/saspro/mask_creation.py",
     "scope": "LivePreviewDialog.__init__",
-    "line": 465
+    "line": 466
   },
   {
     "file": "src/setiastro/saspro/mask_creation.py",
     "scope": "MaskPreviewDialog.__init__",
-    "line": 1125
+    "line": 1127
   },
   {
     "file": "src/setiastro/saspro/mask_creation.py",
     "scope": "MaskCreationDialog._build_ui",
-    "line": 1794
+    "line": 1796
   },
   {
     "file": "src/setiastro/saspro/morphology.py",
@@ -212,7 +212,7 @@
   {
     "file": "src/setiastro/saspro/planetary_stacker.py",
     "scope": "PlanetaryStacker.__init__",
-    "line": 709
+    "line": 710
   },
   {
     "file": "src/setiastro/saspro/planetprojection.py",

@@ -1,6 +1,6 @@
 {
   "feature_branch": "feat/unified-tool-zoom",
-  "feature_revision": "ac1614c740cdc67cc08a9927d2cad9382458157a",
+  "feature_revision": "f5270091f64075b07a422214a4335f118c8b8020",
   "upstream_target": "setiastro/setiastrosuitepro:dev",
   "upstream_base": "64e5d94ba447b3b2b506ffa4004696f136fc80b1",
   "scope": [
@@ -38,6 +38,15 @@
       "scale": 2,
       "shared_suite_passed": 46,
       "history_pixel_test_passed": 1
+    },
+    "pinned_build_environment": {
+      "platform": "macOS Apple Silicon",
+      "qt_runtime": "6.11.2",
+      "pyqt": "6.11.0",
+      "passed": 152,
+      "skipped": 2,
+      "seconds": 65.43,
+      "runner": "Temporary pytest overlay; build environment and frozen application unchanged"
     }
   },
   "review": {
@@ -46,7 +55,7 @@
       "review_zoom_tools",
       "review_zoom_simplicity"
     ],
-    "limitations": "All three supplied findings; input and simplicity sessions later stopped at the usage limit. Final fixes were verified locally, not approved by a second complete agent pass.",
+    "limitations": "Initial quota interruptions were resolved. All three agents completed final follow-up reviews. The remaining Survey Gradient source-scale finding was fixed and rechecked by its reviewer.",
     "fixed_and_regression_tested": [
       "Selective Color callback scope NameError",
       "True source 100% and scale preservation for wide projection previews",
@@ -57,8 +66,14 @@
       "Duplicate zoom indicators and redundant projection zoom state removed",
       "Cold asynchronous preview readiness in QA",
       "Legacy zoom bounds in Blemish, Clone, Crop, Halo and narrowband tools",
-      "History comparison now paints at actual source 100%, with Fit applied once"
-    ]
+      "History comparison now paints at actual source 100%, with Fit applied once",
+      "Survey Gradient reduced renders use source-relative manual limits above 100%"
+    ],
+    "final_followup": {
+      "input": "No additional P1/P2 findings; 66 targeted cases passed, three projection cases excluded from that reviewer scope and covered by the full suite",
+      "tools": "33 targeted cases passed; Survey Gradient P2 fixed and both new cases passed independently",
+      "simplicity": "No blocking findings; three optional cleanups applied; AST of all 62 changed files checked"
+    }
   },
   "ci": {
     "status": "pending",
@@ -67,10 +82,14 @@
       "windows-latest",
       "macos-15"
     ],
+    "previous_run_url": "https://github.com/zelazowy/setiastrosuitepro/actions/runs/48875857143",
+    "previous_feature_revision": "ac1614c740cdc67cc08a9927d2cad9382458157a",
+    "previous_results": "Windows and Linux: 150 passed plus 46 scaling cases; Windows native keyboard: two passed. Apple Silicon runner remained queued.",
     "environment_note": "Intel macOS dependency installation failed before tests while building upstream-pinned llvmlite 0.46.0. Use the Apple Silicon macos-15 runner without changing production requirements. Intel runtime is not validated."
   },
   "packaged_build": {
     "status": "pending",
-    "profile": "zoom-review"
+    "profile": "zoom-review",
+    "commit": "f5270091f64075b07a422214a4335f118c8b8020"
   }
 }

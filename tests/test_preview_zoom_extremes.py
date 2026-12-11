@@ -128,3 +128,29 @@ def test_history_comparison_paints_actual_source_pixels_at_100_percent(qapp):
         assert white_height() == 32
     finally:
         view.close()
+
+
+@pytest.mark.parametrize('reduction', [1, 10])
+def test_survey_limits_use_source_image_scale(qapp, reduction):
+    from setiastro.saspro.survey_gradient import _PreviewPane
+    render = np.full((4, 10, 3), 120, dtype=np.uint8)
+    pane = _PreviewPane()
+    pane.set_image(render, img_hw=(4 * reduction, 10 * reduction))
+    pane.show()
+    try:
+        QTest.qWait(20)
+        pane.zoom_1_1()
+        assert pane.scale / reduction == pytest.approx(1)
+        pane.zoom_in()
+        assert pane.scale / reduction == pytest.approx(1.25)
+        pane.zoom_out()
+        assert pane.scale / reduction == pytest.approx(1)
+        pane.scale = 8 * reduction
+        pane.zoom_in()
+        assert pane.scale / reduction == pytest.approx(8)
+        pane.scale = .02 * reduction
+        pane.zoom_out()
+        assert pane.scale / reduction == pytest.approx(.02)
+        np.testing.assert_array_equal(render, np.full_like(render, 120))
+    finally:
+        pane.close()
