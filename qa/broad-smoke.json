@@ -1,0 +1,147 @@
+[
+  {
+    "tool": "convo.ConvoDeconvoDialog",
+    "status": "passed",
+    "controllers": 1
+  },
+  {
+    "tool": "multiscale_decomp.MultiscaleDecompDialog",
+    "status": "passed",
+    "controllers": 1
+  },
+  {
+    "tool": "signature_insert.SignatureInsertDialogPro",
+    "status": "passed",
+    "controllers": 1
+  },
+  {
+    "tool": "narrowbandintegration.NarrowbandIntegrationDialog",
+    "status": "passed",
+    "controllers": 1
+  },
+  {
+    "tool": "narrowband_normalization.NarrowbandNormalization",
+    "status": "passed",
+    "controllers": 1
+  },
+  {
+    "tool": "nbtorgb_stars.NBtoRGBStars",
+    "status": "passed",
+    "controllers": 1
+  },
+  {
+    "tool": "perfect_palette_picker.PerfectPalettePicker",
+    "status": "passed",
+    "controllers": 1
+  },
+  {
+    "tool": "continuum_subtract.ContinuumSubtractTab",
+    "status": "passed",
+    "controllers": 1
+  },
+  {
+    "tool": "continuum_subtract.QPreviewDialog",
+    "status": "passed",
+    "controllers": 1
+  },
+  {
+    "tool": "stacking_suite._SimplePickDialog",
+    "status": "passed",
+    "controllers": 1
+  },
+  {
+    "tool": "stacking_suite.ReferenceFrameReviewDialog",
+    "status": "passed",
+    "controllers": 1
+  },
+  {
+    "tool": "ser_batch_dialog._AnchorPickerDialog",
+    "status": "passed",
+    "controllers": 1
+  },
+  {
+    "tool": "exoplanet_detector.ReferenceOverlayDialog",
+    "status": "passed",
+    "controllers": 1
+  },
+  {
+    "tool": "magnitude_tool.MagnitudeRegionDialog",
+    "status": "passed",
+    "controllers": 1
+  },
+  {
+    "tool": "magnitude_tool.FullImageAnnotatedDialog",
+    "status": "passed",
+    "controllers": 1
+  },
+  {
+    "tool": "image_combine.ImageCombineDialog",
+    "status": "passed",
+    "controllers": 1
+  },
+  {
+    "tool": "snr_tool.RegionPickerDialog",
+    "status": "passed",
+    "controllers": 1
+  },
+  {
+    "tool": "mosaic_master.MosaicPreviewWindow",
+    "status": "passed",
+    "controllers": 1
+  },
+  {
+    "tool": "survey_gradient.SurveyGradientDialog",
+    "status": "passed",
+    "controllers": 1
+  },
+  {
+    "tool": "blink_comparator_pro.BlinkTab",
+    "status": "passed",
+    "controllers": 1
+  },
+  {
+    "tool": "comet_stacking.CometCentroidPreview",
+    "status": "passed",
+    "controllers": 1
+  },
+  {
+    "tool": "star_spikes.StarSpikesDialogPro",
+    "status": "passed",
+    "controllers": 1
+  },
+  {
+    "tool": "add_stars.AddStarsDialog",
+    "status": "passed",
+    "controllers": 1
+  },
+  {
+    "tool": "supernovaasteroidhunter.ResultsDialog",
+    "status": "passed",
+    "controllers": 1
+  },
+  {
+    "tool": "image_peeker_pro.PreviewPane",
+    "status": "passed",
+    "controllers": 1
+  },
+  {
+    "tool": "live_stacking.LiveStackWindow",
+    "status": "passed",
+    "controllers": 1
+  },
+  {
+    "tool": "wimi.WIMIDialog",
+    "status": "passed",
+    "controllers": 1
+  },
+  {
+    "tool": "astrospike_python.AstroSpikeWindow",
+    "status": "passed",
+    "controllers": 1
+  },
+  {
+    "tool": "widgets.preview_dialogs.ImagePreviewDialog",
+    "status": "passed",
+    "controllers": 1
+  }
+]

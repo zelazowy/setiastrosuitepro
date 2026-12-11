@@ -1,0 +1,43 @@
+{
+  "feature_branch": "feat/unified-tool-zoom",
+  "feature_revision": "ea99e620232eebf9e2471d964d88c90984df478b",
+  "upstream_target": "setiastro/setiastrosuitepro:dev",
+  "upstream_base": "64e5d94ba447b3b2b506ffa4004696f136fc80b1",
+  "scope": [
+    "Reusable Out, In, 100%, Fit controls and source-relative scale labels",
+    "Window-local Ctrl/Cmd+0, Ctrl/Cmd+1, Ctrl/Cmd+plus and Ctrl/Cmd+minus",
+    "Initial Fit and resize handling, including asynchronous image arrival",
+    "Physical mouse wheel zoom, touchpad pan and native pinch zoom",
+    "Preservation of image drawing, selection and existing processing callbacks"
+  ],
+  "excluded": [
+    "Our hold-Space comparison feature; existing upstream Space behavior is preserved",
+    "Escape-to-close and preview background/layout changes",
+    "Unrelated Lab customizations",
+    "Tests, workflows, screenshots and this report from the upstream PR"
+  ],
+  "local_validation": {
+    "platform": "macOS Apple Silicon, Python 3.13.7, Qt 6.12, offscreen",
+    "focused_suite": {"passed": 131, "skipped": 2, "seconds": 56.47},
+    "skipped_reason": "Windows SendInput tests require Windows and explicit SAS_RUN_NATIVE_INPUT=1",
+    "additional_real_main_window_tools": {"passed": 29, "failed": 0, "details": "broad-smoke.json"},
+    "builder_safety_tests": {"passed": 5},
+    "visual_checks": "Real Curves, CLAHE, mask creation and Planetary Stacker dialogs captured offscreen",
+    "hardware_limitation": "No physical Windows/Linux mouse or touchpad session; synthetic Qt input tests and isolated native Windows CI provide additional coverage"
+  },
+  "review": {
+    "agents": ["review_zoom_input", "review_zoom_tools", "review_zoom_simplicity"],
+    "limitations": "All three supplied findings; input and simplicity sessions later stopped at the usage limit. Final fixes were verified locally, not approved by a second complete agent pass.",
+    "fixed_and_regression_tested": [
+      "Selective Color callback scope NameError",
+      "True source 100% and scale preservation for wide projection previews",
+      "Single/stereo projection mode transitions and below-Fit Push padding",
+      "Zoom direction and bounds when Fit is outside ordinary manual limits",
+      "Correct History comparison window targeted by 100%",
+      "Hidden controls stop polling; disabled controls ignore input",
+      "Duplicate zoom indicators and redundant projection zoom state removed"
+    ]
+  },
+  "ci": {"status": "pending", "matrix": ["ubuntu-latest", "windows-latest", "macos-15-intel"]},
+  "packaged_build": {"status": "pending", "profile": "zoom-review"}
+}
