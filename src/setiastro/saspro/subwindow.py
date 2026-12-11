@@ -826,7 +826,6 @@ class ImageSubWindow(QWidget):
         self._space_down = False
         self._readout_dragging = False
         self._loupe: _LoupeWindow | None = None
-        # Pinch gesture state (macOS trackpad)
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
 
         # Title (doc/view) sync

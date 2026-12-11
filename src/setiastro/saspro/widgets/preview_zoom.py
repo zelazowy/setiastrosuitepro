@@ -40,7 +40,6 @@ class PreviewZoomBar(QWidget):
         self._fit_pending = False
         self.actions_by_name = {}
         self.buttons_by_name = {}
-        self.visible_buttons_by_name = {}
         buttons = buttons or {}
         row = QHBoxLayout(self)
         row.setContentsMargins(0, 0, 0, 0)
@@ -101,7 +100,6 @@ class PreviewZoomBar(QWidget):
             row.addWidget(visible_button)
             self.actions_by_name[name] = action
             self.buttons_by_name[name] = button
-            self.visible_buttons_by_name[name] = visible_button
         self.label = QLabel(self)
         row.addWidget(self.label)
         row.addStretch(1)
