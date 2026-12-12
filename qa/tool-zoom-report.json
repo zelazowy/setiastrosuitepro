@@ -92,9 +92,9 @@
     "refresh_note": "The three final follow-up reviews were completed on the pre-refresh feature revision. After rebasing onto upstream dev, the full focused suite (152 passed, 2 skipped) and 29-tool smoke run passed locally. A small follow-up makes pinch accumulation state explicit; the focused suite passed again. No new reviewer-agent pass has been run against the refreshed base."
   },
   "ci": {
-    "status": "pending for latest feature revision",
-    "run_url": "",
-    "qa_revision": "pending",
+    "status": "passed on Linux, Windows, and macOS",
+    "run_url": "https://github.com/zelazowy/setiastrosuitepro/actions/runs/49034276325",
+    "qa_revision": "c047a98bae79b14c17205a832a1419ec31b3dfbe",
     "feature_revision": "089bf2b87ec17699426be25be492657023584a41",
     "qa_branch": "qa/unified-tool-zoom-dev",
     "matrix": [
@@ -103,9 +103,9 @@
       "macos-15"
     ],
     "results": {
-      "ubuntu-latest": "152 focused tests and 46 display-scaling cases passed.",
-      "windows-latest": "152 focused tests, 46 display-scaling cases, and two native shortcut tests passed; the native tests covered US and Polish Programmer layouts.",
-      "macos-15": "152 focused tests and 46 display-scaling cases passed."
+      "ubuntu-latest": "153 focused tests and 46 display-scaling cases passed.",
+      "windows-latest": "153 focused tests, 46 display-scaling cases, and two native shortcut tests passed; the native tests covered US and Polish Programmer layouts.",
+      "macos-15": "153 focused tests and 46 display-scaling cases passed."
     },
     "environment_note": "Intel macOS dependency installation failed before tests while building upstream-pinned llvmlite 0.46.0. Use the Apple Silicon macos-15 runner without changing production requirements. Intel runtime is not validated.",
     "previous_passed_run_url": "https://github.com/zelazowy/setiastrosuitepro/actions/runs/49028223367"
