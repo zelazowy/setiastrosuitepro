@@ -1,6 +1,6 @@
 {
   "feature_branch": "feat/unified-tool-zoom",
-  "feature_revision": "91b43613",
+  "feature_revision": "089bf2b87ec17699426be25be492657023584a41",
   "upstream_target": "setiastro/setiastrosuitepro:dev",
   "upstream_base": "3cd130b1449f6e2fab6c6c17b7e51f9d915dc38d",
   "scope": [
@@ -19,15 +19,15 @@
   "local_validation": {
     "platform": "macOS Apple Silicon, Python 3.13.7, Qt 6.12.0, PyQt 6.12.1, offscreen",
     "focused_suite": {
-      "passed": 152,
+      "passed": 153,
       "skipped": 2,
-      "seconds": 62.38
+      "seconds": 62.06
     },
     "skipped_reason": "Windows SendInput tests require Windows and explicit SAS_RUN_NATIVE_INPUT=1",
     "additional_real_main_window_tools": {
       "passed": 29,
       "failed": 0,
-      "details": "All 29 dialogs opened and exposed one shared zoom controller each against the direct-callback feature revision."
+      "details": "All 29 dialogs opened and exposed one shared zoom controller each against the latest feature source."
     },
     "builder_safety_tests": {
       "passed": 5
@@ -57,7 +57,10 @@
     "shared_control_callback_refactor": {
       "replace_calls": 54,
       "legacy_clicked_connections_removed": 173,
-      "verification": "Shared buttons and keyboard shortcuts call explicit tool callbacks directly; replaced legacy controls are detached and deleted."
+      "verification": "Visible buttons and keyboard shortcuts call explicit tool callbacks directly; replaced legacy controls are detached and deleted."
+    },
+    "continuum_source_100_percent": {
+      "verification": "QPreview actual size now uses the full-frame-aware callback and displays source-relative scale; regression test passed."
     }
   },
   "review": {
@@ -83,16 +86,16 @@
     "final_followup": {
       "input": "No additional P1/P2 findings; 66 targeted cases passed, three projection cases excluded from that reviewer scope and covered by the full suite",
       "tools": "33 targeted cases passed; Survey Gradient P2 fixed and both new cases passed independently",
-      "simplicity": "No blocking findings; three optional cleanups applied; AST of all 62 changed files checked",
-      "direct_callbacks": "Two focused reviewers found no callback or action-state bugs. One optional cleanup remains: replace() still uses temporary legacy widgets to locate the row; they are removed from the live UI and can later be replaced with direct layout insertion."
+      "simplicity": "No blocking findings. Optional cleanup remains: replace() still uses temporary legacy widgets to locate the row; they are removed from the live UI and could later be replaced with direct layout insertion.",
+      "direct_callbacks": "Two focused reviewers found no callback or action-state bugs. Callback review caught an existing QPreview source-scale mismatch; fixed in 089bf2b8 and covered by a regression test."
     },
     "refresh_note": "The three final follow-up reviews were completed on the pre-refresh feature revision. After rebasing onto upstream dev, the full focused suite (152 passed, 2 skipped) and 29-tool smoke run passed locally. A small follow-up makes pinch accumulation state explicit; the focused suite passed again. No new reviewer-agent pass has been run against the refreshed base."
   },
   "ci": {
-    "status": "passed on Linux, Windows, and macOS",
-    "run_url": "https://github.com/zelazowy/setiastrosuitepro/actions/runs/49028223367",
-    "qa_revision": "86eb8287713e16f4244cfd348dc873ae72eecb55",
-    "feature_revision": "4f4e75b09f8458bb3933800f53c3d422960b3ad9",
+    "status": "pending for latest feature revision",
+    "run_url": "",
+    "qa_revision": "pending",
+    "feature_revision": "089bf2b87ec17699426be25be492657023584a41",
     "qa_branch": "qa/unified-tool-zoom-dev",
     "matrix": [
       "ubuntu-latest",
@@ -104,7 +107,8 @@
       "windows-latest": "152 focused tests, 46 display-scaling cases, and two native shortcut tests passed; the native tests covered US and Polish Programmer layouts.",
       "macos-15": "152 focused tests and 46 display-scaling cases passed."
     },
-    "environment_note": "Intel macOS dependency installation failed before tests while building upstream-pinned llvmlite 0.46.0. Use the Apple Silicon macos-15 runner without changing production requirements. Intel runtime is not validated."
+    "environment_note": "Intel macOS dependency installation failed before tests while building upstream-pinned llvmlite 0.46.0. Use the Apple Silicon macos-15 runner without changing production requirements. Intel runtime is not validated.",
+    "previous_passed_run_url": "https://github.com/zelazowy/setiastrosuitepro/actions/runs/49028223367"
   },
   "packaged_build": {
     "status": "not rebuilt after dev refresh",

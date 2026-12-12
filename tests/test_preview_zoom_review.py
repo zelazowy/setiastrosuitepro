@@ -76,6 +76,28 @@ def test_frequency_fit_above_manual_ceiling(qapp):
         dialog.close()
 
 
+def test_q_preview_actual_size_uses_full_frame_pixels(qapp):
+    from setiastro.saspro.continuum_subtract import QPreviewDialog
+
+    full = np.full((200, 400, 3), .25, dtype=np.float32)
+    preview = full[::2, ::2].copy()
+    entry = {
+        'name': 'Synthetic', 'balanced': full, 'green_med': .25,
+        'recipe': {}, 'preview': preview,
+    }
+    dialog = QPreviewDialog([entry])
+    dialog.resize(700, 500)
+    dialog.show()
+    QTest.qWait(50)
+    try:
+        dialog.zoom_bar.buttons_by_name['actual'].click()
+        qapp.processEvents()
+        assert abs(dialog._view.transform().m11()) == pytest.approx(2)
+        assert dialog.zoom_bar._scale() == pytest.approx(1)
+    finally:
+        dialog.close()
+
+
 def test_selective_color_scale_closure_is_bound_to_tool(qapp, tmp_path, monkeypatch):
     from setiastro.saspro import selective_color as module
     from setiastro.saspro.doc_manager import ImageDocument
