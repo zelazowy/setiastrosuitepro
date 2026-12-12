@@ -83,16 +83,21 @@
     "refresh_note": "The three final follow-up reviews were completed on the pre-refresh feature revision. After rebasing onto upstream dev, the full focused suite (152 passed, 2 skipped) and 29-tool smoke run passed locally. No new reviewer-agent pass has been run against the refreshed base."
   },
   "ci": {
-    "status": "pending on refreshed QA branch",
+    "status": "Linux and Windows passed; macOS Apple Silicon runner queued",
+    "run_url": "https://github.com/zelazowy/setiastrosuitepro/actions/runs/49023225927",
+    "qa_revision": "b2ca47455ca95fb4acb3538a93ce8c4ec26d9b01",
+    "feature_revision": "4cbbc8c1364b2f22e13678bdf9df2d4f70f7f598",
     "qa_branch": "qa/unified-tool-zoom-dev",
     "matrix": [
       "ubuntu-latest",
       "windows-latest",
       "macos-15"
     ],
-    "previous_run_url": "https://github.com/zelazowy/setiastrosuitepro/actions/runs/49019341220",
-    "previous_feature_revision": "f5270091f64075b07a422214a4335f118c8b8020",
-    "previous_results": "All three operating-system jobs passed on the pre-refresh feature revision: 152 focused tests and 46 display-scaling cases per platform; Windows native keyboard tests: two passed.",
+    "results": {
+      "ubuntu-latest": "152 focused tests and 46 display-scaling cases passed.",
+      "windows-latest": "152 focused tests, 46 display-scaling cases, and two native shortcut tests passed; the native tests covered US and Polish Programmer layouts.",
+      "macos-15": "Queued by GitHub Actions; no result yet."
+    },
     "environment_note": "Intel macOS dependency installation failed before tests while building upstream-pinned llvmlite 0.46.0. Use the Apple Silicon macos-15 runner without changing production requirements. Intel runtime is not validated."
   },
   "packaged_build": {
