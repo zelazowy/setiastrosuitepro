@@ -1,0 +1,104 @@
+{
+  "feature_branch": "feat/unified-tool-zoom",
+  "feature_revision": "4cbbc8c1364b2f22e13678bdf9df2d4f70f7f598",
+  "upstream_target": "setiastro/setiastrosuitepro:dev",
+  "upstream_base": "3cd130b1449f6e2fab6c6c17b7e51f9d915dc38d",
+  "scope": [
+    "Reusable Out, In, 100%, Fit controls and source-relative scale labels",
+    "Window-local Ctrl/Cmd+0, Ctrl/Cmd+1, Ctrl/Cmd+plus and Ctrl/Cmd+minus",
+    "Initial Fit and resize handling, including asynchronous image arrival",
+    "Physical mouse wheel zoom, touchpad pan and native pinch zoom",
+    "Preservation of image drawing, selection and existing processing callbacks"
+  ],
+  "excluded": [
+    "Our hold-Space comparison feature; existing upstream Space behavior is preserved",
+    "Escape-to-close and preview background/layout changes",
+    "Unrelated Lab customizations",
+    "Tests, workflows, screenshots and this report from the upstream PR"
+  ],
+  "local_validation": {
+    "platform": "macOS Apple Silicon, Python 3.13.7, Qt 6.12.0, PyQt 6.12.1, offscreen",
+    "focused_suite": {
+      "passed": 152,
+      "skipped": 2,
+      "seconds": 67.55
+    },
+    "skipped_reason": "Windows SendInput tests require Windows and explicit SAS_RUN_NATIVE_INPUT=1",
+    "additional_real_main_window_tools": {
+      "passed": 29,
+      "failed": 0,
+      "details": "qa/broad-smoke.json, regenerated against the refreshed feature source."
+    },
+    "builder_safety_tests": {
+      "passed": 5
+    },
+    "visual_checks": "Real Curves, CLAHE, mask creation and Planetary Stacker dialogs captured offscreen",
+    "hardware_limitation": "No physical Windows/Linux mouse or touchpad session; synthetic Qt input tests and isolated native Windows CI provide additional coverage",
+    "display_scaling": {
+      "scale": 2,
+      "shared_suite_passed": 46,
+      "history_pixel_test_passed": 1
+    },
+    "pinned_build_environment": {
+      "platform": "macOS Apple Silicon",
+      "qt_runtime": "6.11.2",
+      "pyqt": "6.11.0",
+      "passed": 152,
+      "skipped": 2,
+      "seconds": 65.43,
+      "runner": "Temporary pytest overlay; build environment and frozen application unchanged"
+    },
+    "qt_session_fixture": {
+      "reason": "Linux CI exposed a Qt application teardown crash between module-scoped fixtures.",
+      "qa_only_fix": "Keep one QApplication alive for the test session and isolate QSettings.",
+      "verification": "152 focused tests passed locally after the fixture change; production sources are unchanged."
+    },
+    "refreshed_dev_smoke": "All 29 additional dialogs opened and exposed the shared zoom controller after rebasing onto upstream dev."
+  },
+  "review": {
+    "agents": [
+      "review_zoom_input",
+      "review_zoom_tools",
+      "review_zoom_simplicity"
+    ],
+    "limitations": "Initial quota interruptions were resolved. All three agents completed final follow-up reviews. The remaining Survey Gradient source-scale finding was fixed and rechecked by its reviewer.",
+    "fixed_and_regression_tested": [
+      "Selective Color callback scope NameError",
+      "True source 100% and scale preservation for wide projection previews",
+      "Single/stereo projection mode transitions and below-Fit Push padding",
+      "Zoom direction and bounds when Fit is outside ordinary manual limits",
+      "Correct History comparison window targeted by 100%",
+      "Hidden controls stop polling; disabled controls ignore input",
+      "Duplicate zoom indicators and redundant projection zoom state removed",
+      "Cold asynchronous preview readiness in QA",
+      "Legacy zoom bounds in Blemish, Clone, Crop, Halo and narrowband tools",
+      "History comparison now paints at actual source 100%, with Fit applied once",
+      "Survey Gradient reduced renders use source-relative manual limits above 100%"
+    ],
+    "final_followup": {
+      "input": "No additional P1/P2 findings; 66 targeted cases passed, three projection cases excluded from that reviewer scope and covered by the full suite",
+      "tools": "33 targeted cases passed; Survey Gradient P2 fixed and both new cases passed independently",
+      "simplicity": "No blocking findings; three optional cleanups applied; AST of all 62 changed files checked"
+    },
+    "refresh_note": "The three final follow-up reviews were completed on the pre-refresh feature revision. After rebasing onto upstream dev, the full focused suite (152 passed, 2 skipped) and 29-tool smoke run passed locally. No new reviewer-agent pass has been run against the refreshed base."
+  },
+  "ci": {
+    "status": "pending on refreshed QA branch",
+    "qa_branch": "qa/unified-tool-zoom-dev",
+    "matrix": [
+      "ubuntu-latest",
+      "windows-latest",
+      "macos-15"
+    ],
+    "previous_run_url": "https://github.com/zelazowy/setiastrosuitepro/actions/runs/49019341220",
+    "previous_feature_revision": "f5270091f64075b07a422214a4335f118c8b8020",
+    "previous_results": "All three operating-system jobs passed on the pre-refresh feature revision: 152 focused tests and 46 display-scaling cases per platform; Windows native keyboard tests: two passed.",
+    "environment_note": "Intel macOS dependency installation failed before tests while building upstream-pinned llvmlite 0.46.0. Use the Apple Silicon macos-15 runner without changing production requirements. Intel runtime is not validated."
+  },
+  "packaged_build": {
+    "status": "not rebuilt after dev refresh",
+    "profile": "zoom-review",
+    "previous_commit": "f5270091f64075b07a422214a4335f118c8b8020",
+    "note": "The previous packaged application passed its frozen-app checks; it does not include the refreshed upstream dev base."
+  }
+}

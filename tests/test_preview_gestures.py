@@ -1,0 +1,302 @@
+"""Touchpad navigation must neither draw masks nor zoom while scrolling."""
+import numpy as np
+import importlib
+import pytest
+from PyQt6.QtCore import QPoint, QPointF, Qt
+from PyQt6.QtGui import QNativeGestureEvent, QPointingDevice, QWheelEvent
+from PyQt6.QtTest import QTest
+from PyQt6.QtWidgets import QApplication, QDialog, QLabel, QScrollArea, QVBoxLayout
+
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
+
+
+@pytest.fixture(scope='session')
+def qapp():
+    return QApplication.instance() or QApplication([])
+
+
+def scroll(widget, pixels, phase=Qt.ScrollPhase.ScrollUpdate,
+           modifiers=Qt.KeyboardModifier.NoModifier, angle=QPoint(), inverted=False):
+    event = QWheelEvent(QPointF(150, 150), QPointF(150, 150), pixels, angle,
+                        Qt.MouseButton.NoButton, modifiers, phase, inverted)
+    QApplication.sendEvent(widget, event)
+
+
+def pinch(widget, value, kind=Qt.NativeGestureType.ZoomNativeGesture):
+    event = QNativeGestureEvent(kind, QPointingDevice.primaryPointingDevice(), 2,
+                                QPointF(150, 150), QPointF(150, 150),
+                                QPointF(150, 150), value, QPointF())
+    QApplication.sendEvent(widget, event)
+
+
+@pytest.mark.parametrize('name', ['LivePreviewDialog', 'MaskPreviewDialog', 'MaskCreationDialog'])
+@pytest.mark.parametrize('modifiers', [Qt.KeyboardModifier.NoModifier,
+                                     Qt.KeyboardModifier.ControlModifier])
+def test_mask_touchpad_pan_and_pinch(qapp, tmp_path, monkeypatch, name, modifiers):
+    from setiastro.saspro import mask_creation as module
+    image = np.full((900, 1600), .3, dtype=np.float32)
+    original = image.copy()
+    dialog = getattr(module, name)(image)
+    dialog.resize(800, 500)
+    dialog.show()
+    QTest.qWait(100)
+    bar = dialog.zoom_bar
+    view = bar._viewport.parentWidget()
+    bar.actions_by_name['actual'].trigger()
+    qapp.processEvents()
+    horizontal, vertical = view.horizontalScrollBar(), view.verticalScrollBar()
+    horizontal.setValue(horizontal.maximum() // 2)
+    vertical.setValue(vertical.maximum() // 2)
+    start = horizontal.value(), vertical.value()
+    scene = view.scene() if callable(view.scene) else view.scene
+    count = len(scene.items())
+    try:
+        scroll(bar._viewport, QPoint(23, -31), modifiers=modifiers)
+        assert bar._scale() == pytest.approx(1)
+        assert horizontal.value() == start[0] - 23
+        assert vertical.value() == start[1] + 31
+        # Momentum and phase markers never fall through to legacy zoom handlers.
+        scroll(bar._viewport, QPoint(0, -9), Qt.ScrollPhase.ScrollMomentum)
+        scroll(bar._viewport, QPoint(), Qt.ScrollPhase.ScrollEnd)
+        assert bar._scale() == pytest.approx(1)
+        assert len(scene.items()) == count
+        anchor = view.mapToScene(150, 150)
+        pinch(bar._viewport, 0, Qt.NativeGestureType.BeginNativeGesture)
+        pinch(bar._viewport, .1)
+        assert bar._scale() == pytest.approx(1.1)
+        anchored = view.mapToScene(150, 150)
+        assert abs(anchored.x() - anchor.x()) < 2
+        assert abs(anchored.y() - anchor.y()) < 2
+        pinch(bar._viewport, -.1)
+        assert bar._scale() == pytest.approx(.99)
+        pinch(bar._viewport, 0, Qt.NativeGestureType.EndNativeGesture)
+        assert len(scene.items()) == count
+        np.testing.assert_array_equal(image, original)
+    finally:
+        dialog.close()
+        qapp.processEvents()
+
+
+def test_scroll_area_pan_and_existing_pinch_callbacks(qapp):
+    dialog = QDialog()
+    layout = QVBoxLayout(dialog)
+    area = QScrollArea(dialog)
+    content = QLabel('Image')
+    content.resize(1600, 1200)
+    area.setWidget(content)
+    layout.addWidget(area)
+    state = [1.0]
+    bar = PreviewZoomBar(
+        dialog, area.viewport(),
+        zoom_in=lambda: state.__setitem__(0, state[0] * 1.25),
+        zoom_out=lambda: state.__setitem__(0, state[0] / 1.25),
+        actual=lambda: None, fit=lambda: None, scale=lambda: state[0],
+    )
+    layout.addWidget(bar)
+    dialog.resize(500, 400)
+    dialog.show()
+    QTest.qWait(30)
+    try:
+        bar._fit_mode = True
+        area.horizontalScrollBar().setValue(200)
+        area.verticalScrollBar().setValue(200)
+        scroll(content, QPoint(-10, -20))
+        assert area.horizontalScrollBar().value() == 210
+        assert area.verticalScrollBar().value() == 220
+        assert bar._fit_mode
+        assert state == [1.0]
+        # Phase-only trackpad events use angle deltas; natural-scroll deltas
+        # are already signed and must not be inverted a second time.
+        position = area.verticalScrollBar().value()
+        scroll(area.viewport(), QPoint(), angle=QPoint(0, 120), inverted=True)
+        assert area.verticalScrollBar().value() < position
+        assert state == [1.0]
+        pinch(area.viewport(), .25)
+        assert state == [1.25]
+        assert not bar._fit_mode
+        bar.actions_by_name['in'].setEnabled(False)
+        pinch(area.viewport(), .25)
+        assert state == [1.25]
+        pinch(area.viewport(), float('nan'))
+        pinch(area.viewport(), -1)
+        assert state == [1.25]
+    finally:
+        dialog.close()
+
+
+@pytest.mark.parametrize('module_name,class_name', [
+    ('satchroma_tool', '_SplitPreviewWidget'),
+    ('layers_dock', '_PreviewCanvas'),
+    ('astrospike_python', 'CanvasPreview'),
+    ('stacking_suite', 'SplitPreviewWidget'),
+])
+def test_custom_canvas_navigation(qapp, module_name, class_name):
+    canvas = getattr(importlib.import_module('setiastro.saspro.' + module_name), class_name)()
+    dialog = QDialog()
+    layout = QVBoxLayout(dialog)
+    layout.addWidget(canvas)
+    scale = (lambda: canvas.scale) if module_name == 'astrospike_python' else (lambda: canvas._zoom)
+    bar = PreviewZoomBar(dialog, canvas, zoom_in=lambda: canvas.zoom_by(1.25),
+                         zoom_out=lambda: canvas.zoom_by(.8), actual=lambda: None,
+                         fit=lambda: None, scale=scale)
+    layout.addWidget(bar)
+    dialog.show()
+    QTest.qWait(30)
+    before = scale()
+    try:
+        scroll(canvas, QPoint(17, -21))
+        assert scale() == before
+        if module_name == 'astrospike_python':
+            assert (canvas.offset_x, canvas.offset_y) == (17, -21)
+        else:
+            assert canvas._offset == QPoint(17, -21)
+        pinch(canvas, .1)
+        assert scale() == pytest.approx(before * 1.1)
+    finally:
+        dialog.close()
+
+
+def test_main_image_navigation(qapp):
+    from setiastro.saspro.doc_manager import ImageDocument
+    from setiastro.saspro.subwindow import ImageSubWindow
+    image = np.full((900, 1600), .3, dtype=np.float32)
+    view = ImageSubWindow(ImageDocument(image))
+    view.resize(700, 500)
+    view.show()
+    QTest.qWait(100)
+    view._zoom_at_anchor(1 / view.scale)
+    qapp.processEvents()
+    h, v = view.scroll.horizontalScrollBar(), view.scroll.verticalScrollBar()
+    h.setValue(h.maximum() // 2)
+    v.setValue(v.maximum() // 2)
+    initial = h.value(), v.value()
+    try:
+        scroll(view.scroll.viewport(), QPoint(19, -27))
+        assert view.scale == pytest.approx(1)
+        assert (h.value(), v.value()) == (initial[0] - 19, initial[1] + 27)
+        pinch(view, .1)
+        assert view.scale == pytest.approx(1.1)
+        np.testing.assert_array_equal(image, np.full_like(image, .3))
+    finally:
+        view.close()
+
+
+@pytest.mark.parametrize('module_name,class_name', [
+    ('isophote', '_SyncedView'), ('cosmetic_correction', '_PreviewPane'),
+    ('widgets.graphics_views', 'ZoomableGraphicsView'),
+])
+def test_standalone_image_views(qapp, module_name, class_name):
+    from PyQt6.QtGui import QPixmap
+    view = getattr(importlib.import_module('setiastro.saspro.' + module_name), class_name)()
+    if module_name == 'isophote':
+        view.setSceneImage(QPixmap(1600, 900), (900, 1600))
+    elif module_name == 'cosmetic_correction':
+        view.set_image(np.full((900, 1600), .3, dtype=np.float32))
+    else:
+        from PyQt6.QtWidgets import QGraphicsScene
+        scene = QGraphicsScene(view)
+        scene.addPixmap(QPixmap(1600, 900))
+        view.setScene(scene)
+    view.resize(700, 500)
+    view.show()
+    QTest.qWait(30)
+    scale = view.transform().m11()
+    try:
+        scroll(view.viewport(), QPoint(17, -21))
+        assert view.transform().m11() == pytest.approx(scale)
+        pinch(view.viewport(), .1)
+        assert view.transform().m11() == pytest.approx(scale * 1.1)
+    finally:
+        view.close()
+
+
+@pytest.mark.parametrize('kind', ['disk', 'projection'])
+def test_planet_preview_pan_keeps_geometry_and_pixels(qapp, kind):
+    from setiastro.saspro.planetprojection import (
+        PlanetDiskAdjustDialog, PlanetProjectionPreviewDialog,
+    )
+    image = np.full((300, 400, 3), .3, dtype=np.float32)
+    if kind == 'disk':
+        dialog = PlanetDiskAdjustDialog(None, image, 200, 150, 80)
+    else:
+        dialog = PlanetProjectionPreviewDialog()
+        dialog.set_frame_u8((image * 255).astype(np.uint8))
+    dialog.show()
+    QTest.qWait(50)
+    bar = dialog.zoom_bar
+    try:
+        bar.actions_by_name['actual'].trigger()
+        bar.actions_by_name['in'].trigger()
+        initial = bar._scale()
+        source_center = (dialog.cx, dialog.cy, dialog.r) if kind == 'disk' else None
+        scroll(dialog.preview, QPoint(21, -15))
+        assert bar._scale() == pytest.approx(initial)
+        if kind == 'disk':
+            assert (dialog.cx, dialog.cy, dialog.r) == source_center
+        np.testing.assert_array_equal(image, np.full_like(image, .3))
+        pinch(dialog.preview, .1)
+        assert bar._scale() > initial
+    finally:
+        dialog.close()
+
+
+@pytest.mark.parametrize('phase', [Qt.ScrollPhase.ScrollBegin, Qt.ScrollPhase.ScrollUpdate,
+                                  Qt.ScrollPhase.ScrollMomentum, Qt.ScrollPhase.ScrollEnd])
+def test_phase_events_never_zoom_at_scroll_boundary(qapp, phase):
+    from setiastro.saspro.widgets.preview_gestures import pan_touchpad
+    area = QScrollArea()
+    area.resize(300, 200)
+    area.show()
+    QTest.qWait(20)
+    event = QWheelEvent(QPointF(30, 30), QPointF(30, 30), QPoint(), QPoint(),
+                        Qt.MouseButton.NoButton, Qt.KeyboardModifier.NoModifier,
+                        phase, False)
+    try:
+        assert pan_touchpad(area.viewport(), event)
+        assert event.isAccepted()
+    finally:
+        area.close()
+
+
+@pytest.mark.parametrize('modifiers', [Qt.KeyboardModifier.NoModifier, Qt.KeyboardModifier.ControlModifier])
+def test_touchpad_device_with_only_angle_delta_still_pans(qapp, modifiers):
+    from PyQt6.QtGui import QInputDevice
+    from setiastro.saspro.widgets.preview_gestures import pan_touchpad
+    device = QPointingDevice('QA touchpad', 123, QInputDevice.DeviceType.TouchPad,
+                             QPointingDevice.PointerType.Finger,
+                             QInputDevice.Capability.Position, 2, 0)
+    area = QScrollArea()
+    area.setWidget(QLabel('QA image'))
+    area.widget().setFixedSize(2000, 1600)
+    area.resize(400, 300)
+    area.show()
+    QTest.qWait(20)
+    area.verticalScrollBar().setValue(300)
+    event = QWheelEvent(QPointF(30, 30), QPointF(30, 30), QPoint(), QPoint(0, 120),
+                        Qt.MouseButton.NoButton, modifiers,
+                        Qt.ScrollPhase.NoScrollPhase, False, device=device)
+    try:
+        assert pan_touchpad(area.viewport(), event)
+        assert area.verticalScrollBar().value() < 300
+    finally:
+        area.close()
+
+
+@pytest.mark.parametrize('module_name,class_name', [
+    ('isophote', '_SyncedView'), ('cosmetic_correction', '_PreviewPane'),
+])
+def test_empty_mouse_wheel_does_not_zoom_standalone_view(qapp, module_name, class_name):
+    from PyQt6.QtGui import QPixmap
+    view = getattr(importlib.import_module('setiastro.saspro.' + module_name), class_name)()
+    if module_name == 'isophote':
+        view.setSceneImage(QPixmap(1600, 900), (900, 1600))
+    else:
+        view.set_image(np.full((900, 1600), .3, dtype=np.float32))
+    view.show()
+    QTest.qWait(20)
+    scale = view.transform().m11()
+    try:
+        scroll(view.viewport(), QPoint(), phase=Qt.ScrollPhase.NoScrollPhase)
+        assert view.transform().m11() == pytest.approx(scale)
+    finally:
+        view.close()
