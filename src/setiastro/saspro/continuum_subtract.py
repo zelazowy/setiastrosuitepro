@@ -412,8 +412,6 @@ class QPreviewDialog(QDialog):
         self._view.viewChanged.connect(self._schedule_detail)
         outer.addWidget(self._view, stretch=1)
 
-        # wire zoom buttons
-
         # ── status + buttons ──────────────────────────────────────────────────
         self._status = QLabel(self.tr("Adjust Q and click Accept to run final subtraction."))
         self._status.setStyleSheet("font-size:11px; color: palette(placeholderText);")
@@ -447,11 +445,12 @@ class QPreviewDialog(QDialog):
                 'actual': btn_zoom_1to1,
                 'fit': btn_zoom_fit,
             },
-            actual=self._view.reset_zoom,
+            actual=self._zoom_one_to_one,
             zoom_out=self._view.zoom_out,
             zoom_in=self._view.zoom_in,
             fit=self._fit_view,
-            scale=lambda: abs(self._view.transform().m11()),
+            scale=lambda: (abs(self._view.transform().m11())
+                           / self._frame_ratio()),
             ctrl_wheel=True,
         )
 
@@ -4048,7 +4047,7 @@ class ContinuumSubtractTab(QWidget):
                 'actual': btn_zoom_1to1,
                 'fit': btn_zoom_fit,
             },
-            actual=view.reset_zoom,
+            actual=_zoom_1to1,
             zoom_out=view.zoom_out,
             zoom_in=view.zoom_in,
             fit=lambda: view.fit_to_item(pix_item),
