@@ -917,9 +917,6 @@ class GhsDialogPro(QDialog):
         self._hist_dlg = None
         self.btn_hist.clicked.connect(self._open_histogram)
 
-        b_out.clicked.connect(lambda: self._set_zoom(self._zoom / 1.25))
-        b_in .clicked.connect(lambda: self._set_zoom(self._zoom * 1.25))
-        b_fit.clicked.connect(self._fit)
 
         # debounce timer
         self._rebuild_debounce = QTimer(self)
@@ -959,6 +956,9 @@ class GhsDialogPro(QDialog):
             self.scroll.viewport(),
             buttons={'out': b_out, 'in': b_in, 'fit': b_fit},
             actual=lambda: self._set_zoom(1.0 / ratio()),
+            zoom_out=lambda: self._set_zoom(self._zoom / 1.25),
+            zoom_in=lambda: self._set_zoom(self._zoom * 1.25),
+            fit=self._fit,
             scale=lambda: self._zoom * ratio(),
             reduced=lambda: ratio() < 0.999,
         )

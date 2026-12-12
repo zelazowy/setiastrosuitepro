@@ -1899,10 +1899,6 @@ class CropDialogPro(QDialog):
         dim_row.addStretch(1)
         main.addLayout(dim_row)
 
-        self.btn_zoom_in.clicked.connect(lambda: self._zoom_by(1.25))
-        self.btn_zoom_out.clicked.connect(lambda: self._zoom_by(1/1.25))
-        self.btn_zoom_100.clicked.connect(self._zoom_reset_100)
-        self.btn_zoom_fit.clicked.connect(self._fit_view)
 
         # buttons row
         btn_row = QHBoxLayout()
@@ -2012,6 +2008,10 @@ class CropDialogPro(QDialog):
                 'fit': self.btn_zoom_fit,
                 'actual': self.btn_zoom_100,
             },
+            zoom_out=lambda: self._zoom_by(1 / 1.25),
+            zoom_in=lambda: self._zoom_by(1.25),
+            actual=self._zoom_reset_100,
+            fit=self._fit_view,
             scale=lambda: abs(self.view.transform().m11()),
         )
 

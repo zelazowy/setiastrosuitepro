@@ -4292,11 +4292,7 @@ class WIMIDialog(QDialog):
         self.zoom_in_button  = themed_toolbtn("zoom-in",       self.tr("Zoom In (or roll the mouse wheel forward over the image)"))
         self.zoom_out_button = themed_toolbtn("zoom-out",      self.tr("Zoom Out (or roll the mouse wheel back over the image)"))
         self.zoom_100_button = themed_toolbtn("zoom-original", self.tr("1:1 (one image pixel per screen pixel)"))
-        self.zoom_100_button.clicked.connect(self.zoom_100)        
         self.fit_preview_button = themed_toolbtn("zoom-fit-best", self.tr("Fit the whole image in the view"))
-        self.zoom_in_button.clicked.connect(self.zoom_in)
-        self.zoom_out_button.clicked.connect(self.zoom_out)
-        self.fit_preview_button.clicked.connect(self.fit_to_preview)
         zoom_controls_layout.addWidget(self.zoom_in_button)
         zoom_controls_layout.addWidget(self.zoom_out_button)
         zoom_controls_layout.addWidget(self.zoom_100_button)
@@ -4993,6 +4989,10 @@ class WIMIDialog(QDialog):
                 'actual': self.zoom_100_button,
                 'fit': self.fit_preview_button,
             },
+            zoom_out=self.zoom_out,
+            zoom_in=self.zoom_in,
+            actual=self.zoom_100,
+            fit=self.fit_to_preview,
             scale=lambda: abs(self.main_preview.transform().m11()),
         )
     

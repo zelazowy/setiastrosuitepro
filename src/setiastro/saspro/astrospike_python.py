@@ -1327,9 +1327,6 @@ class AstroSpikeWindow(QDialog):
         content_layout.addWidget(self.canvas, stretch=1)
         
         # Connect Zoom
-        self.btn_zoom_in.clicked.connect(self.canvas.zoom_in)
-        self.btn_zoom_out.clicked.connect(self.canvas.zoom_out)
-        self.btn_fit.clicked.connect(self.canvas.fit_to_view)
         
         # Controls Panel
         self.controls = ControlPanel(self.config)
@@ -1389,6 +1386,9 @@ class AstroSpikeWindow(QDialog):
                 setattr(self.canvas, 'scale', 1.0),
                 self.canvas.center_image(),
             ),
+            zoom_out=self.canvas.zoom_out,
+            zoom_in=self.canvas.zoom_in,
+            fit=self.canvas.fit_to_view,
             scale=lambda: self.canvas.scale,
         )
         

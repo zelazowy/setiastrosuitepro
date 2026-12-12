@@ -178,9 +178,6 @@ class MorphologyDialogPro(QDialog):
         btn_out = themed_toolbtn("zoom-out", self.tr("Zoom Out"))
         btn_fit = themed_toolbtn("zoom-fit-best", self.tr("Fit to Preview"))
 
-        btn_in.clicked.connect(self.view.zoom_in)
-        btn_out.clicked.connect(self.view.zoom_out)
-        btn_fit.clicked.connect(lambda: self.view.fit_to_item(self.pix))
 
         z.addWidget(btn_in)
         z.addWidget(btn_out)
@@ -235,6 +232,9 @@ class MorphologyDialogPro(QDialog):
             self.view.viewport(),
             buttons={'out': btn_out, 'in': btn_in, 'fit': btn_fit},
             actual=self.view.reset_zoom,
+            zoom_out=self.view.zoom_out,
+            zoom_in=self.view.zoom_in,
+            fit=lambda: self.view.fit_to_item(self.pix),
             scale=lambda: abs(self.view.transform().m11()),
             ctrl_wheel=True,
         )

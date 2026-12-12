@@ -23,7 +23,7 @@ class PreviewZoomBar(QWidget):
     _sequence = itertools.count()
 
     def __init__(self, host, viewport, *, zoom_in, zoom_out, actual, fit,
-                 scale, reduced=None, ctrl_wheel=False, buttons=None, pinch_zoom=None):
+                 scale, reduced=None, ctrl_wheel=False, pinch_zoom=None):
         super().__init__(host)
         self._instances.add(self)
         self._order = next(self._sequence)
@@ -41,7 +41,6 @@ class PreviewZoomBar(QWidget):
         self._fit_pending = False
         self.actions_by_name = {}
         self.buttons_by_name = {}
-        buttons = buttons or {}
         row = QHBoxLayout(self)
         row.setContentsMargins(0, 0, 0, 0)
         for name, text, tip, icon, keys, callback in (
@@ -65,40 +64,22 @@ class PreviewZoomBar(QWidget):
                 QKeySequence.SequenceFormat.NativeText
             )
             action.setToolTip(f'{tip} ({shortcut})')
-            action.triggered.connect(
-                lambda checked=False, cb=callback, fitting=(name == 'fit'):
-                self._run(cb, fitting)
-            )
             host.addAction(action)
-            button = buttons.get(name)
-            if button is None:
-                button = QToolButton(self)
-                button.setDefaultAction(action)
-                visible_button = button
-            else:
-                # Keep the tool's connections and enabled state when adopting
-                # existing controls, including linked previews and busy states.
-                button.setParent(self)
-                button.setText(text)
-                button.setIcon(action.icon())
-                button.setToolTip(action.toolTip())
-                button.setMinimumWidth(0)
-                button.setMaximumWidth(16777215)
-                button.clicked.connect(
-                    lambda checked=False, fitting=(name == 'fit'):
-                    self._adopted_clicked(fitting)
-                )
-                # Keep legacy references/signals for renderer busy states,
-                # and present the same toolbar buttons in every preview.
-                button.hide()
-                visible_button = QToolButton(self)
-                visible_button.setDefaultAction(action)
-            visible_button.setToolButtonStyle(
+            def run(_checked=False, cb=callback, fitting=(name == 'fit')):
+                self._run(cb, fitting)
+
+            button = QToolButton(self)
+            button.setText(text)
+            button.setIcon(action.icon())
+            button.setToolTip(action.toolTip())
+            button.setToolButtonStyle(
                 Qt.ToolButtonStyle.ToolButtonTextBesideIcon
             )
             button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-            visible_button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-            row.addWidget(visible_button)
+            button.setAutoRepeat(name in ('in', 'out'))
+            button.clicked.connect(run)
+            action.triggered.connect(run)
+            row.addWidget(button)
             self.actions_by_name[name] = action
             self.buttons_by_name[name] = button
         self.label = QLabel(self)
@@ -134,11 +115,11 @@ class PreviewZoomBar(QWidget):
     def replace(cls, host, viewport, *, buttons, scale, actual=None,
                 reduced=None, ctrl_wheel=False, zoom_in=None, zoom_out=None,
                 fit=None, pinch_zoom=None):
-        """Replace a legacy zoom row, retaining its buttons and signal wiring.
+        """Replace old zoom widgets with shared controls and direct callbacks.
 
-        ``buttons`` maps action names to existing QAbstractButtons.
-        Explicit callbacks replace the corresponding legacy button connections.
-        All buttons must already belong to layouts inside ``host``.
+        ``buttons`` maps action names to old QAbstractButtons. They identify
+        the row to replace and are disposed after the shared bar is inserted.
+        Each action callback must be supplied explicitly.
         """
         def find_layout(widget):
             def walk(layout):
@@ -165,13 +146,14 @@ class PreviewZoomBar(QWidget):
         if any(not isinstance(button, QAbstractButton)
                for button in buttons.values()):
             raise TypeError('Preview zoom controls must be QAbstractButtons')
-        callbacks = {name: button.click for name, button in buttons.items()}
-        for name, callback in (('actual', actual), ('in', zoom_in),
-                               ('out', zoom_out), ('fit', fit)):
-            if name not in callbacks:
-                if not callable(callback):
-                    raise ValueError(f'A preview needs a {name} callback')
-                callbacks[name] = callback
+        callbacks = {'actual': actual, 'in': zoom_in,
+                     'out': zoom_out, 'fit': fit}
+        missing = [name for name, callback in callbacks.items()
+                   if not callable(callback)]
+        if missing:
+            raise ValueError(
+                'Provide direct callbacks for: ' + ', '.join(missing)
+            )
         first = next(iter(buttons.values()))
         target = find_layout(first)
         layouts = [find_layout(button) for button in buttons.values()]
@@ -182,20 +164,18 @@ class PreviewZoomBar(QWidget):
                     if target.indexOf(button) >= 0)
         for button, layout in zip(buttons.values(), layouts):
             layout.removeWidget(button)
-        for name, callback in (('actual', actual), ('in', zoom_in),
-                               ('out', zoom_out), ('fit', fit)):
-            if callback is not None and name in buttons:
-                try:
-                    buttons[name].clicked.disconnect()
-                except TypeError:
-                    pass
-                buttons[name].clicked.connect(callback)
         bar = cls(host, viewport, zoom_in=callbacks['in'],
                   zoom_out=callbacks['out'], actual=callbacks['actual'],
                   fit=callbacks['fit'], scale=scale, reduced=reduced,
-                  ctrl_wheel=ctrl_wheel, buttons=buttons, pinch_zoom=pinch_zoom)
+                  ctrl_wheel=ctrl_wheel, pinch_zoom=pinch_zoom)
         # Zoom rows are box layouts; keep unrelated controls in the same row.
         target.insertWidget(index, bar)
+        for name, old_button in buttons.items():
+            for attr, value in list(vars(host).items()):
+                if value is old_button:
+                    setattr(host, attr, bar.buttons_by_name[name])
+            old_button.setParent(None)
+            old_button.deleteLater()
         return bar
 
     def watch_viewport(self, viewport):
@@ -211,11 +191,6 @@ class PreviewZoomBar(QWidget):
 
     def _activate(self):
         self._host.window()._active_preview_zoom_bar = weakref.ref(self)
-
-    def _adopted_clicked(self, fitting):
-        self._activate()
-        self._fit_mode = fitting
-        self.refresh()
 
     def _run(self, callback, fitting):
         if not self.isEnabled():
@@ -298,6 +273,11 @@ class PreviewZoomBar(QWidget):
         if (not getattr(self, "_ready", False)
                 or sip.isdeleted(self._host)):
             return False
+        if event.type() == QEvent.Type.EnabledChange:
+            for name, button in self.buttons_by_name.items():
+                if obj is button:
+                    self.actions_by_name[name].setEnabled(button.isEnabled())
+                    break
         # Qt Tool windows inherit their parent's WindowShortcuts. Reserve
         # preview keys before shortcut resolution to avoid ambiguous matches
         # with the main image window. Route only events inside this tool.

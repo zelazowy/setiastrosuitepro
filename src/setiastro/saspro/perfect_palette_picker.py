@@ -724,9 +724,6 @@ class PaletteAdjustDialog(QDialog):
         self.btn_zoom_out = themed_toolbtn("zoom-out", self.tr("Zoom Out"))
         self.btn_fit      = themed_toolbtn("zoom-fit-best", self.tr("Fit to Preview"))
 
-        self.btn_zoom_in.clicked.connect(lambda: self._change_zoom(1.25))
-        self.btn_zoom_out.clicked.connect(lambda: self._change_zoom(0.8))
-        self.btn_fit.clicked.connect(self._fit_to_preview)
 
         zoom_layout.addStretch(1)
         zoom_layout.addWidget(self.btn_zoom_out)
@@ -801,6 +798,9 @@ class PaletteAdjustDialog(QDialog):
             actual=lambda: self._change_zoom(
                 1.0 / max(self.zoom_factor, 1e-09),
             ),
+            zoom_out=lambda: self._change_zoom(0.8),
+            zoom_in=lambda: self._change_zoom(1.25),
+            fit=self._fit_to_preview,
             scale=lambda: self.zoom_factor,
         )
 
@@ -1293,9 +1293,6 @@ class PerfectPalettePicker(QWidget):
         self.btn_zoom_out = themed_toolbtn("zoom-out", self.tr("Zoom Out"))
         self.btn_fit      = themed_toolbtn("zoom-fit-best", self.tr("Fit to Preview"))
 
-        self.btn_zoom_in.clicked.connect(lambda: self._zoom_at(1.25))
-        self.btn_zoom_out.clicked.connect(lambda: self._zoom_at(0.8))
-        self.btn_fit.clicked.connect(self._fit_to_preview)
 
         tools.addStretch(1)
         tools.addWidget(self.btn_zoom_out)
@@ -1371,6 +1368,9 @@ class PerfectPalettePicker(QWidget):
                 'fit': self.btn_fit,
             },
             actual=lambda: self._zoom_at(1.0 / max(self._zoom, 1e-09)),
+            zoom_out=lambda: self._zoom_at(0.8),
+            zoom_in=lambda: self._zoom_at(1.25),
+            fit=self._fit_to_preview,
             scale=lambda: self._zoom,
         )
 

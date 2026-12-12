@@ -1292,10 +1292,6 @@ class MultiscaleDecompDialog(QDialog):
         self.one_to_one_btn.setIcon(QIcon.fromTheme("zoom-original"))
         self.one_to_one_btn.setToolTip(self.tr("Zoom to 1:1 (one image pixel per screen pixel)"))
 
-        self.zoom_out_btn.clicked.connect(lambda: (self.view.scale(0.8, 0.8), self._schedule_roi_preview()))
-        self.zoom_in_btn.clicked.connect(lambda: (self.view.scale(1.25, 1.25), self._schedule_roi_preview()))
-        self.fit_btn.clicked.connect(self._fit_view)
-        self.one_to_one_btn.clicked.connect(self._one_to_one)
 
         zoom_row.addStretch(1)
         zoom_row.addWidget(self.zoom_out_btn)
@@ -1577,6 +1573,10 @@ class MultiscaleDecompDialog(QDialog):
                 'fit': self.fit_btn,
                 'actual': self.one_to_one_btn,
             },
+            zoom_out=lambda: (self.view.scale(0.8, 0.8), self._schedule_roi_preview()),
+            zoom_in=lambda: (self.view.scale(1.25, 1.25), self._schedule_roi_preview()),
+            actual=self._one_to_one,
+            fit=self._fit_view,
             scale=lambda: abs(self.view.transform().m11()),
         )
 

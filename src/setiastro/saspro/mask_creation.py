@@ -445,9 +445,6 @@ class LivePreviewDialog(QDialog):
         b_in  = themed_toolbtn("zoom-in",       self.tr("Zoom In   (scroll wheel)"))
         b_fit = themed_toolbtn("zoom-fit-best", self.tr("Fit to Window  (F)"))
 
-        b_out.clicked.connect(self._view.zoom_out)
-        b_in.clicked.connect(self._view.zoom_in)
-        b_fit.clicked.connect(self._view.fit_to_view)
 
         for b in (b_out, b_in, b_fit):
             tb.addWidget(b)
@@ -468,6 +465,9 @@ class LivePreviewDialog(QDialog):
             self._view.viewport(),
             buttons={'out': b_out, 'in': b_in, 'fit': b_fit},
             actual=lambda: self._view.set_zoom(1.0),
+            zoom_out=self._view.zoom_out,
+            zoom_in=self._view.zoom_in,
+            fit=self._view.fit_to_view,
             scale=lambda: self._view._zoom,
             pinch_zoom=lambda f: self._view.set_zoom(self._view._zoom * f),
         )
@@ -1104,9 +1104,6 @@ class MaskPreviewDialog(QDialog):
             "Open this mask as a new image window, to save it or to use it as a mask "
             "on other images."))
 
-        b_out.clicked.connect(self._view.zoom_out)
-        b_in.clicked.connect(self._view.zoom_in)
-        b_fit.clicked.connect(self._view.fit_to_view)
         b_push.clicked.connect(self.push_as_new_document)
 
         for w in (b_out, b_in, b_fit, b_push):
@@ -1129,6 +1126,9 @@ class MaskPreviewDialog(QDialog):
             self._view.viewport(),
             buttons={'out': b_out, 'in': b_in, 'fit': b_fit},
             actual=lambda: self._view.set_zoom(1.0),
+            zoom_out=self._view.zoom_out,
+            zoom_in=self._view.zoom_in,
+            fit=self._view.fit_to_view,
             scale=lambda: self._view._zoom,
             pinch_zoom=lambda f: self._view.set_zoom(self._view._zoom * f),
         )
@@ -1305,9 +1305,6 @@ class MaskCreationDialog(QDialog):
         z_out = themed_toolbtn("zoom-out", self.tr("Zoom Out"))
         z_in  = themed_toolbtn("zoom-in", self.tr("Zoom In"))
         z_fit = themed_toolbtn("zoom-fit-best", self.tr("Fit to Preview"))
-        z_out.clicked.connect(lambda: self._zoom_canvas(1/1.25))
-        z_in.clicked.connect(lambda: self._zoom_canvas(1.25))
-        z_fit.clicked.connect(self._fit_canvas)
         zoom_bar.addWidget(z_out); zoom_bar.addWidget(z_in); zoom_bar.addWidget(z_fit)
         right.addLayout(zoom_bar)
 
@@ -1798,6 +1795,9 @@ class MaskCreationDialog(QDialog):
             self.canvas.viewport(),
             buttons={'out': z_out, 'in': z_in, 'fit': z_fit},
             actual=lambda: self.canvas.set_zoom(1.0),
+            zoom_out=lambda: self._zoom_canvas(1 / 1.25),
+            zoom_in=lambda: self._zoom_canvas(1.25),
+            fit=self._fit_canvas,
             scale=lambda: abs(self.canvas.transform().m11()),
             pinch_zoom=lambda f: self.canvas.set_zoom(self.canvas._zoom * f),
         )

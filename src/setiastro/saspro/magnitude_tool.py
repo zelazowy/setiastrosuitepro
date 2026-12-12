@@ -1695,10 +1695,6 @@ class MagnitudeRegionDialog(QDialog):
         self.btn_cancel.clicked.connect(self.close)
         self.btn_toggle.clicked.connect(self._toggle_autostretch)
         self.btn_find_bg.clicked.connect(self._on_find_background)
-        self.btn_zoom_in.clicked.connect(lambda: self._zoom(1.25))
-        self.btn_zoom_out.clicked.connect(lambda: self._zoom(0.8))
-        self.btn_zoom_100.clicked.connect(self.zoom_100)
-        self.btn_zoom_fit.clicked.connect(self.fit_to_view)
         self.btn_apply.clicked.connect(lambda: self._on_use_target())
         self.btn_measure.clicked.connect(self._on_measure)
 
@@ -1724,6 +1720,10 @@ class MagnitudeRegionDialog(QDialog):
                 'fit': self.btn_zoom_fit,
                 'actual': self.btn_zoom_100,
             },
+            zoom_out=lambda: self._zoom(0.8),
+            zoom_in=lambda: self._zoom(1.25),
+            actual=self.zoom_100,
+            fit=self.fit_to_view,
             scale=lambda: abs(self.view.transform().m11()),
         )
 

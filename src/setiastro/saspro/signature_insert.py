@@ -1155,13 +1155,10 @@ class SignatureInsertDialogPro(QDialog):
 
         b_zo = QPushButton("–")
         b_zo.setToolTip(self.tr("Zoom out"))
-        b_zo.clicked.connect(self.view.zoom_out)
         b_zi = QPushButton("+")
         b_zi.setToolTip(self.tr("Zoom in"))
-        b_zi.clicked.connect(self.view.zoom_in)
         b_fit = QPushButton(self.tr("Fit"))
         b_fit.setToolTip(self.tr("Fit the whole image in the view."))
-        b_fit.clicked.connect(self.view.fit_to_view)
 
         zg.addWidget(QLabel(self.tr("Zoom (Ctrl+Wheel):")))
         zg.addWidget(b_zo)
@@ -1273,6 +1270,9 @@ class SignatureInsertDialogPro(QDialog):
             self.view.viewport(),
             buttons={'out': b_zo, 'in': b_zi, 'fit': b_fit},
             actual=lambda: self.view.set_zoom(1.0),
+            zoom_out=self.view.zoom_out,
+            zoom_in=self.view.zoom_in,
+            fit=self.view.fit_to_view,
             scale=lambda: abs(self.view.transform().m11()),
         )
 

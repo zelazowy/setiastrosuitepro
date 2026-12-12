@@ -1426,10 +1426,6 @@ class CometCentroidPreview(QDialog):
         self.btn_zoom_in  = themed_toolbtn("zoom-in", self.tr("Zoom In"))
         self.btn_zoom_100 = themed_toolbtn("zoom-original", self.tr("Zoom to 100% (one screen pixel per image pixel)"))
         self.btn_zoom_fit = themed_toolbtn("zoom-fit-best", self.tr("Fit"))
-        self.btn_zoom_in.clicked.connect(self._zoom_in)
-        self.btn_zoom_out.clicked.connect(self._zoom_out)
-        self.btn_zoom_100.clicked.connect(self._zoom_11)
-        self.btn_zoom_fit.clicked.connect(self._zoom_fit)
         zoom_row.addWidget(self.btn_zoom_out)
         zoom_row.addWidget(self.btn_zoom_in)
         zoom_row.addWidget(self.btn_zoom_100)
@@ -1470,6 +1466,10 @@ class CometCentroidPreview(QDialog):
                 'fit': self.btn_zoom_fit,
                 'actual': self.btn_zoom_100,
             },
+            zoom_out=self._zoom_out,
+            zoom_in=self._zoom_in,
+            actual=self._zoom_11,
+            fit=self._zoom_fit,
             scale=lambda: abs(self.view.transform().m11()),
         )
 

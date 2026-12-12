@@ -935,9 +935,6 @@ class BlemishBlasterDialogPro(QDialog):
             pass
 
         # zoom buttons
-        self.btn_zoom_out.clicked.connect(lambda: self._set_zoom(self._zoom / 1.25))
-        self.btn_zoom_in.clicked.connect(lambda: self._set_zoom(self._zoom * 1.25))
-        self.btn_zoom_fit.clicked.connect(self._fit_view)
 
         self.btn_apply.clicked.connect(self._commit_to_doc)
         self.btn_reset.clicked.connect(self._reset_to_factory)
@@ -985,6 +982,9 @@ class BlemishBlasterDialogPro(QDialog):
                 'fit': self.btn_zoom_fit,
             },
             actual=lambda: self._set_zoom(1.0),
+            zoom_out=lambda: self._set_zoom(self._zoom / 1.25),
+            zoom_in=lambda: self._set_zoom(self._zoom * 1.25),
+            fit=self._fit_view,
             scale=lambda: abs(self.view.transform().m11()),
         )
 

@@ -322,9 +322,6 @@ class StarSpikesDialogPro(QDialog):
         self.btn_zoom_in = QPushButton(self.tr("Zoom In"))
         self.btn_zoom_out = QPushButton(self.tr("Zoom Out"))
         self.btn_fit = QPushButton(self.tr("Fit to Preview"))
-        self.btn_zoom_in.clicked.connect(self._zoom_in)
-        self.btn_zoom_out.clicked.connect(self._zoom_out)
-        self.btn_fit.clicked.connect(self._fit_to_preview)
         zrow.addWidget(self.btn_zoom_in)
         zrow.addWidget(self.btn_zoom_out)
         zrow.addWidget(self.btn_fit)
@@ -375,6 +372,9 @@ class StarSpikesDialogPro(QDialog):
                 setattr(self, '_zoom', 1.0),
                 self._apply_zoom(),
             ),
+            zoom_out=self._zoom_out,
+            zoom_in=self._zoom_in,
+            fit=self._fit_to_preview,
             scale=lambda: abs(self.view.transform().m11()),
         )
 

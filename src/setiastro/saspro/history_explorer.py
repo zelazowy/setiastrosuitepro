@@ -890,10 +890,8 @@ class HistoryImagePreview(QWidget):
         self.btn_stretch.clicked.connect(self._toggle_autostretch)
 
         self.btn_fit = QPushButton(self.tr("Fit"))
-        self.btn_fit.clicked.connect(self._fit_to_view)
 
         self.btn_1to1 = QPushButton("1:1")
-        self.btn_1to1.clicked.connect(lambda: self._set_zoom(1.0))
 
         self.btn_compare = QPushButton(self.tr("Compare to Current…"))
         self.btn_compare.clicked.connect(self._open_compare)
@@ -942,6 +940,8 @@ class HistoryImagePreview(QWidget):
             buttons={'fit': self.btn_fit, 'actual': self.btn_1to1},
             zoom_in=lambda: self._set_zoom(self.zoom * 1.25),
             zoom_out=lambda: self._set_zoom(self.zoom / 1.25),
+            actual=lambda: self._set_zoom(1.0),
+            fit=self._fit_to_view,
             scale=lambda: self.zoom,
         )
 
@@ -1026,10 +1026,6 @@ class HistoryImagePreview(QWidget):
         b_fit = QPushButton(self.tr("Fit")); b_1  = QPushButton("1:1")
         b_st  = QPushButton(self.tr("Toggle AutoStretch"))
         b_st.setToolTip(self.tr("Brighten the display of both images. Display only; no pixels change."))
-        b_out.clicked.connect(self.slider_widget.zoom_out)
-        b_in.clicked.connect(self.slider_widget.zoom_in)
-        b_fit.clicked.connect(self.slider_widget.fit_to_view)
-        b_1.clicked.connect(lambda: self.slider_widget.set_zoom(1.0))
         b_st.clicked.connect(self.slider_widget.toggle_autostretch)
 
         bar.addWidget(b_out); bar.addWidget(b_in); bar.addWidget(b_fit); bar.addWidget(b_1)
@@ -1048,6 +1044,9 @@ class HistoryImagePreview(QWidget):
             self.slider_widget,
             buttons={'out': b_out, 'in': b_in, 'fit': b_fit, 'actual': b_1},
             actual=lambda: slider_widget.set_zoom(1.0),
+            zoom_out=self.slider_widget.zoom_out,
+            zoom_in=self.slider_widget.zoom_in,
+            fit=self.slider_widget.fit_to_view,
             scale=lambda: slider_widget.zoom,
             pinch_zoom=lambda f: slider_widget.set_zoom(slider_widget.zoom * f),
         )
