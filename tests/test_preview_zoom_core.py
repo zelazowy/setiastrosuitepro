@@ -112,7 +112,7 @@ def test_graphics_zoom_uses_actual_transform_after_fit(qapp):
     view.close()
 
 
-def test_adopted_controls_preserve_wiring_and_busy_state(qapp):
+def test_replaced_controls_use_direct_callbacks_and_sync_enabled_state(qapp):
     from PyQt6.QtWidgets import QHBoxLayout, QPushButton
 
     host = QDialog()
@@ -125,27 +125,33 @@ def test_adopted_controls_preserve_wiring_and_busy_state(qapp):
     buttons = {}
     for name in ('in', 'out', 'actual', 'fit'):
         button = QPushButton(name)
-        button.clicked.connect(lambda checked=False, n=name: calls.append(n))
         row.addWidget(button)
         buttons[name] = button
+        setattr(host, f'legacy_{name}', button)
     bar = PreviewZoomBar.replace(
         host, viewport, buttons=buttons, scale=lambda: 1,
+        zoom_in=lambda: calls.append('in'),
+        zoom_out=lambda: calls.append('out'),
+        actual=lambda: calls.append('actual'),
+        fit=lambda: calls.append('fit'),
     )
     host.show()
     qapp.processEvents()
     calls.clear()  # Ignore the initial fit when the viewport appears.
     QTest.keySequence(viewport, QKeySequence('Ctrl++'))
     assert calls == ['in']
-    buttons['out'].click()
+    bar.buttons_by_name['out'].click()
     assert calls == ['in', 'out']
-    buttons['in'].setEnabled(False)
+    bar.buttons_by_name['in'].setEnabled(False)
     QTest.keySequence(viewport, QKeySequence('Ctrl++'))
     assert calls == ['in', 'out']
-    buttons['in'].setEnabled(True)
+    bar.buttons_by_name['in'].setEnabled(True)
     QTest.keySequence(viewport, QKeySequence('Ctrl++'))
     assert calls == ['in', 'out', 'in']
-    assert bar.buttons_by_name == buttons
-    assert buttons['actual'].text() == '100%'
+    assert bar.buttons_by_name['actual'].text() == '100%'
+    assert all(getattr(host, f'legacy_{name}') is bar.buttons_by_name[name]
+               for name in buttons)
+    assert all(button.parentWidget() is None for button in buttons.values())
     assert row.count() == 1
     bar.hide()  # Collapsed settings must leave viewport shortcuts available.
     QTest.keySequence(viewport, QKeySequence('Ctrl++'))

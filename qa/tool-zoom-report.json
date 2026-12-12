@@ -1,6 +1,6 @@
 {
   "feature_branch": "feat/unified-tool-zoom",
-  "feature_revision": "4f4e75b09f8458bb3933800f53c3d422960b3ad9",
+  "feature_revision": "91b43613",
   "upstream_target": "setiastro/setiastrosuitepro:dev",
   "upstream_base": "3cd130b1449f6e2fab6c6c17b7e51f9d915dc38d",
   "scope": [
@@ -21,13 +21,13 @@
     "focused_suite": {
       "passed": 152,
       "skipped": 2,
-      "seconds": 63.01
+      "seconds": 62.38
     },
     "skipped_reason": "Windows SendInput tests require Windows and explicit SAS_RUN_NATIVE_INPUT=1",
     "additional_real_main_window_tools": {
       "passed": 29,
       "failed": 0,
-      "details": "qa/broad-smoke.json, regenerated against the refreshed feature source."
+      "details": "All 29 dialogs opened and exposed one shared zoom controller each against the direct-callback feature revision."
     },
     "builder_safety_tests": {
       "passed": 5
@@ -53,7 +53,12 @@
       "qa_only_fix": "Keep one QApplication alive for the test session and isolate QSettings.",
       "verification": "152 focused tests passed locally after the fixture change; production sources are unchanged."
     },
-    "refreshed_dev_smoke": "All 29 additional dialogs opened and exposed the shared zoom controller after rebasing onto upstream dev."
+    "refreshed_dev_smoke": "All 29 additional dialogs opened and exposed the shared zoom controller after rebasing onto upstream dev.",
+    "shared_control_callback_refactor": {
+      "replace_calls": 54,
+      "legacy_clicked_connections_removed": 173,
+      "verification": "Shared buttons and keyboard shortcuts call explicit tool callbacks directly; replaced legacy controls are detached and deleted."
+    }
   },
   "review": {
     "agents": [
@@ -78,7 +83,8 @@
     "final_followup": {
       "input": "No additional P1/P2 findings; 66 targeted cases passed, three projection cases excluded from that reviewer scope and covered by the full suite",
       "tools": "33 targeted cases passed; Survey Gradient P2 fixed and both new cases passed independently",
-      "simplicity": "No blocking findings; three optional cleanups applied; AST of all 62 changed files checked"
+      "simplicity": "No blocking findings; three optional cleanups applied; AST of all 62 changed files checked",
+      "direct_callbacks": "Two focused reviewers found no callback or action-state bugs. One optional cleanup remains: replace() still uses temporary legacy widgets to locate the row; they are removed from the live UI and can later be replaced with direct layout insertion."
     },
     "refresh_note": "The three final follow-up reviews were completed on the pre-refresh feature revision. After rebasing onto upstream dev, the full focused suite (152 passed, 2 skipped) and 29-tool smoke run passed locally. A small follow-up makes pinch accumulation state explicit; the focused suite passed again. No new reviewer-agent pass has been run against the refreshed base."
   },

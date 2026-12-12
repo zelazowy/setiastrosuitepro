@@ -114,7 +114,7 @@ def test_scroll_area_pan_and_existing_pinch_callbacks(qapp):
         pinch(area.viewport(), .25)
         assert state == [1.25]
         assert not bar._fit_mode
-        bar.actions_by_name['in'].setEnabled(False)
+        bar.buttons_by_name['in'].setEnabled(False)
         pinch(area.viewport(), .25)
         assert state == [1.25]
         pinch(area.viewport(), float('nan'))
