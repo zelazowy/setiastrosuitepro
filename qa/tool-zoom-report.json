@@ -19,9 +19,9 @@
   "local_validation": {
     "platform": "macOS Apple Silicon, Python 3.13.7, Qt 6.12, offscreen",
     "focused_suite": {
-      "passed": 150,
+      "passed": 152,
       "skipped": 2,
-      "seconds": 61.91
+      "seconds": 66.77
     },
     "skipped_reason": "Windows SendInput tests require Windows and explicit SAS_RUN_NATIVE_INPUT=1",
     "additional_real_main_window_tools": {
@@ -47,6 +47,11 @@
       "skipped": 2,
       "seconds": 65.43,
       "runner": "Temporary pytest overlay; build environment and frozen application unchanged"
+    },
+    "qt_session_fixture": {
+      "reason": "Linux CI exposed a Qt application teardown crash between module-scoped fixtures.",
+      "qa_only_fix": "Keep one QApplication alive for the test session and isolate QSettings.",
+      "verification": "152 focused tests passed locally after the fixture change; production sources are unchanged."
     }
   },
   "review": {
@@ -76,20 +81,27 @@
     }
   },
   "ci": {
-    "status": "pending",
+    "status": "Linux and Windows passed; macOS Apple Silicon runner queued",
+    "run_url": "https://github.com/zelazowy/setiastrosuitepro/actions/runs/49019341220",
+    "qa_revision": "dcce2ee57ec8fa2b056d81f320f425ef52aa9bbe",
+    "feature_revision": "f5270091f64075b07a422214a4335f118c8b8020",
     "matrix": [
       "ubuntu-latest",
       "windows-latest",
       "macos-15"
     ],
-    "previous_run_url": "https://github.com/zelazowy/setiastrosuitepro/actions/runs/48875857143",
-    "previous_feature_revision": "ac1614c740cdc67cc08a9927d2cad9382458157a",
-    "previous_results": "Windows and Linux: 150 passed plus 46 scaling cases; Windows native keyboard: two passed. Apple Silicon runner remained queued.",
+    "results": {
+      "ubuntu-latest": "152 focused tests and 46 display-scaling cases passed.",
+      "windows-latest": "152 focused tests, 46 display-scaling cases, and two native shortcut tests passed; the native tests covered US and Polish Programmer layouts.",
+      "macos-15": "Queued by GitHub Actions; no result yet."
+    },
     "environment_note": "Intel macOS dependency installation failed before tests while building upstream-pinned llvmlite 0.46.0. Use the Apple Silicon macos-15 runner without changing production requirements. Intel runtime is not validated."
   },
   "packaged_build": {
-    "status": "pending",
+    "status": "passed",
     "profile": "zoom-review",
-    "commit": "f5270091f64075b07a422214a4335f118c8b8020"
+    "commit": "f5270091f64075b07a422214a4335f118c8b8020",
+    "manifest": "zoom-review-build/releases/20261211T212159Z-f5270091f640-9d559c39178a/build.json",
+    "checks": "Frozen application passed builder safety checks, real TIFF round trips, and Curves, CLAHE, and mask zoom checks. All 62 changed production source files match the bundled application byte-for-byte."
   }
 }
