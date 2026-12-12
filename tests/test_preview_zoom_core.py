@@ -112,7 +112,7 @@ def test_graphics_zoom_uses_actual_transform_after_fit(qapp):
     view.close()
 
 
-def test_replaced_controls_use_direct_callbacks_and_sync_enabled_state(qapp):
+def test_inserted_controls_use_direct_callbacks_and_sync_enabled_state(qapp):
     from PyQt6.QtWidgets import QHBoxLayout, QPushButton
 
     host = QDialog()
@@ -122,14 +122,12 @@ def test_replaced_controls_use_direct_callbacks_and_sync_enabled_state(qapp):
     row = QHBoxLayout()
     layout.addLayout(row)
     calls = []
-    buttons = {}
-    for name in ('in', 'out', 'actual', 'fit'):
-        button = QPushButton(name)
-        row.addWidget(button)
-        buttons[name] = button
-        setattr(host, f'legacy_{name}', button)
-    bar = PreviewZoomBar.replace(
-        host, viewport, buttons=buttons, scale=lambda: 1,
+    before = QPushButton('Before')
+    after = QPushButton('After')
+    row.addWidget(before)
+    row.addWidget(after)
+    bar = PreviewZoomBar.insert(
+        host, viewport, position=(row, 1), scale=lambda: 1,
         zoom_in=lambda: calls.append('in'),
         zoom_out=lambda: calls.append('out'),
         actual=lambda: calls.append('actual'),
@@ -149,10 +147,7 @@ def test_replaced_controls_use_direct_callbacks_and_sync_enabled_state(qapp):
     QTest.keySequence(viewport, QKeySequence('Ctrl++'))
     assert calls == ['in', 'out', 'in']
     assert bar.buttons_by_name['actual'].text() == '100%'
-    assert all(getattr(host, f'legacy_{name}') is bar.buttons_by_name[name]
-               for name in buttons)
-    assert all(button.parentWidget() is None for button in buttons.values())
-    assert row.count() == 1
+    assert [row.itemAt(i).widget() for i in range(row.count())] == [before, bar, after]
     bar.hide()  # Collapsed settings must leave viewport shortcuts available.
     QTest.keySequence(viewport, QKeySequence('Ctrl++'))
     assert calls == ['in', 'out', 'in', 'in']
@@ -302,20 +297,6 @@ def test_linked_preview_survives_hidden_or_deleted_primary(simple_bar, qapp):
     QApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
     QTest.keySequence(secondary, QKeySequence('Ctrl+-'))
     assert calls == ['actual', 'out']
-
-
-def test_invalid_replacement_preserves_original_layout(qapp):
-    from PyQt6.QtWidgets import QPushButton
-
-    host = QDialog()
-    layout = QVBoxLayout(host)
-    button = QPushButton('Legacy zoom', host)
-    layout.addWidget(button)
-    with pytest.raises(ValueError, match='callback'):
-        PreviewZoomBar.replace(host, host, buttons={'in': button}, scale=lambda: 1)
-    assert layout.indexOf(button) == 0
-    assert button.parentWidget() is host
-    host.close()
 
 
 def test_zoom_out_above_ceiling_takes_one_step(qapp):
