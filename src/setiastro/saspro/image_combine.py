@@ -455,9 +455,6 @@ class ImageCombineDialog(QDialog):
         btnFit = themed_toolbtn("zoom-fit-best", self.tr("Fit to Preview"))
         btnIn  = themed_toolbtn("zoom-in", self.tr("Zoom In"))
 
-        btnOut.clicked.connect(self._zoom_out)
-        btnIn .clicked.connect(self._zoom_in)
-        btnFit.clicked.connect(self._fit)
 
         zrow.addWidget(btnOut)
         zrow.addWidget(btnFit)
@@ -534,6 +531,9 @@ class ImageCombineDialog(QDialog):
             self.scroll.viewport(),
             buttons={'out': btnOut, 'in': btnIn, 'fit': btnFit},
             actual=lambda: (setattr(self, 'zoom', 1.0), self._apply_zoom()),
+            zoom_out=self._zoom_out,
+            zoom_in=self._zoom_in,
+            fit=self._fit,
             scale=lambda: self.zoom,
         )
 

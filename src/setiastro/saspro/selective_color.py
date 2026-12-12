@@ -1172,10 +1172,6 @@ class SelectiveColorCorrection(QDialog):
         self._fit_mode = True
 
 
-        self.btn_zoom_in.clicked.connect(lambda: self._apply_zoom(self._zoom * 1.25, None))
-        self.btn_zoom_out.clicked.connect(lambda: self._apply_zoom(self._zoom / 1.25, None))
-        self.btn_zoom_1.clicked.connect(lambda: self._apply_zoom(1.0, None))
-        self.btn_fit.clicked.connect(self._fit_to_preview)
 
         # Preview interactions
         self.lbl_preview.setMouseTracking(True)
@@ -1198,6 +1194,9 @@ class SelectiveColorCorrection(QDialog):
                 'fit': self.btn_fit,
             },
             actual=lambda: self._apply_zoom(1.0 / ratio()),
+            zoom_out=lambda: self._apply_zoom(self._zoom / 1.25, None),
+            zoom_in=lambda: self._apply_zoom(self._zoom * 1.25, None),
+            fit=self._fit_to_preview,
             scale=lambda: self._zoom * ratio(),
             reduced=lambda: ratio() < 0.999,
         )

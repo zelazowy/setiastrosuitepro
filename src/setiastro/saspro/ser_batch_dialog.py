@@ -117,10 +117,6 @@ class _AnchorPickerDialog(QDialog):
         btns.addWidget(self.btn_cancel)
         outer.addLayout(btns, 0)
 
-        self.btn_fit.clicked.connect(self._fit_to_window)
-        self.btn_100.clicked.connect(lambda: self._set_zoom(1.0))
-        self.btn_zi.clicked.connect(lambda: self._set_zoom(self._zoom * 1.25))
-        self.btn_zo.clicked.connect(lambda: self._set_zoom(self._zoom / 1.25))
         self.btn_ok.clicked.connect(self.accept)
         self.btn_cancel.clicked.connect(self.reject)
 
@@ -136,6 +132,10 @@ class _AnchorPickerDialog(QDialog):
                 'fit': self.btn_fit,
                 'actual': self.btn_100,
             },
+            zoom_out=lambda: self._set_zoom(self._zoom / 1.25),
+            zoom_in=lambda: self._set_zoom(self._zoom * 1.25),
+            actual=lambda: self._set_zoom(1.0),
+            fit=self._fit_to_window,
             scale=lambda: self._zoom,
         )
 

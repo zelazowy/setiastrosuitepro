@@ -412,9 +412,6 @@ class NBtoRGBStars(QWidget):
         self.btn_zoom_out = themed_toolbtn("zoom-out", self.tr("Zoom Out"))
         self.btn_fit      = themed_toolbtn("zoom-fit-best", self.tr("Fit to Preview"))
 
-        self.btn_zoom_in.clicked.connect(lambda: self._zoom_at(1.25))
-        self.btn_zoom_out.clicked.connect(lambda: self._zoom_at(0.8))
-        self.btn_fit.clicked.connect(self._fit_to_preview)
 
         tools.addWidget(self.btn_zoom_in)
         tools.addWidget(self.btn_zoom_out)
@@ -462,6 +459,9 @@ class NBtoRGBStars(QWidget):
                 'fit': self.btn_fit,
             },
             actual=lambda: self._zoom_at(1.0 / max(self._zoom, 1e-09)),
+            zoom_out=lambda: self._zoom_at(0.8),
+            zoom_in=lambda: self._zoom_at(1.25),
+            fit=self._fit_to_preview,
             scale=lambda: self._zoom,
         )
 

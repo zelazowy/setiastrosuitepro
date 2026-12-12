@@ -1465,10 +1465,6 @@ class PixelMathDialogPro(QDialog):
 
         # Wire up preview actions
         self.btn_preview.clicked.connect(self._do_preview)
-        self.btn_zoom_in.clicked.connect(lambda: self._zoom_by(1.25))
-        self.btn_zoom_out.clicked.connect(lambda: self._zoom_by(1/1.25))
-        self.btn_zoom_1_1.clicked.connect(self._zoom_reset_1_1)
-        self.btn_fit.clicked.connect(self._fit_to_view)
 
         # ──────────────────────────────────────────────────────────────────────────
         # Examples (insertable templates)
@@ -1573,6 +1569,9 @@ class PixelMathDialogPro(QDialog):
                 'actual': self.btn_zoom_1_1,
             },
             actual=self._zoom_reset_1_1,
+            zoom_out=lambda: self._zoom_by(1 / 1.25),
+            zoom_in=lambda: self._zoom_by(1.25),
+            fit=self._fit_to_view,
             scale=lambda: abs(self.preview_view.transform().m11()),
             ctrl_wheel=True,
         )

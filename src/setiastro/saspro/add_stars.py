@@ -446,9 +446,6 @@ class AddStarsDialog(QDialog):
         self.btn_zoom_out = themed_toolbtn("zoom-out",      self.tr("Zoom Out"))
         self.btn_fit      = themed_toolbtn("zoom-fit-best", self.tr("Fit to Preview"))
 
-        self.btn_zoom_in.clicked.connect(self.zoom_in)
-        self.btn_zoom_out.clicked.connect(self.zoom_out)
-        self.btn_fit.clicked.connect(self.fit_to_preview)
 
         zrow.addWidget(self.btn_zoom_in)
         zrow.addWidget(self.btn_zoom_out)
@@ -582,6 +579,9 @@ class AddStarsDialog(QDialog):
                 setattr(self, 'scale_factor', 1.0),
                 self._refresh_scaled(),
             ),
+            zoom_out=self.zoom_out,
+            zoom_in=self.zoom_in,
+            fit=self.fit_to_preview,
             scale=lambda: self.scale_factor,
         )
 

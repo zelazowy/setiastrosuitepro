@@ -589,6 +589,10 @@ class RecombineLuminanceDialog(QDialog):
             self, self.view.viewport(),
             buttons={'out': self.btn_zoom_out, 'in': self.btn_zoom_in,
                      'fit': self.btn_fit, 'actual': self.btn_zoom_1},
+            zoom_out=lambda: self.view.zoom_by(0.8),
+            zoom_in=lambda: self.view.zoom_by(1.25),
+            actual=lambda: self.view.zoom_to(1.0),
+            fit=self.view.fit,
             scale=self.view.zoom, pinch_zoom=self.view.zoom_by,
         )
 
@@ -634,10 +638,6 @@ class RecombineLuminanceDialog(QDialog):
                 b.setText(fallback)
             b.setFocusPolicy(Qt.FocusPolicy.NoFocus)
             zrow.addWidget(b)
-        self.btn_zoom_out.clicked.connect(lambda: self.view.zoom_by(0.8))
-        self.btn_zoom_in.clicked.connect(lambda: self.view.zoom_by(1.25))
-        self.btn_zoom_1.clicked.connect(lambda: self.view.zoom_to(1.0))
-        self.btn_fit.clicked.connect(self.view.fit)
         zrow.addSpacing(12)
         self.cb_autostretch = QCheckBox(self.tr("Auto-stretch preview"))
         self.cb_autostretch.setToolTip(self.tr(

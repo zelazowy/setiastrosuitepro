@@ -274,9 +274,6 @@ class HaloBGonDialogPro(QDialog):
         b_plus  = themed_toolbtn("zoom-in", self.tr("Zoom In"))
         b_fit   = themed_toolbtn("zoom-fit-best", self.tr("Fit to View"))
 
-        b_minus.clicked.connect(self.view.zoom_out)
-        b_plus .clicked.connect(self.view.zoom_in)
-        b_fit  .clicked.connect(lambda: self.view.fit_to(self.scene.itemsBoundingRect()))
 
         row.addWidget(b_minus)
         row.addWidget(b_plus)
@@ -333,6 +330,9 @@ class HaloBGonDialogPro(QDialog):
             self.view.viewport(),
             buttons={'out': b_minus, 'in': b_plus, 'fit': b_fit},
             actual=lambda: self.view.set_zoom(1.0),
+            zoom_out=self.view.zoom_out,
+            zoom_in=self.view.zoom_in,
+            fit=lambda: self.view.fit_to(self.scene.itemsBoundingRect()),
             scale=lambda: abs(self.view.transform().m11()),
         )
 

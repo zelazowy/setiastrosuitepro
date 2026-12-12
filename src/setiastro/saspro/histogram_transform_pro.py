@@ -636,9 +636,6 @@ class HistogramTransformDialogPro(QDialog):
             w.valueChanged.connect(self._schedule)
         self.cb_live.toggled.connect(self._schedule)
 
-        self.btn_zoom_in.clicked.connect(lambda: self._zoom_at(1.25))
-        self.btn_zoom_out.clicked.connect(lambda: self._zoom_at(0.8))
-        self.btn_fit.clicked.connect(self._fit_to_preview)
 
         # panning
         self.scroll.viewport().installEventFilter(self)
@@ -668,6 +665,9 @@ class HistogramTransformDialogPro(QDialog):
             actual=lambda: self._zoom_at(
                 1.0 / max(self._zoom * ratio(), 1e-09),
             ),
+            zoom_out=lambda: self._zoom_at(0.8),
+            zoom_in=lambda: self._zoom_at(1.25),
+            fit=self._fit_to_preview,
             scale=lambda: self._zoom * ratio(),
             reduced=lambda: ratio() < 0.999,
         )

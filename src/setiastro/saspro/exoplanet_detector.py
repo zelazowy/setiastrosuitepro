@@ -1020,20 +1020,16 @@ class ReferenceOverlayDialog(QDialog):
         btns = QHBoxLayout()
 
         self.zoom_in_btn = QPushButton(self.tr("Zoom In"))
-        self.zoom_in_btn.clicked.connect(lambda: self.view.scale(1.2, 1.2))
         btns.addWidget(self.zoom_in_btn)
 
         self.zoom_out_btn = QPushButton(self.tr("Zoom Out"))
-        self.zoom_out_btn.clicked.connect(lambda: self.view.scale(1/1.2, 1/1.2))
         btns.addWidget(self.zoom_out_btn)
 
         self.reset_btn = QPushButton(self.tr("Reset Zoom"))
         self.reset_btn.setToolTip(self.tr("Back to 100% zoom: one screen pixel per pixel of the frame."))
-        self.reset_btn.clicked.connect(self._fit_to_100pct)
         btns.addWidget(self.reset_btn)
 
         self.fit_btn = QPushButton(self.tr("Fit to Window"))
-        self.fit_btn.clicked.connect(self._fit_to_window)
         btns.addWidget(self.fit_btn)
 
         self.stretch_btn = QPushButton()
@@ -1070,6 +1066,10 @@ class ReferenceOverlayDialog(QDialog):
                 'actual': self.reset_btn,
                 'fit': self.fit_btn,
             },
+            zoom_out=lambda: self.view.scale(1 / 1.2, 1 / 1.2),
+            zoom_in=lambda: self.view.scale(1.2, 1.2),
+            actual=self._fit_to_100pct,
+            fit=self._fit_to_window,
             scale=lambda: abs(self.view.transform().m11()),
         )
 

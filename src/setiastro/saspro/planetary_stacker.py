@@ -711,6 +711,10 @@ class PlanetaryStacker(QDialog):
             self, self.canvas,
             buttons={'out': self.btn_zoom_out, 'in': self.btn_zoom_in,
                      'actual': self.btn_zoom_1, 'fit': self.btn_zoom_fit},
+            zoom_out=lambda: self.canvas.zoom_by(1 / 1.25),
+            zoom_in=lambda: self.canvas.zoom_by(1.25),
+            actual=lambda: self.canvas.set_zoom(1.0),
+            fit=self.canvas.fit,
             scale=self.canvas.zoom, pinch_zoom=self.canvas.zoom_by,
         )
         self.canvas.viewChanged.connect(self._sync_zoom_mode)
@@ -1638,10 +1642,6 @@ class PlanetaryStacker(QDialog):
 
         for key, b in self._mode_btns.items():
             b.clicked.connect(lambda _=False, k=key: self._set_mode(k))
-        self.btn_zoom_out.clicked.connect(lambda: self.canvas.zoom_by(1 / 1.25))
-        self.btn_zoom_in.clicked.connect(lambda: self.canvas.zoom_by(1.25))
-        self.btn_zoom_1.clicked.connect(lambda: self.canvas.set_zoom(1.0))
-        self.btn_zoom_fit.clicked.connect(self.canvas.fit)
         self.canvas.viewChanged.connect(self._update_zoom_label)
         self.canvas.rectDrawn.connect(self._on_rect_drawn)
         self.canvas.clicked.connect(self._on_canvas_click)

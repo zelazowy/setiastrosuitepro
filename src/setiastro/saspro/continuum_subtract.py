@@ -413,10 +413,6 @@ class QPreviewDialog(QDialog):
         outer.addWidget(self._view, stretch=1)
 
         # wire zoom buttons
-        btn_zoom_out.clicked.connect(self._view.zoom_out)
-        btn_zoom_in.clicked.connect(self._view.zoom_in)
-        btn_zoom_1to1.clicked.connect(self._zoom_one_to_one)
-        btn_zoom_fit.clicked.connect(self._fit_view)
 
         # ── status + buttons ──────────────────────────────────────────────────
         self._status = QLabel(self.tr("Adjust Q and click Accept to run final subtraction."))
@@ -452,6 +448,9 @@ class QPreviewDialog(QDialog):
                 'fit': btn_zoom_fit,
             },
             actual=self._view.reset_zoom,
+            zoom_out=self._view.zoom_out,
+            zoom_in=self._view.zoom_in,
+            fit=self._fit_view,
             scale=lambda: abs(self._view.transform().m11()),
             ctrl_wheel=True,
         )
@@ -3941,15 +3940,11 @@ class ContinuumSubtractTab(QWidget):
         btn_zoom_1to1 = themed_toolbtn("zoom-original", "1:1 (100%)")
         btn_zoom_fit = themed_toolbtn("zoom-fit-best", self.tr("Fit to Preview"))
 
-        btn_zoom_out.clicked.connect(view.zoom_out)
-        btn_zoom_in.clicked.connect(view.zoom_in)
         def _zoom_1to1():
             # one image pixel per screen pixel, keeping the centre in place
             centre = view.mapToScene(view.viewport().rect().center())
             view.reset_zoom()
             view.centerOn(centre)
-        btn_zoom_1to1.clicked.connect(_zoom_1to1)
-        btn_zoom_fit.clicked.connect(lambda: view.fit_to_item(pix_item))
 
         row.addWidget(btn_zoom_out)
         row.addWidget(btn_zoom_in)
@@ -4054,6 +4049,9 @@ class ContinuumSubtractTab(QWidget):
                 'fit': btn_zoom_fit,
             },
             actual=view.reset_zoom,
+            zoom_out=view.zoom_out,
+            zoom_in=view.zoom_in,
+            fit=lambda: view.fit_to_item(pix_item),
             scale=lambda: abs(view.transform().m11()),
             ctrl_wheel=True,
         )

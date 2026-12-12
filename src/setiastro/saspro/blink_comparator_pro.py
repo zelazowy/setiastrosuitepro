@@ -3560,9 +3560,6 @@ class BlinkTab(QWidget):
         self.zoom_in_btn  = themed_toolbtn("zoom-in", self.tr("Zoom In"))
         self.zoom_out_btn = themed_toolbtn("zoom-out", self.tr("Zoom Out"))
         self.fit_btn      = themed_toolbtn("zoom-fit-best", self.tr("Fit to Preview"))
-        self.zoom_in_btn.clicked.connect(self.zoom_in)
-        self.zoom_out_btn.clicked.connect(self.zoom_out)
-        self.fit_btn.clicked.connect(self.fit_to_preview)
         zoom_controls_layout.addWidget(self.zoom_in_btn)
         zoom_controls_layout.addWidget(self.zoom_out_btn)
         zoom_controls_layout.addWidget(self.fit_btn)
@@ -3689,6 +3686,9 @@ class BlinkTab(QWidget):
                 setattr(self, 'zoom_level', 1.0),
                 self.apply_zoom(),
             ),
+            zoom_out=self.zoom_out,
+            zoom_in=self.zoom_in,
+            fit=self.fit_to_preview,
             scale=lambda: self.zoom_level,
         )
 

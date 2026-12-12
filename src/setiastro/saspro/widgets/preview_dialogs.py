@@ -98,10 +98,6 @@ class ImagePreviewDialog(QDialog):
         self.zoom_1to1_button = themed_toolbtn("zoom-original", self.tr("1:1 (100%)"))
         self.fit_button = themed_toolbtn("zoom-fit-best", self.tr("Fit to Preview"))
 
-        self.zoom_in_button.clicked.connect(self._zoom_in)
-        self.zoom_out_button.clicked.connect(self._zoom_out)
-        self.zoom_1to1_button.clicked.connect(self._one_to_one)
-        self.fit_button.clicked.connect(self._fit_to_preview)
 
         bar.addWidget(self.zoom_in_button)
         bar.addWidget(self.zoom_out_button)
@@ -140,6 +136,10 @@ class ImagePreviewDialog(QDialog):
                 'fit': self.fit_button,
                 'actual': self.zoom_1to1_button,
             },
+            zoom_out=self._zoom_out,
+            zoom_in=self._zoom_in,
+            actual=self._one_to_one,
+            fit=self._fit_to_preview,
             scale=lambda: self.zoom_factor,
         )
     

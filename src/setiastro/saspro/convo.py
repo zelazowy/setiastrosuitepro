@@ -550,9 +550,6 @@ class ConvoDeconvoDialog(QDialog):
         # Esc / reject() closes without a closeEvent (Qt >= 6.3); both paths emit finished.
         self.finished.connect(self._teardown_jobs)
 
-        self.zoom_in_btn.clicked.connect(self.zoom_in)
-        self.zoom_out_btn.clicked.connect(self.zoom_out)
-        self.fit_btn.clicked.connect(self._on_fit_clicked)
 
         self.tabs.currentChanged.connect(self._update_psf_preview)
         self.deconv_algo_combo.currentTextChanged.connect(self._update_psf_preview)
@@ -578,6 +575,9 @@ class ConvoDeconvoDialog(QDialog):
                 'fit': self.fit_btn,
             },
             actual=self.view.resetTransform,
+            zoom_out=self.zoom_out,
+            zoom_in=self.zoom_in,
+            fit=self._on_fit_clicked,
             scale=lambda: abs(self.view.transform().m11()),
         )
 

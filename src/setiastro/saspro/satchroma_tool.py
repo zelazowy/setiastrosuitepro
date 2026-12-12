@@ -816,7 +816,6 @@ class SatChromaTool(QDialog):
         btn_fit = QPushButton(self.tr("Fit"))
         btn_fit.setFixedWidth(50)
         btn_fit.setToolTip(self.tr("Reset zoom/pan to fit the preview.\n(Double-click the preview also does this.)"))
-        btn_fit.clicked.connect(self._fit_preview_view)
         prev_hdr_row.addWidget(prev_hdr)
         prev_hdr_row.addStretch(1)
         prev_hdr_row.addWidget(btn_fit)
@@ -853,6 +852,7 @@ class SatChromaTool(QDialog):
             actual=lambda: self.preview.zoom_by(
                 1.0 / max(self.preview._zoom * ratio(), 1e-09),
             ),
+            fit=self._fit_preview_view,
             scale=lambda: self.preview._zoom * ratio(),
             reduced=lambda: ratio() < 0.999,
         )

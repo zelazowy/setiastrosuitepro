@@ -114,9 +114,6 @@ class PreviewPane(QWidget):
         self.zoom_in_btn  = themed_toolbtn("zoom-in", self.tr("Zoom In"))
         self.zoom_out_btn = themed_toolbtn("zoom-out", self.tr("Zoom Out"))
         self.fit_btn      = themed_toolbtn("zoom-fit-best", self.tr("Fit to Preview"))
-        self.zoom_in_btn.clicked .connect(lambda: self.adjust_zoom(10))
-        self.zoom_out_btn.clicked.connect(lambda: self.adjust_zoom(-10))
-        self.fit_btn.clicked .connect(self.fit_to_view)        
 
         self.stretch_btn  = QPushButton(self.tr("AutoStretch"))
         self.stretch_btn.setToolTip(self.tr(
@@ -146,6 +143,9 @@ class PreviewPane(QWidget):
                 'fit': self.fit_btn,
             },
             actual=lambda: self._set_preview_zoom(1.0),
+            zoom_out=lambda: self.adjust_zoom(-10),
+            zoom_in=lambda: self.adjust_zoom(10),
+            fit=self.fit_to_view,
             scale=lambda: self.zoom_factor,
         )
 

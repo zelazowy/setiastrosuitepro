@@ -3429,6 +3429,8 @@ class PlanetDiskAdjustDialog(QDialog):
             self, self.preview,
             buttons={'out': self.btn_zoom_out, 'in': self.btn_zoom_in,
                      'fit': self.btn_zoom_fit, 'actual': self.btn_zoom_100},
+            zoom_out=lambda: self._zoom_by(0.8),
+            zoom_in=lambda: self._zoom_by(1.25),
             scale=lambda: self._scale, pinch_zoom=self._zoom_by,
             actual=lambda: self._set_display_scale(1.0),
             fit=lambda: self._set_preview_zoom(1.0),
@@ -3470,10 +3472,6 @@ class PlanetDiskAdjustDialog(QDialog):
         zoom_row.addWidget(self.btn_zoom_in)
         outer.addLayout(zoom_row)
 
-        self.btn_zoom_out.clicked.connect(lambda: self._zoom_by(0.8))
-        self.btn_zoom_in.clicked.connect(lambda: self._zoom_by(1.25))
-        self.btn_zoom_fit.clicked.connect(lambda: self._set_preview_zoom(1.0))
-        self.btn_zoom_100.clicked.connect(lambda: self._set_preview_zoom(0.0))
 
         # preview label
         self.preview = QLabel(self)

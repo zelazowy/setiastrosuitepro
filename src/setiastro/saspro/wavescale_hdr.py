@@ -592,9 +592,6 @@ class WaveScaleHDRDialogPro(QDialog):
         self.btn_reset.clicked.connect(self._reset)
         self.btn_toggle.clicked.connect(self._toggle)
 
-        self.btn_zoom_in.clicked.connect(self.view.zoom_in)
-        self.btn_zoom_out.clicked.connect(self.view.zoom_out)
-        self.btn_fit.clicked.connect(lambda: self.view.fit_item(self.pix))
 
         # ── Mask shown immediately ───────────────────────────────────────────
         # L from the original (Lab), the initial mask and the original's display
@@ -622,6 +619,9 @@ class WaveScaleHDRDialogPro(QDialog):
                 'fit': self.btn_fit,
             },
             actual=self.view.reset_zoom,
+            zoom_out=self.view.zoom_out,
+            zoom_in=self.view.zoom_in,
+            fit=lambda: self.view.fit_item(self.pix),
             scale=lambda: abs(self.view.transform().m11()),
             ctrl_wheel=True,
         )

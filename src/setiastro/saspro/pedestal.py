@@ -354,9 +354,6 @@ class RemovePedestalDialog(QDialog):
         b_out = QPushButton(self.tr("Zoom Out"))
         b_in = QPushButton(self.tr("Zoom In"))
         b_fit = QPushButton(self.tr("Fit to Preview"))
-        b_out.clicked.connect(self._zoom_out)
-        b_in.clicked.connect(self._zoom_in)
-        b_fit.clicked.connect(self._fit)
         zoombar.addWidget(b_out); zoombar.addWidget(b_in); zoombar.addWidget(b_fit)
         right.addLayout(zoombar)
 
@@ -396,6 +393,9 @@ class RemovePedestalDialog(QDialog):
             self.scroll.viewport(),
             buttons={'out': b_out, 'in': b_in, 'fit': b_fit},
             actual=lambda: self._set_zoom(1.0 / ratio()),
+            zoom_out=self._zoom_out,
+            zoom_in=self._zoom_in,
+            fit=self._fit,
             scale=lambda: self._zoom * ratio(),
             reduced=lambda: ratio() < 0.999,
         )

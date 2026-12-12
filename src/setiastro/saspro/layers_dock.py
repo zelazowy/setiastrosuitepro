@@ -768,7 +768,6 @@ class LayersPreviewWindow(QDialog):
         # ── canvas ───────────────────────────────────────────
         self.canvas = _PreviewCanvas(self)
         root.addWidget(self.canvas, 1)
-        self.btn_fit.clicked.connect(self.canvas.reset_view)
 
         self.zoom_bar = PreviewZoomBar.replace(
             self,
@@ -783,6 +782,7 @@ class LayersPreviewWindow(QDialog):
                 self.canvas.rect().center(),
             ),
             actual=lambda: self._actual_preview_size(),
+            fit=self.canvas.reset_view,
             scale=lambda: self.canvas._zoom,
         )
 

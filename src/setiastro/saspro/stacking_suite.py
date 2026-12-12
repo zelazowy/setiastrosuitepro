@@ -3011,10 +3011,8 @@ class ReferenceFrameReviewDialog(QDialog):
         # Zoom control buttons
         zoom_layout = QHBoxLayout()
         self.zoomInButton = QPushButton(self.tr("Zoom In"), self)
-        self.zoomInButton.clicked.connect(self.zoomIn)
         zoom_layout.addWidget(self.zoomInButton)
         self.zoomOutButton = QPushButton(self.tr("Zoom Out"), self)
-        self.zoomOutButton.clicked.connect(self.zoomOut)
         zoom_layout.addWidget(self.zoomOutButton)
         main_layout.addLayout(zoom_layout)
         
@@ -3062,6 +3060,8 @@ class ReferenceFrameReviewDialog(QDialog):
             buttons={'in': self.zoomInButton, 'out': self.zoomOutButton},
             actual=lambda: self._set_actual_size(),
             fit=self.fitToPreview,
+            zoom_out=self.zoomOut,
+            zoom_in=self.zoomIn,
             scale=lambda: self.zoom_factor,
         )
     
@@ -4244,19 +4244,15 @@ class _SimplePickDialog(QDialog):
         # ---- Controls ----
         row = QHBoxLayout()
         self.btn_fit = QPushButton(self.tr("Fit"))
-        self.btn_fit.clicked.connect(self.fitToView)
         row.addWidget(self.btn_fit)
 
         self.btn_1x = QPushButton(self.tr("1:1"))
-        self.btn_1x.clicked.connect(self.zoom1x)
         row.addWidget(self.btn_1x)
 
         self.btn_zi = QPushButton(self.tr("Zoom In"))
-        self.btn_zi.clicked.connect(lambda: self.zoomBy(1.2))
         row.addWidget(self.btn_zi)
 
         self.btn_zo = QPushButton(self.tr("Zoom Out"))
-        self.btn_zo.clicked.connect(lambda: self.zoomBy(1/1.2))
         row.addWidget(self.btn_zo)
 
         self.btn_st = QPushButton(self.tr("Enable Autostretch"))
@@ -4292,6 +4288,10 @@ class _SimplePickDialog(QDialog):
                 'fit': self.btn_fit,
                 'actual': self.btn_1x,
             },
+            zoom_out=lambda: self.zoomBy(1 / 1.2),
+            zoom_in=lambda: self.zoomBy(1.2),
+            actual=self.zoom1x,
+            fit=self.fitToView,
             scale=lambda: abs(self.view.transform().m11()),
         )
 
@@ -9101,8 +9101,6 @@ class FlatStrengthPreviewDialog(QDialog):
         from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
         btn_fit = themed_toolbtn("zoom-fit-best", self.tr("Fit"))
         btn_1_1 = themed_toolbtn("zoom-original", "1:1")
-        btn_fit.clicked.connect(self._fit)
-        btn_1_1.clicked.connect(self._zoom_100)
         top.addWidget(btn_fit)
         top.addWidget(btn_1_1)
 
@@ -9159,6 +9157,8 @@ class FlatStrengthPreviewDialog(QDialog):
                 0.8,
                 self.split_view.rect().center(),
             ),
+            actual=self._zoom_100,
+            fit=self._fit,
             scale=lambda: self.split_view._zoom,
         )
 

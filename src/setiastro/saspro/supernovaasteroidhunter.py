@@ -2037,22 +2037,18 @@ class ResultsDialog(QDialog):
         self.btn_zoom_in.setToolTip(self.tr(
             "Zoom in on the viewer. The mouse wheel also zooms at the cursor, "
             "and dragging pans."))
-        self.btn_zoom_in.clicked.connect(lambda: self.view.zoom(1.25))
         tb.addWidget(self.btn_zoom_in)
 
         self.btn_zoom_out = QPushButton(self.tr("Zoom −"))
         self.btn_zoom_out.setToolTip(self.tr("Zoom out on the viewer."))
-        self.btn_zoom_out.clicked.connect(lambda: self.view.zoom(0.8))
         tb.addWidget(self.btn_zoom_out)
 
         self.btn_fit = QPushButton(self.tr("Fit"))
         self.btn_fit.setToolTip(self.tr("Fit the current frame to the viewport."))
-        self.btn_fit.clicked.connect(lambda: self.view.fit_to_view())
         tb.addWidget(self.btn_fit)
 
         self.btn_1to1 = QPushButton("1:1")
         self.btn_1to1.setToolTip(self.tr("Reset to 100% zoom."))
-        self.btn_1to1.clicked.connect(lambda: self.view.set_1to1())
         tb.addWidget(self.btn_1to1)
 
         tb.addSpacing(16)
@@ -2337,6 +2333,10 @@ class ResultsDialog(QDialog):
                 'fit': self.btn_fit,
                 'actual': self.btn_1to1,
             },
+            zoom_out=lambda: self.view.zoom(0.8),
+            zoom_in=lambda: self.view.zoom(1.25),
+            actual=lambda: self.view.set_1to1(),
+            fit=lambda: self.view.fit_to_view(),
             scale=lambda: abs(self.view.transform().m11()),
         )
 

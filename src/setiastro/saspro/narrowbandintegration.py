@@ -988,10 +988,6 @@ class NarrowbandIntegrationDialog(QDialog):
         zoom_row.addStretch(1)
         right.addLayout(zoom_row)
 
-        self.btn_zoom_in.clicked.connect(lambda: self._apply_zoom(self._zoom * 1.25))
-        self.btn_zoom_out.clicked.connect(lambda: self._apply_zoom(self._zoom / 1.25))
-        self.btn_zoom_1.clicked.connect(lambda: self._apply_zoom(1.0))
-        self.btn_fit.clicked.connect(self._fit_to_preview)
 
         lbl_help = QLabel(self.tr("🖱️  <b>Drag</b>: pan  &nbsp;•&nbsp;  <b>Wheel</b>: zoom"))
         lbl_help.setTextFormat(Qt.TextFormat.RichText)
@@ -1041,6 +1037,9 @@ class NarrowbandIntegrationDialog(QDialog):
                 'fit': self.btn_fit,
             },
             actual=lambda: self._apply_zoom(1.0 / ratio()),
+            zoom_out=lambda: self._apply_zoom(self._zoom / 1.25),
+            zoom_in=lambda: self._apply_zoom(self._zoom * 1.25),
+            fit=self._fit_to_preview,
             scale=lambda: self._zoom * ratio(),
             reduced=lambda: ratio() < 0.999,
         )
