@@ -2,7 +2,25 @@
 import time
 
 import pytest
+from PyQt6.QtCore import QCoreApplication, QEvent, QSettings
 from PyQt6.QtTest import QTest
+from PyQt6.QtWidgets import QApplication
+
+
+@pytest.fixture(scope='session', autouse=True)
+def qt_session(tmp_path_factory):
+    """Keep one application alive across module fixtures; isolate settings."""
+    QSettings.setDefaultFormat(QSettings.Format.IniFormat)
+    QSettings.setPath(QSettings.Format.IniFormat, QSettings.Scope.UserScope,
+                      str(tmp_path_factory.mktemp('qt_settings')))
+    app = QApplication.instance() or QApplication([])
+    app.setOrganizationName('SASZoomQA')
+    app.setApplicationName('ToolZoomTests')
+    app.setQuitOnLastWindowClosed(False)
+    yield app
+    app.closeAllWindows()
+    QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+    app.processEvents()
 
 
 def wait_until(predicate, timeout=30):
