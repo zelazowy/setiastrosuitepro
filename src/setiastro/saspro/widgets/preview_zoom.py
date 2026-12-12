@@ -36,6 +36,7 @@ class PreviewZoomBar(QWidget):
         self._reduced = reduced
         self._ctrl_wheel = ctrl_wheel
         self._pinch_zoom = pinch_zoom
+        self._pinch_pending = 1.0
         self._fit_mode = True
         self._fit_pending = False
         self.actions_by_name = {}
