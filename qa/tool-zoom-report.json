@@ -1,6 +1,6 @@
 {
   "feature_branch": "feat/unified-tool-zoom",
-  "feature_revision": "4cbbc8c1364b2f22e13678bdf9df2d4f70f7f598",
+  "feature_revision": "4f4e75b09f8458bb3933800f53c3d422960b3ad9",
   "upstream_target": "setiastro/setiastrosuitepro:dev",
   "upstream_base": "3cd130b1449f6e2fab6c6c17b7e51f9d915dc38d",
   "scope": [
@@ -21,7 +21,7 @@
     "focused_suite": {
       "passed": 152,
       "skipped": 2,
-      "seconds": 67.55
+      "seconds": 63.01
     },
     "skipped_reason": "Windows SendInput tests require Windows and explicit SAS_RUN_NATIVE_INPUT=1",
     "additional_real_main_window_tools": {
@@ -80,24 +80,19 @@
       "tools": "33 targeted cases passed; Survey Gradient P2 fixed and both new cases passed independently",
       "simplicity": "No blocking findings; three optional cleanups applied; AST of all 62 changed files checked"
     },
-    "refresh_note": "The three final follow-up reviews were completed on the pre-refresh feature revision. After rebasing onto upstream dev, the full focused suite (152 passed, 2 skipped) and 29-tool smoke run passed locally. No new reviewer-agent pass has been run against the refreshed base."
+    "refresh_note": "The three final follow-up reviews were completed on the pre-refresh feature revision. After rebasing onto upstream dev, the full focused suite (152 passed, 2 skipped) and 29-tool smoke run passed locally. A small follow-up makes pinch accumulation state explicit; the focused suite passed again. No new reviewer-agent pass has been run against the refreshed base."
   },
   "ci": {
-    "status": "Linux and Windows passed; macOS Apple Silicon runner queued",
-    "run_url": "https://github.com/zelazowy/setiastrosuitepro/actions/runs/49023225927",
-    "qa_revision": "b2ca47455ca95fb4acb3538a93ce8c4ec26d9b01",
-    "feature_revision": "4cbbc8c1364b2f22e13678bdf9df2d4f70f7f598",
+    "status": "pending on the final feature revision",
     "qa_branch": "qa/unified-tool-zoom-dev",
     "matrix": [
       "ubuntu-latest",
       "windows-latest",
       "macos-15"
     ],
-    "results": {
-      "ubuntu-latest": "152 focused tests and 46 display-scaling cases passed.",
-      "windows-latest": "152 focused tests, 46 display-scaling cases, and two native shortcut tests passed; the native tests covered US and Polish Programmer layouts.",
-      "macos-15": "Queued by GitHub Actions; no result yet."
-    },
+    "previous_run_url": "https://github.com/zelazowy/setiastrosuitepro/actions/runs/49023225927",
+    "previous_feature_revision": "4cbbc8c1364b2f22e13678bdf9df2d4f70f7f598",
+    "previous_results": "Linux and Windows passed on the refreshed feature before the final two-line pinch state cleanup. Each passed 152 focused tests and 46 display-scaling cases; Windows native keyboard tests: two passed. macOS runner remained queued.",
     "environment_note": "Intel macOS dependency installation failed before tests while building upstream-pinned llvmlite 0.46.0. Use the Apple Silicon macos-15 runner without changing production requirements. Intel runtime is not validated."
   },
   "packaged_build": {
