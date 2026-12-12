@@ -7,7 +7,7 @@ from PyQt6 import sip
 from PyQt6.QtCore import QEvent, QKeyCombination, QTimer, Qt
 from PyQt6.QtGui import QAction, QIcon, QKeySequence
 from PyQt6.QtWidgets import (
-    QAbstractButton, QAbstractScrollArea, QApplication, QBoxLayout, QGraphicsView, QHBoxLayout, QLabel,
+    QAbstractScrollArea, QApplication, QGraphicsView, QHBoxLayout, QLabel,
     QToolButton, QWidget,
 )
 
@@ -112,70 +112,11 @@ class PreviewZoomBar(QWidget):
         super().hideEvent(event)
 
     @classmethod
-    def replace(cls, host, viewport, *, buttons, scale, actual=None,
-                reduced=None, ctrl_wheel=False, zoom_in=None, zoom_out=None,
-                fit=None, pinch_zoom=None):
-        """Replace old zoom widgets with shared controls and direct callbacks.
-
-        ``buttons`` maps action names to old QAbstractButtons. They identify
-        the row to replace and are disposed after the shared bar is inserted.
-        Each action callback must be supplied explicitly.
-        """
-        def find_layout(widget):
-            def walk(layout):
-                if layout is None:
-                    return None
-                if layout.indexOf(widget) >= 0:
-                    return layout
-                for index in range(layout.count()):
-                    item = layout.itemAt(index)
-                    nested = item.layout()
-                    if nested is None and item.widget() is not None:
-                        nested = item.widget().layout()
-                    found = walk(nested)
-                    if found is not None:
-                        return found
-                return None
-            parent = widget.parentWidget()
-            layout = parent.layout() if parent is not None else host.layout()
-            return walk(layout)
-
-        names = {'in', 'out', 'actual', 'fit'}
-        if not buttons or not set(buttons) <= names:
-            raise ValueError('Provide named preview zoom buttons')
-        if any(not isinstance(button, QAbstractButton)
-               for button in buttons.values()):
-            raise TypeError('Preview zoom controls must be QAbstractButtons')
-        callbacks = {'actual': actual, 'in': zoom_in,
-                     'out': zoom_out, 'fit': fit}
-        missing = [name for name, callback in callbacks.items()
-                   if not callable(callback)]
-        if missing:
-            raise ValueError(
-                'Provide direct callbacks for: ' + ', '.join(missing)
-            )
-        first = next(iter(buttons.values()))
-        target = find_layout(first)
-        layouts = [find_layout(button) for button in buttons.values()]
-        if not isinstance(target, QBoxLayout) or any(
-                layout is None for layout in layouts):
-            raise ValueError('Preview zoom buttons must be in box layouts')
-        index = min(target.indexOf(button) for button in buttons.values()
-                    if target.indexOf(button) >= 0)
-        for button, layout in zip(buttons.values(), layouts):
-            layout.removeWidget(button)
-        bar = cls(host, viewport, zoom_in=callbacks['in'],
-                  zoom_out=callbacks['out'], actual=callbacks['actual'],
-                  fit=callbacks['fit'], scale=scale, reduced=reduced,
-                  ctrl_wheel=ctrl_wheel, pinch_zoom=pinch_zoom)
-        # Zoom rows are box layouts; keep unrelated controls in the same row.
-        target.insertWidget(index, bar)
-        for name, old_button in buttons.items():
-            for attr, value in list(vars(host).items()):
-                if value is old_button:
-                    setattr(host, attr, bar.buttons_by_name[name])
-            old_button.setParent(None)
-            old_button.deleteLater()
+    def insert(cls, host, viewport, *, position, **callbacks):
+        """Insert a zoom bar at the recorded position in a box layout."""
+        layout, index = position
+        bar = cls(host, viewport, **callbacks)
+        layout.insertWidget(index, bar)
         return bar
 
     def watch_viewport(self, viewport):
@@ -204,9 +145,6 @@ class PreviewZoomBar(QWidget):
         if sip.isdeleted(self) or sip.isdeleted(self._host):
             return
         for name, button in self.buttons_by_name.items():
-            if (isinstance(button, QToolButton)
-                    and button.defaultAction() is self.actions_by_name[name]):
-                continue
             self.actions_by_name[name].setEnabled(button.isEnabled())
         if not self.isVisible():
             return

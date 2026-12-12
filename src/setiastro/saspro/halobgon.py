@@ -23,7 +23,6 @@ except Exception:
 
 from setiastro.saspro.tool_cores.halo_b_gon import (  # noqa: F401
     compute_halo_b_gon, _halo_prep, _halo_f32, _HALO_GAMMAS)
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.thread_keeper import start_owned_thread, thread_running
 from setiastro.saspro.widgets.factory_reset import snapshot_controls, restore_controls
@@ -270,14 +269,9 @@ class HaloBGonDialogPro(QDialog):
         soft_text(lbl_zoom)
         row.addWidget(lbl_zoom)
 
-        b_minus = themed_toolbtn("zoom-out", self.tr("Zoom Out"))
-        b_plus  = themed_toolbtn("zoom-in", self.tr("Zoom In"))
-        b_fit   = themed_toolbtn("zoom-fit-best", self.tr("Fit to View"))
 
 
-        row.addWidget(b_minus)
-        row.addWidget(b_plus)
-        row.addWidget(b_fit)
+        zoom_position = row, row.count()
         row.addStretch(1)
         v.addLayout(row)
 
@@ -325,10 +319,10 @@ class HaloBGonDialogPro(QDialog):
         self.resize(900, 620)
         self._factory = snapshot_controls(self)   # before any preset seeds the controls
 
-        self.zoom_bar = PreviewZoomBar.replace(
+        self.zoom_bar = PreviewZoomBar.insert(
             self,
             self.view.viewport(),
-            buttons={'out': b_minus, 'in': b_plus, 'fit': b_fit},
+            position=zoom_position,
             actual=lambda: self.view.set_zoom(1.0),
             zoom_out=self.view.zoom_out,
             zoom_in=self.view.zoom_in,

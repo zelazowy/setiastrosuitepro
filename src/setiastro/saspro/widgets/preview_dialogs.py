@@ -13,7 +13,6 @@ from PyQt6.QtWidgets import (
     QScrollArea, QToolButton
 )
 
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 
 # Import stretch functions - these are core to the app
 from setiastro.saspro.imageops.stretch import stretch_mono_image, stretch_color_image
@@ -93,16 +92,9 @@ class ImagePreviewDialog(QDialog):
 
         bar.addStretch(1)
 
-        self.zoom_in_button = themed_toolbtn("zoom-in", self.tr("Zoom In"))
-        self.zoom_out_button = themed_toolbtn("zoom-out", self.tr("Zoom Out"))
-        self.zoom_1to1_button = themed_toolbtn("zoom-original", self.tr("1:1 (100%)"))
-        self.fit_button = themed_toolbtn("zoom-fit-best", self.tr("Fit to Preview"))
 
 
-        bar.addWidget(self.zoom_in_button)
-        bar.addWidget(self.zoom_out_button)
-        bar.addWidget(self.zoom_1to1_button)
-        bar.addWidget(self.fit_button)
+        zoom_position = bar, bar.count()
 
         layout.addLayout(bar)
         
@@ -127,15 +119,10 @@ class ImagePreviewDialog(QDialog):
         # Center scrollbars after layout
         QTimer.singleShot(0, self._fit_to_preview)
 
-        self.zoom_bar = PreviewZoomBar.replace(
+        self.zoom_bar = PreviewZoomBar.insert(
             self,
             self.scroll_area.viewport(),
-            buttons={
-                'out': self.zoom_out_button,
-                'in': self.zoom_in_button,
-                'fit': self.fit_button,
-                'actual': self.zoom_1to1_button,
-            },
+            position=zoom_position,
             zoom_out=self._zoom_out,
             zoom_in=self._zoom_in,
             actual=self._one_to_one,

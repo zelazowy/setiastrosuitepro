@@ -16,7 +16,6 @@ from PyQt6.QtWidgets import (
 
 from setiastro.saspro.imageops.stretch import stretch_color_image, stretch_mono_image
 from setiastro.saspro.eraser_brush import EraserFillPicker, fill_dab_inplace, display_fill
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
@@ -238,9 +237,6 @@ class CloneStampDialogPro(QDialog):
         self.scroll.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
 
         self._zoom = 1.0
-        self.btn_zoom_out = themed_toolbtn("zoom-out", self.tr("Zoom Out"))
-        self.btn_zoom_in = themed_toolbtn("zoom-in", self.tr("Zoom In"))
-        self.btn_zoom_fit = themed_toolbtn("zoom-fit-best", self.tr("Fit to Preview"))
 
         ctrls = QGroupBox(self.tr("Controls"))
         form = QFormLayout(ctrls)
@@ -407,9 +403,7 @@ class CloneStampDialogPro(QDialog):
         zoom_box = QGroupBox(self.tr("Zoom"))
         zoom_lay = QHBoxLayout(zoom_box)
         zoom_lay.addStretch(1)
-        zoom_lay.addWidget(self.btn_zoom_out)
-        zoom_lay.addWidget(self.btn_zoom_in)
-        zoom_lay.addWidget(self.btn_zoom_fit)
+        zoom_position = zoom_lay, zoom_lay.count()
         zoom_lay.addStretch(1)
 
         right.addWidget(zoom_box)
@@ -507,14 +501,10 @@ class CloneStampDialogPro(QDialog):
             self.rb_clone, self.rb_eraser, self.eraser_fill,
             self.cb_autostretch, self.s_target_median, self.cb_linked))
 
-        self.zoom_bar = PreviewZoomBar.replace(
+        self.zoom_bar = PreviewZoomBar.insert(
             self,
             self.view.viewport(),
-            buttons={
-                'out': self.btn_zoom_out,
-                'in': self.btn_zoom_in,
-                'fit': self.btn_zoom_fit,
-            },
+            position=zoom_position,
             actual=lambda: self._set_zoom(1.0),
             zoom_out=lambda: self._set_zoom(self._zoom / 1.25),
             zoom_in=lambda: self._set_zoom(self._zoom * 1.25),

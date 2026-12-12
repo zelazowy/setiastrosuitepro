@@ -813,12 +813,9 @@ class SatChromaTool(QDialog):
         prev_hdr_row = QHBoxLayout()
         prev_hdr = QLabel(self.tr("Preview"), self)
         prev_hdr.setStyleSheet("color: #999; font-size: 10px; font-weight: bold;")
-        btn_fit = QPushButton(self.tr("Fit"))
-        btn_fit.setFixedWidth(50)
-        btn_fit.setToolTip(self.tr("Reset zoom/pan to fit the preview.\n(Double-click the preview also does this.)"))
         prev_hdr_row.addWidget(prev_hdr)
         prev_hdr_row.addStretch(1)
-        prev_hdr_row.addWidget(btn_fit)
+        zoom_position = prev_hdr_row, prev_hdr_row.count()
         right_lay.addLayout(prev_hdr_row)
 
         self.preview = _SplitPreviewWidget(self)
@@ -843,10 +840,10 @@ class SatChromaTool(QDialog):
         def ratio():
             return preview_ratio(self._preview_src, self._source)
 
-        self.zoom_bar = PreviewZoomBar.replace(
+        self.zoom_bar = PreviewZoomBar.insert(
             self,
             self.preview,
-            buttons={'fit': btn_fit},
+            position=zoom_position,
             zoom_in=lambda: self.preview.zoom_by(1.25),
             zoom_out=lambda: self.preview.zoom_by(0.8),
             actual=lambda: self.preview.zoom_by(

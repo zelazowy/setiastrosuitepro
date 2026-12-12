@@ -14,7 +14,6 @@ from PyQt6.QtWidgets import (
 
 # Import centralized widget
 from setiastro.saspro.widgets.graphics_views import ZoomableGraphicsView
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.thread_keeper import start_owned_thread, thread_running
 # Import shared wavelet utilities
@@ -512,14 +511,7 @@ class WaveScaleHDRDialogPro(QDialog):
 
         # ↓ NEW: zoom controls
         zoom_row = QHBoxLayout()
-        self.btn_zoom_in  = QPushButton(self.tr("Zoom In"))
-        self.btn_zoom_out = QPushButton(self.tr("Zoom Out"))
-        self.btn_fit      = QPushButton(self.tr("Fit to Preview"))
-        self.btn_zoom_in.setToolTip(self.tr("Zoom in (or Ctrl+wheel over the image)"))
-        self.btn_zoom_out.setToolTip(self.tr("Zoom out (or Ctrl+wheel over the image)"))
-        zoom_row.addWidget(self.btn_zoom_in)
-        zoom_row.addWidget(self.btn_zoom_out)
-        zoom_row.addWidget(self.btn_fit)
+        zoom_position = zoom_row, zoom_row.count()
         form.addRow(zoom_row)
 
         #sasprogress group (unchanged)
@@ -610,14 +602,10 @@ class WaveScaleHDRDialogPro(QDialog):
         # show initial mask (and the image) as soon as the job is done
         self._update_mask_from_gamma()
 
-        self.zoom_bar = PreviewZoomBar.replace(
+        self.zoom_bar = PreviewZoomBar.insert(
             self,
             self.view.viewport(),
-            buttons={
-                'out': self.btn_zoom_out,
-                'in': self.btn_zoom_in,
-                'fit': self.btn_fit,
-            },
+            position=zoom_position,
             actual=self.view.reset_zoom,
             zoom_out=self.view.zoom_out,
             zoom_in=self.view.zoom_in,

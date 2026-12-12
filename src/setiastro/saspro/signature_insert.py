@@ -14,7 +14,6 @@ from PyQt6.QtWidgets import (
     QMessageBox, QWidget, QGraphicsView, QGraphicsScene, QGraphicsItem,QFontComboBox, QGraphicsTextItem,
     QGraphicsPixmapItem, QGraphicsEllipseItem, QGraphicsRectItem, QSpinBox, QScrollArea, QToolButton, QSizePolicy
 )
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
@@ -1153,17 +1152,9 @@ class SignatureInsertDialogPro(QDialog):
         self.grp_zoom = zoom_grp
         zg = QHBoxLayout(zoom_grp)
 
-        b_zo = QPushButton("–")
-        b_zo.setToolTip(self.tr("Zoom out"))
-        b_zi = QPushButton("+")
-        b_zi.setToolTip(self.tr("Zoom in"))
-        b_fit = QPushButton(self.tr("Fit"))
-        b_fit.setToolTip(self.tr("Fit the whole image in the view."))
 
         zg.addWidget(QLabel(self.tr("Zoom (Ctrl+Wheel):")))
-        zg.addWidget(b_zo)
-        zg.addWidget(b_zi)
-        zg.addWidget(b_fit)
+        zoom_position = zg, zg.count()
         zg.addStretch(1)
 
 
@@ -1265,10 +1256,10 @@ class SignatureInsertDialogPro(QDialog):
             "Drag an overlay to move it, or empty space to pan. Blue dot: resize and rotate. "
             "Right-click an overlay: snap to a position. Ctrl+wheel: zoom."))
 
-        self.zoom_bar = PreviewZoomBar.replace(
+        self.zoom_bar = PreviewZoomBar.insert(
             self,
             self.view.viewport(),
-            buttons={'out': b_zo, 'in': b_zi, 'fit': b_fit},
+            position=zoom_position,
             actual=lambda: self.view.set_zoom(1.0),
             zoom_out=self.view.zoom_out,
             zoom_in=self.view.zoom_in,

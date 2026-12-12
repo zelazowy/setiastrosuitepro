@@ -77,7 +77,6 @@ from astropy.utils.data import conf
 import numpy.ma as ma
 from matplotlib.patches import Circle
 from setiastro.saspro.plate_solver import plate_solve_doc_inplace, _active_doc_from_parent, _get_seed_mode, _set_seed_mode, _as_header
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
 from setiastro.saspro.widgets.guide_hint import point_at
@@ -4287,18 +4286,6 @@ class WIMIDialog(QDialog):
         # Right Column Layout
         right_panel = QVBoxLayout()
 
-        # Zoom buttons above the main preview
-        zoom_controls_layout = QHBoxLayout()
-        self.zoom_in_button  = themed_toolbtn("zoom-in",       self.tr("Zoom In (or roll the mouse wheel forward over the image)"))
-        self.zoom_out_button = themed_toolbtn("zoom-out",      self.tr("Zoom Out (or roll the mouse wheel back over the image)"))
-        self.zoom_100_button = themed_toolbtn("zoom-original", self.tr("1:1 (one image pixel per screen pixel)"))
-        self.fit_preview_button = themed_toolbtn("zoom-fit-best", self.tr("Fit the whole image in the view"))
-        zoom_controls_layout.addWidget(self.zoom_in_button)
-        zoom_controls_layout.addWidget(self.zoom_out_button)
-        zoom_controls_layout.addWidget(self.zoom_100_button)
-        zoom_controls_layout.addWidget(self.fit_preview_button)
-        zoom_controls_layout.addStretch(1)
-
         # Crosshair toggle button
         self.crosshair_button = QPushButton(self.tr("⊕ Crosshair"))
         self.crosshair_button.setCheckable(True)
@@ -4306,9 +4293,6 @@ class WIMIDialog(QDialog):
             "Crosshair at the center of the view: off. Click to show it; each click steps to the "
             "next style."))
         self.crosshair_button.clicked.connect(self._cycle_crosshair)
-        zoom_controls_layout.addWidget(self.crosshair_button)
-        zoom_controls_layout.addStretch(1)
-        right_panel.addLayout(zoom_controls_layout)
 
         # Crosshair state: 0=off, 1=thin, 2=gap + dot, 3=rings + lines
         self._crosshair_mode = 0
@@ -4980,21 +4964,7 @@ class WIMIDialog(QDialog):
         legend = LegendDialog(self)
         legend.setModal(False)
 
-        self.zoom_bar = PreviewZoomBar.replace(
-            self,
-            self.main_preview.viewport(),
-            buttons={
-                'out': self.zoom_out_button,
-                'in': self.zoom_in_button,
-                'actual': self.zoom_100_button,
-                'fit': self.fit_preview_button,
-            },
-            zoom_out=self.zoom_out,
-            zoom_in=self.zoom_in,
-            actual=self.zoom_100,
-            fit=self.fit_to_preview,
-            scale=lambda: abs(self.main_preview.transform().m11()),
-        )
+
     
     # ─────────────────────────────────────────────────────────────────────
     # Workbench layout: toolbar on top; search sidebar, catalog list, image
@@ -5043,9 +5013,17 @@ class WIMIDialog(QDialog):
         for w in (self.load_button, self.load_from_view_btn, self.auto_stretch_button):
             put(bar, w)
         bar.addSpacing(12)
-        for w in (self.zoom_in_button, self.zoom_out_button, self.zoom_100_button,
-                  self.fit_preview_button, self.crosshair_button):
-            put(bar, w)
+        self.zoom_bar = PreviewZoomBar.insert(
+            self,
+            self.main_preview.viewport(),
+            position=(bar, bar.count()),
+            zoom_out=self.zoom_out,
+            zoom_in=self.zoom_in,
+            actual=self.zoom_100,
+            fit=self.fit_to_preview,
+            scale=lambda: abs(self.main_preview.transform().m11()),
+        )
+        put(bar, self.crosshair_button)
         bar.addSpacing(12)
         self.overlay_btn = QToolButton()
         self.overlay_btn.setText(self.tr("Sky Chart"))

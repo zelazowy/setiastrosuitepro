@@ -14,7 +14,6 @@ from setiastro.saspro.widgets.before_after import display_stretch_params, apply_
 from setiastro.saspro.widgets.settings_scroll import SettingsScroll
 
 from dataclasses import dataclass
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.clone_stamp import _circle_mask, _reset_eraser_fill
 from setiastro.saspro.eraser_brush import EraserFillPicker, StrokeTiles, fill_dab_inplace, display_fill
@@ -515,9 +514,6 @@ class BlemishBlasterDialogPro(QDialog):
         # --- Zoom controls (standard themed toolbuttons) ---------------
         self._zoom = 1.0  # initial zoom factor
 
-        self.btn_zoom_out = themed_toolbtn("zoom-out", self.tr("Zoom Out"))
-        self.btn_zoom_in  = themed_toolbtn("zoom-in", self.tr("Zoom In"))
-        self.btn_zoom_fit = themed_toolbtn("zoom-fit-best", self.tr("Fit to Preview"))
 
 
         # ── Controls
@@ -846,9 +842,7 @@ class BlemishBlasterDialogPro(QDialog):
 
         _zoom_btn_row = QHBoxLayout()
         _zoom_btn_row.addStretch(1)
-        _zoom_btn_row.addWidget(self.btn_zoom_out)
-        _zoom_btn_row.addWidget(self.btn_zoom_in)
-        _zoom_btn_row.addWidget(self.btn_zoom_fit)
+        zoom_position = _zoom_btn_row, _zoom_btn_row.count()
         _zoom_btn_row.addStretch(1)
         zoom_lay.addLayout(_zoom_btn_row)
 
@@ -973,14 +967,10 @@ class BlemishBlasterDialogPro(QDialog):
             self._halo.panel))
         self.finished.connect(lambda _r=0: self._halo.shutdown())
 
-        self.zoom_bar = PreviewZoomBar.replace(
+        self.zoom_bar = PreviewZoomBar.insert(
             self,
             self.view.viewport(),
-            buttons={
-                'out': self.btn_zoom_out,
-                'in': self.btn_zoom_in,
-                'fit': self.btn_zoom_fit,
-            },
+            position=zoom_position,
             actual=lambda: self._set_zoom(1.0),
             zoom_out=lambda: self._set_zoom(self._zoom / 1.25),
             zoom_in=lambda: self._set_zoom(self._zoom * 1.25),

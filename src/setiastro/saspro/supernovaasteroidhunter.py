@@ -91,7 +91,6 @@ from setiastro.saspro.legacy.numba_utils import bulk_cosmetic_correction_numba
 from setiastro.saspro.imageops.stretch import stretch_mono_image, stretch_color_image
 from setiastro.saspro import minorbodycatalog as mbc
 from setiastro.saspro.plate_solver import PlateSolverDialog as PlateSolver
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
@@ -2033,23 +2032,10 @@ class ResultsDialog(QDialog):
         tb = QHBoxLayout()
 
         # Zoom controls — the big ask from the previous rev.
-        self.btn_zoom_in = QPushButton(self.tr("Zoom +"))
-        self.btn_zoom_in.setToolTip(self.tr(
-            "Zoom in on the viewer. The mouse wheel also zooms at the cursor, "
-            "and dragging pans."))
-        tb.addWidget(self.btn_zoom_in)
+        zoom_position = tb, tb.count()
 
-        self.btn_zoom_out = QPushButton(self.tr("Zoom −"))
-        self.btn_zoom_out.setToolTip(self.tr("Zoom out on the viewer."))
-        tb.addWidget(self.btn_zoom_out)
 
-        self.btn_fit = QPushButton(self.tr("Fit"))
-        self.btn_fit.setToolTip(self.tr("Fit the current frame to the viewport."))
-        tb.addWidget(self.btn_fit)
 
-        self.btn_1to1 = QPushButton("1:1")
-        self.btn_1to1.setToolTip(self.tr("Reset to 100% zoom."))
-        tb.addWidget(self.btn_1to1)
 
         tb.addSpacing(16)
 
@@ -2324,15 +2310,10 @@ class ResultsDialog(QDialog):
         bb.addWidget(self.btn_close)
         lay.addLayout(bb)
 
-        self.zoom_bar = PreviewZoomBar.replace(
+        self.zoom_bar = PreviewZoomBar.insert(
             self,
             self.view.viewport(),
-            buttons={
-                'out': self.btn_zoom_out,
-                'in': self.btn_zoom_in,
-                'fit': self.btn_fit,
-                'actual': self.btn_1to1,
-            },
+            position=zoom_position,
             zoom_out=lambda: self.view.zoom(0.8),
             zoom_in=lambda: self.view.zoom(1.25),
             actual=lambda: self.view.set_1to1(),

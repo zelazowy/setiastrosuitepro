@@ -1675,18 +1675,10 @@ class MagnitudeRegionDialog(QDialog):
         btn_row.addWidget(self.btn_measure)
         v.addLayout(btn_row)
 
-        from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 
         zoom_row = QHBoxLayout()
-        self.btn_zoom_out = themed_toolbtn("zoom-out", self.tr("Zoom out (or roll the mouse wheel down over the image)"))
-        self.btn_zoom_in  = themed_toolbtn("zoom-in", self.tr("Zoom in (or roll the mouse wheel up over the image)"))
-        self.btn_zoom_100 = themed_toolbtn("zoom-original", self.tr("Zoom to 100%: one image pixel per screen pixel"))
-        self.btn_zoom_fit = themed_toolbtn("zoom-fit-best", self.tr("Fit the whole image in the window"))
 
-        zoom_row.addWidget(self.btn_zoom_out)
-        zoom_row.addWidget(self.btn_zoom_in)
-        zoom_row.addWidget(self.btn_zoom_100)
-        zoom_row.addWidget(self.btn_zoom_fit)
+        zoom_position = zoom_row, zoom_row.count()
         zoom_row.addStretch(1)
         v.addLayout(zoom_row)
 
@@ -1711,15 +1703,10 @@ class MagnitudeRegionDialog(QDialog):
         self._load_image()
         QTimer.singleShot(0, self.fit_to_view)
 
-        self.zoom_bar = PreviewZoomBar.replace(
+        self.zoom_bar = PreviewZoomBar.insert(
             self,
             self.view.viewport(),
-            buttons={
-                'out': self.btn_zoom_out,
-                'in': self.btn_zoom_in,
-                'fit': self.btn_zoom_fit,
-                'actual': self.btn_zoom_100,
-            },
+            position=zoom_position,
             zoom_out=lambda: self._zoom(0.8),
             zoom_in=lambda: self._zoom(1.25),
             actual=self.zoom_100,

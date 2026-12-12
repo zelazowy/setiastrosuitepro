@@ -10,7 +10,6 @@ from PyQt6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushBut
                              QMessageBox, QGraphicsView, QGraphicsScene, QGraphicsPixmapItem)
 
 from PyQt6.QtGui import QPixmap, QImage, QPainter
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.thread_keeper import start_owned_thread
 from setiastro.saspro.widgets.factory_reset import (
@@ -319,12 +318,7 @@ class StarSpikesDialogPro(QDialog):
 
         # zoom toolbar
         zrow = QHBoxLayout()
-        self.btn_zoom_in = QPushButton(self.tr("Zoom In"))
-        self.btn_zoom_out = QPushButton(self.tr("Zoom Out"))
-        self.btn_fit = QPushButton(self.tr("Fit to Preview"))
-        zrow.addWidget(self.btn_zoom_in)
-        zrow.addWidget(self.btn_zoom_out)
-        zrow.addWidget(self.btn_fit)
+        zoom_position = zrow, zrow.count()
         zrow.addStretch(1)
         right_v.addLayout(zrow)
 
@@ -359,14 +353,10 @@ class StarSpikesDialogPro(QDialog):
         self._zoom = 1.0
         self._fit_mode = True  # start fitted
 
-        self.zoom_bar = PreviewZoomBar.replace(
+        self.zoom_bar = PreviewZoomBar.insert(
             self,
             self.view.viewport(),
-            buttons={
-                'out': self.btn_zoom_out,
-                'in': self.btn_zoom_in,
-                'fit': self.btn_fit,
-            },
+            position=zoom_position,
             actual=lambda: (
                 setattr(self, '_fit_mode', False),
                 setattr(self, '_zoom', 1.0),

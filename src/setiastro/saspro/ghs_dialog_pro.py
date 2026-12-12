@@ -34,7 +34,6 @@ from .curve_editor_pro import (
     _float_to_qimage_rgb8, _downsample_for_preview, ImageLabel,
     StretchCurveView,
 )
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.widgets.factory_reset import snapshot_controls, restore_controls
 from setiastro.saspro.widgets.theme_colors import soft_text
 
@@ -846,13 +845,8 @@ class GhsDialogPro(QDialog):
         zoombar = QHBoxLayout()
         zoombar.addStretch(1)
 
-        b_out = themed_toolbtn("zoom-out",      self.tr("Zoom Out"))
-        b_in  = themed_toolbtn("zoom-in",       self.tr("Zoom In"))
-        b_fit = themed_toolbtn("zoom-fit-best", self.tr("Fit to Preview"))
 
-        zoombar.addWidget(b_out)
-        zoombar.addWidget(b_in)
-        zoombar.addWidget(b_fit)
+        zoom_position = zoombar, zoombar.count()
         right.addLayout(zoombar)
 
         self.scroll = QScrollArea()
@@ -951,10 +945,10 @@ class GhsDialogPro(QDialog):
                 getattr(self.doc, 'image', None),
             )
 
-        self.zoom_bar = PreviewZoomBar.replace(
+        self.zoom_bar = PreviewZoomBar.insert(
             self,
             self.scroll.viewport(),
-            buttons={'out': b_out, 'in': b_in, 'fit': b_fit},
+            position=zoom_position,
             actual=lambda: self._set_zoom(1.0 / ratio()),
             zoom_out=lambda: self._set_zoom(self._zoom / 1.25),
             zoom_in=lambda: self._set_zoom(self._zoom * 1.25),

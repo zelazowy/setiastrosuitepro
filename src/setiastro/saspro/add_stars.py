@@ -15,7 +15,6 @@ from PyQt6.QtWidgets import (
 
 # I/O (use your legacy functions)
 from setiastro.saspro.legacy.image_manager import load_image
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.thread_keeper import start_owned_thread, thread_running
 from setiastro.saspro.widgets.factory_reset import (
@@ -442,14 +441,9 @@ class AddStarsDialog(QDialog):
 
         # Zoom row (standardized themed toolbuttons)
         zrow = QHBoxLayout()
-        self.btn_zoom_in  = themed_toolbtn("zoom-in",       self.tr("Zoom In"))
-        self.btn_zoom_out = themed_toolbtn("zoom-out",      self.tr("Zoom Out"))
-        self.btn_fit      = themed_toolbtn("zoom-fit-best", self.tr("Fit to Preview"))
 
 
-        zrow.addWidget(self.btn_zoom_in)
-        zrow.addWidget(self.btn_zoom_out)
-        zrow.addWidget(self.btn_fit)
+        zoom_position = zrow, zrow.count()
         zrow.addStretch(1)
         layout.addLayout(zrow)
 
@@ -567,14 +561,10 @@ class AddStarsDialog(QDialog):
         self.cmb_starless.currentIndexChanged.connect(lambda *_: _save())
         self.cmb_stars.currentIndexChanged.connect(lambda *_: _save())
 
-        self.zoom_bar = PreviewZoomBar.replace(
+        self.zoom_bar = PreviewZoomBar.insert(
             self,
             self.scroll_area.viewport(),
-            buttons={
-                'out': self.btn_zoom_out,
-                'in': self.btn_zoom_in,
-                'fit': self.btn_fit,
-            },
+            position=zoom_position,
             actual=lambda: (
                 setattr(self, 'scale_factor', 1.0),
                 self._refresh_scaled(),

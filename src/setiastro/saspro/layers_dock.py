@@ -741,8 +741,6 @@ class LayersPreviewWindow(QDialog):
             "line to move it. In the preview, the wheel zooms, dragging pans and double-click fits."))
         self.btn_split.toggled.connect(self._on_split_toggled)
 
-        self.btn_fit = QPushButton(self.tr("Fit"))
-        self.btn_fit.setToolTip(self.tr("Reset zoom/pan to fit  (double-click preview also does this)"))
 
         self.btn_refresh = QPushButton(self.tr("⟳  Refresh"))
         self.btn_refresh.setToolTip(
@@ -755,7 +753,7 @@ class LayersPreviewWindow(QDialog):
         self.lbl_info.setStyleSheet("color: #888; font-size: 10px;")
 
         bar.addWidget(self.btn_split)
-        bar.addWidget(self.btn_fit)
+        zoom_position = bar, bar.count()
         bar.addWidget(self.btn_refresh)
         bar.addStretch(1)
         bar.addWidget(self.lbl_info)
@@ -769,10 +767,10 @@ class LayersPreviewWindow(QDialog):
         self.canvas = _PreviewCanvas(self)
         root.addWidget(self.canvas, 1)
 
-        self.zoom_bar = PreviewZoomBar.replace(
+        self.zoom_bar = PreviewZoomBar.insert(
             self,
             self.canvas,
-            buttons={'fit': self.btn_fit},
+            position=zoom_position,
             zoom_in=lambda: self.canvas._zoom_around(
                 1.25,
                 self.canvas.rect().center(),

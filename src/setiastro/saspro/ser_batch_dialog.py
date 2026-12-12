@@ -91,17 +91,7 @@ class _AnchorPickerDialog(QDialog):
         outer.addWidget(self._scroll, 1)
 
         zoom_row = QHBoxLayout()
-        self.btn_zo  = QPushButton("–", self)
-        self.btn_zi  = QPushButton("+", self)
-        self.btn_fit = QPushButton(self.tr("Fit"), self)
-        self.btn_100 = QPushButton("1:1", self)
-        self.btn_zo.setToolTip(self.tr("Zoom out ({0} also zooms)").format(zoom_g))
-        self.btn_zi.setToolTip(self.tr("Zoom in ({0} also zooms)").format(zoom_g))
-        self.btn_fit.setToolTip(self.tr("Fit the whole frame in the window"))
-        self.btn_100.setToolTip(self.tr("Show the frame at 100 % (one screen pixel per image pixel)"))
-        for b in (self.btn_zo, self.btn_zi, self.btn_fit, self.btn_100):
-            b.setFixedWidth(44)
-            zoom_row.addWidget(b)
+        zoom_position = zoom_row, zoom_row.count()
         zoom_row.addStretch(1)
         self.lbl_anchor_status = QLabel(self.tr("No anchor set — Shift+drag to define"), self)
         self.lbl_anchor_status.setStyleSheet("color:#c66;")
@@ -123,15 +113,10 @@ class _AnchorPickerDialog(QDialog):
         self._base_u8 = self._make_u8(self._ref)
         self._render()
 
-        self.zoom_bar = PreviewZoomBar.replace(
+        self.zoom_bar = PreviewZoomBar.insert(
             self,
             self._scroll.viewport(),
-            buttons={
-                'out': self.btn_zo,
-                'in': self.btn_zi,
-                'fit': self.btn_fit,
-                'actual': self.btn_100,
-            },
+            position=zoom_position,
             zoom_out=lambda: self._set_zoom(self._zoom / 1.25),
             zoom_in=lambda: self._set_zoom(self._zoom * 1.25),
             actual=lambda: self._set_zoom(1.0),

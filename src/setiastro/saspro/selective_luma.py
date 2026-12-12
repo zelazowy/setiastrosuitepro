@@ -16,7 +16,6 @@ from PyQt6.QtWidgets import (
     QFileDialog, QScrollArea, QFrame, QTabWidget, QSplitter
 )
 from PyQt6.QtWidgets import QSizePolicy
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.widgets.factory_reset import snapshot_controls, restore_controls
 from setiastro.saspro.widgets.theme_colors import soft_text
@@ -991,14 +990,7 @@ class SelectiveLuminanceCorrection(QDialog):
 
         # Zoom toolbar
         zoom_row = QHBoxLayout()
-        self.btn_zoom_out = themed_toolbtn("zoom-out", self.tr("Zoom Out"))
-        self.btn_zoom_in  = themed_toolbtn("zoom-in",  self.tr("Zoom In"))
-        self.btn_zoom_1   = themed_toolbtn("zoom-original", "1:1")
-        self.btn_fit      = themed_toolbtn("zoom-fit-best", self.tr(
-            "Fit the whole image in the preview and keep it fitted as the window is "
-            "resized."))
-        for b in (self.btn_zoom_out, self.btn_zoom_in, self.btn_zoom_1, self.btn_fit):
-            zoom_row.addWidget(b)
+        zoom_position = zoom_row, zoom_row.count()
         zoom_row.addStretch(1)
         right.addLayout(zoom_row)
 
@@ -1109,15 +1101,10 @@ class SelectiveLuminanceCorrection(QDialog):
         def ratio():
             return preview_ratio(getattr(self, '_last_base', None), self.img)
 
-        self.zoom_bar = PreviewZoomBar.replace(
+        self.zoom_bar = PreviewZoomBar.insert(
             self,
             self.scroll.viewport(),
-            buttons={
-                'out': self.btn_zoom_out,
-                'in': self.btn_zoom_in,
-                'actual': self.btn_zoom_1,
-                'fit': self.btn_fit,
-            },
+            position=zoom_position,
             actual=lambda: self._apply_zoom(1.0 / ratio()),
             zoom_out=lambda: self._apply_zoom(self._zoom / 1.25, None),
             zoom_in=lambda: self._apply_zoom(self._zoom * 1.25, None),

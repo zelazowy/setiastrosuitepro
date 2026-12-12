@@ -48,7 +48,6 @@ from setiastro.saspro.imageops.starbasedwhitebalance import (
 from setiastro.saspro.legacy.numba_utils import apply_curves_numba
 from setiastro.saspro.imageops import continuum_calibration as _ccal
 from setiastro.saspro.help_support import make_help_button
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.widgets.graphics_views import ZoomableGraphicsView
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
@@ -383,15 +382,8 @@ class QPreviewDialog(QDialog):
         # ── zoom toolbar row ──────────────────────────────────────────────────
         zoom_row = QHBoxLayout()
 
-        btn_zoom_out  = themed_toolbtn("zoom-out",      self.tr("Zoom Out"))
-        btn_zoom_in   = themed_toolbtn("zoom-in",       self.tr("Zoom In"))
-        btn_zoom_1to1 = themed_toolbtn("zoom-original", "1:1 (100%)")
-        btn_zoom_fit  = themed_toolbtn("zoom-fit-best", self.tr("Fit to Preview"))
 
-        zoom_row.addWidget(btn_zoom_out)
-        zoom_row.addWidget(btn_zoom_in)
-        zoom_row.addWidget(btn_zoom_1to1)
-        zoom_row.addWidget(btn_zoom_fit)
+        zoom_position = zoom_row, zoom_row.count()
         zoom_row.addStretch(1)
         outer.addLayout(zoom_row)
 
@@ -436,15 +428,10 @@ class QPreviewDialog(QDialog):
         btn_row.addWidget(btn_cancel)
         outer.addLayout(btn_row)
 
-        self.zoom_bar = PreviewZoomBar.replace(
+        self.zoom_bar = PreviewZoomBar.insert(
             self,
             self._view.viewport(),
-            buttons={
-                'out': btn_zoom_out,
-                'in': btn_zoom_in,
-                'actual': btn_zoom_1to1,
-                'fit': btn_zoom_fit,
-            },
+            position=zoom_position,
             actual=self._zoom_one_to_one,
             zoom_out=self._view.zoom_out,
             zoom_in=self._view.zoom_in,
@@ -3836,7 +3823,6 @@ class ContinuumSubtractTab(QWidget):
 
 
         from setiastro.saspro.widgets.graphics_views import ZoomableGraphicsView
-        from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
         from setiastro.saspro.imageops.stretch import stretch_color_image, stretch_mono_image
 
         # ---------- helpers ----------
@@ -3934,10 +3920,6 @@ class ContinuumSubtractTab(QWidget):
         # Toolbar row (themed zoom helper)
         row = QHBoxLayout()
 
-        btn_zoom_out = themed_toolbtn("zoom-out", self.tr("Zoom Out"))
-        btn_zoom_in = themed_toolbtn("zoom-in", self.tr("Zoom In"))
-        btn_zoom_1to1 = themed_toolbtn("zoom-original", "1:1 (100%)")
-        btn_zoom_fit = themed_toolbtn("zoom-fit-best", self.tr("Fit to Preview"))
 
         def _zoom_1to1():
             # one image pixel per screen pixel, keeping the centre in place
@@ -3945,10 +3927,7 @@ class ContinuumSubtractTab(QWidget):
             view.reset_zoom()
             view.centerOn(centre)
 
-        row.addWidget(btn_zoom_out)
-        row.addWidget(btn_zoom_in)
-        row.addWidget(btn_zoom_1to1)
-        row.addWidget(btn_zoom_fit)
+        zoom_position = row, row.count()
 
         row.addStretch(1)
 
@@ -4038,15 +4017,10 @@ class ContinuumSubtractTab(QWidget):
         except Exception:
             pass
 
-        dlg.zoom_bar = PreviewZoomBar.replace(
+        dlg.zoom_bar = PreviewZoomBar.insert(
             dlg,
             view.viewport(),
-            buttons={
-                'out': btn_zoom_out,
-                'in': btn_zoom_in,
-                'actual': btn_zoom_1to1,
-                'fit': btn_zoom_fit,
-            },
+            position=zoom_position,
             actual=_zoom_1to1,
             zoom_out=view.zoom_out,
             zoom_in=view.zoom_in,
