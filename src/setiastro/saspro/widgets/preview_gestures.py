@@ -113,7 +113,7 @@ def handle_preview_gesture(bar, obj, event):
         else:
             # Keep existing rendering/resolution transitions and zoom limits.
             # Renderers without a continuous adapter use their normal buttons.
-            pending = getattr(bar, '_pinch_pending', 1.0) * factor
+            pending = bar._pinch_pending * factor
             for _ in range(16):
                 name = 'in' if pending >= 1.2 else 'out' if pending <= 1 / 1.2 else None
                 if name is None:
