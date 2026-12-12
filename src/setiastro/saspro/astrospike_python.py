@@ -18,7 +18,6 @@ from PyQt6.QtGui import (QImage, QPixmap, QPainter, QColor, QPalette, QLinearGra
 # =============================================================================
 # DATA TYPES
 # =============================================================================
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.widgets.factory_reset import snapshot_controls, restore_controls
 @dataclass
 class Color:
@@ -1284,13 +1283,8 @@ class AstroSpikeWindow(QDialog):
         top_layout.addWidget(line3)
         
         # Zoom Controls (standardized)
-        self.btn_zoom_in  = themed_toolbtn("zoom-in",       self.tr("Zoom In"))
-        self.btn_zoom_out = themed_toolbtn("zoom-out",      self.tr("Zoom Out"))
-        self.btn_fit      = themed_toolbtn("zoom-fit-best", self.tr("Fit to View"))
 
-        top_layout.addWidget(self.btn_zoom_in)
-        top_layout.addWidget(self.btn_zoom_out)
-        top_layout.addWidget(self.btn_fit)
+        zoom_position = top_layout, top_layout.count()
         
         top_layout.addStretch()
         
@@ -1374,14 +1368,10 @@ class AstroSpikeWindow(QDialog):
             QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0px; }
         """)
 
-        self.zoom_bar = PreviewZoomBar.replace(
+        self.zoom_bar = PreviewZoomBar.insert(
             self,
             self.canvas,
-            buttons={
-                'out': self.btn_zoom_out,
-                'in': self.btn_zoom_in,
-                'fit': self.btn_fit,
-            },
+            position=zoom_position,
             actual=lambda: (
                 setattr(self.canvas, 'scale', 1.0),
                 self.canvas.center_image(),

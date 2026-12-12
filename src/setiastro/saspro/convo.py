@@ -41,7 +41,6 @@ from astropy.io import fits
 
 # Import centralized widgets
 from setiastro.saspro.widgets.spinboxes import CustomSpinBox
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.widgets.before_after import (
     BeforeAfterCompare, display_stretch_params, apply_display_stretch,
 )
@@ -517,10 +516,7 @@ class ConvoDeconvoDialog(QDialog):
 
         # Zoom & Preview
         zrow = QHBoxLayout(); zrow.addStretch()
-        self.zoom_in_btn = QToolButton();  self.zoom_in_btn.setIcon(QIcon.fromTheme("zoom-in"));     self.zoom_in_btn.setToolTip(self.tr("Zoom In"))
-        self.zoom_out_btn= QToolButton();  self.zoom_out_btn.setIcon(QIcon.fromTheme("zoom-out"));    self.zoom_out_btn.setToolTip(self.tr("Zoom Out"))
-        self.fit_btn     = QToolButton();  self.fit_btn.setIcon(QIcon.fromTheme("zoom-fit-best"));    self.fit_btn.setToolTip(self.tr("Fit to Preview"))
-        zrow.addWidget(self.zoom_in_btn); zrow.addWidget(self.zoom_out_btn); zrow.addWidget(self.fit_btn)
+        zoom_position = zrow, zrow.count()
         preview_layout.addLayout(zrow)
 
         self.scene = QGraphicsScene()
@@ -566,14 +562,10 @@ class ConvoDeconvoDialog(QDialog):
         self._snapshot_reset_defaults()
         self._update_psf_preview()
 
-        self.zoom_bar = PreviewZoomBar.replace(
+        self.zoom_bar = PreviewZoomBar.insert(
             self,
             self.view.viewport(),
-            buttons={
-                'out': self.zoom_out_btn,
-                'in': self.zoom_in_btn,
-                'fit': self.fit_btn,
-            },
+            position=zoom_position,
             actual=self.view.resetTransform,
             zoom_out=self.zoom_out,
             zoom_in=self.zoom_in,

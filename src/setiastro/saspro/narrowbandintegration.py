@@ -18,15 +18,6 @@ from PyQt6.QtWidgets import (
     QInputDialog, QSlider
 )
 
-try:
-    from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
-except Exception:
-    def themed_toolbtn(name, tooltip=""):
-        btn = QPushButton(name)
-        btn.setToolTip(tooltip)
-        btn.setFixedSize(28, 28)
-        return btn
-
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.widgets.guide_hint import point_at
 from setiastro.saspro.widgets.action_prompt import Action, ask_action
@@ -977,14 +968,7 @@ class NarrowbandIntegrationDialog(QDialog):
         right.setSpacing(6)
 
         zoom_row = QHBoxLayout()
-        self.btn_zoom_out = themed_toolbtn("zoom-out",      self.tr("Zoom Out"))
-        self.btn_zoom_in  = themed_toolbtn("zoom-in",       self.tr("Zoom In"))
-        self.btn_zoom_1   = themed_toolbtn("zoom-original", self.tr("Actual size (1:1)"))
-        self.btn_fit      = themed_toolbtn("zoom-fit-best", self.tr("Fit to Preview"))
-        zoom_row.addWidget(self.btn_zoom_out)
-        zoom_row.addWidget(self.btn_zoom_in)
-        zoom_row.addWidget(self.btn_zoom_1)
-        zoom_row.addWidget(self.btn_fit)
+        zoom_position = zoom_row, zoom_row.count()
         zoom_row.addStretch(1)
         right.addLayout(zoom_row)
 
@@ -1027,15 +1011,10 @@ class NarrowbandIntegrationDialog(QDialog):
                 getattr(self.cmb_rgb.currentData(), 'image', None),
             )
 
-        self.zoom_bar = PreviewZoomBar.replace(
+        self.zoom_bar = PreviewZoomBar.insert(
             self,
             self.scroll.viewport(),
-            buttons={
-                'out': self.btn_zoom_out,
-                'in': self.btn_zoom_in,
-                'actual': self.btn_zoom_1,
-                'fit': self.btn_fit,
-            },
+            position=zoom_position,
             actual=lambda: self._apply_zoom(1.0 / ratio()),
             zoom_out=lambda: self._apply_zoom(self._zoom / 1.25),
             zoom_in=lambda: self._apply_zoom(self._zoom * 1.25),

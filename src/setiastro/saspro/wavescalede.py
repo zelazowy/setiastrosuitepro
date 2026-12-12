@@ -12,7 +12,6 @@ from PyQt6.QtWidgets import (
     QSlider, QGraphicsView, QGraphicsScene, QGraphicsPixmapItem, QScrollArea,
     QMessageBox, QProgressBar, QMainWindow
 )
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.widgets.graphics_views import ZoomableGraphicsView
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.thread_keeper import start_owned_thread, thread_running
@@ -393,12 +392,7 @@ class WaveScaleDarkEnhancerDialogPro(QDialog):
 
         zoom_box = QGroupBox(self.tr("Zoom Controls"))
         zr = QHBoxLayout(zoom_box)
-        self.btn_zin  = QPushButton(self.tr("Zoom In"))
-        self.btn_zout = QPushButton(self.tr("Zoom Out"))
-        self.btn_fit  = QPushButton(self.tr("Fit to Preview"))
-        self.btn_zin.setToolTip(self.tr("Zoom in (or Ctrl+wheel over the image)"))
-        self.btn_zout.setToolTip(self.tr("Zoom out (or Ctrl+wheel over the image)"))
-        zr.addWidget(self.btn_zin); zr.addWidget(self.btn_zout); zr.addWidget(self.btn_fit)
+        zoom_position = zr, zr.count()
         main.addWidget(zoom_box)
 
         h = QHBoxLayout()
@@ -465,14 +459,10 @@ class WaveScaleDarkEnhancerDialogPro(QDialog):
         # opens without waiting for it)
         self._update_mask_only()
 
-        self.zoom_bar = PreviewZoomBar.replace(
+        self.zoom_bar = PreviewZoomBar.insert(
             self,
             self.view.viewport(),
-            buttons={
-                'out': self.btn_zout,
-                'in': self.btn_zin,
-                'fit': self.btn_fit,
-            },
+            position=zoom_position,
             actual=self.view.reset_zoom,
             zoom_out=self.view.zoom_out,
             zoom_in=self.view.zoom_in,

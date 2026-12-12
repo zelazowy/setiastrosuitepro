@@ -163,7 +163,6 @@ from PyQt6.QtGui import (
 
 from .doc_manager import ImageDocument  # add this import
 from setiastro.saspro.legacy.image_manager import load_image as legacy_load_image
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.thread_keeper import start_owned_thread, thread_running
 from setiastro.saspro.widgets.factory_reset import snapshot_controls, restore_controls
 from setiastro.saspro.widgets.guide_hint import point_at
@@ -1073,13 +1072,8 @@ class FrequencySeperationTab(QWidget):
         top_row = QHBoxLayout()
         top_row.addStretch(1)
 
-        self.btn_zoom_in  = themed_toolbtn("zoom-in", self.tr("Zoom In (Mouse Wheel Up)"))
-        self.btn_zoom_out = themed_toolbtn("zoom-out", self.tr("Zoom Out (Mouse Wheel Down)"))
-        self.btn_fit      = themed_toolbtn("zoom-fit-best", self.tr("Fit image to preview area"))
 
-        top_row.addWidget(self.btn_zoom_in)
-        top_row.addWidget(self.btn_zoom_out)
-        top_row.addWidget(self.btn_fit)
+        zoom_position = top_row, top_row.count()
 
 
         right.addLayout(top_row)
@@ -1127,14 +1121,10 @@ class FrequencySeperationTab(QWidget):
             for w in widgets:
                 install_view_drop(
                     w, lambda dv, which=which: self._load_component_from_doc(which, dv.base))
-        self.zoom_bar = PreviewZoomBar.replace(
+        self.zoom_bar = PreviewZoomBar.insert(
             self,
             self.scrollLF.viewport(),
-            buttons={
-                'out': self.btn_zoom_out,
-                'in': self.btn_zoom_in,
-                'fit': self.btn_fit,
-            },
+            position=zoom_position,
             actual=lambda: self._zoom_at_pair(
                 1.0 / max(self.zoom_factor, 1e-09),
             ),

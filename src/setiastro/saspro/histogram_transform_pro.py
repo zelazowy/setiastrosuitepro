@@ -12,7 +12,6 @@ from PyQt6.QtWidgets import (
     QSizePolicy, QComboBox
 )
 
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 
 
 from setiastro.saspro.histogram_transform_math import (  # noqa: F401  (Qt-free math, kept importable from here)
@@ -604,12 +603,7 @@ class HistogramTransformDialogPro(QDialog):
         right = QVBoxLayout()
 
         zrow = QHBoxLayout()
-        self.btn_zoom_out = themed_toolbtn("zoom-out", self.tr("Zoom Out"))
-        self.btn_zoom_in  = themed_toolbtn("zoom-in", self.tr("Zoom In"))
-        self.btn_fit      = themed_toolbtn("zoom-fit-best", self.tr("Fit"))
-        zrow.addWidget(self.btn_zoom_out)
-        zrow.addWidget(self.btn_zoom_in)
-        zrow.addWidget(self.btn_fit)
+        zoom_position = zrow, zrow.count()
         zrow.addStretch(1)
         right.addLayout(zrow)
 
@@ -654,14 +648,10 @@ class HistogramTransformDialogPro(QDialog):
                 self._base,
             )
 
-        self.zoom_bar = PreviewZoomBar.replace(
+        self.zoom_bar = PreviewZoomBar.insert(
             self,
             self.scroll.viewport(),
-            buttons={
-                'out': self.btn_zoom_out,
-                'in': self.btn_zoom_in,
-                'fit': self.btn_fit,
-            },
+            position=zoom_position,
             actual=lambda: self._zoom_at(
                 1.0 / max(self._zoom * ratio(), 1e-09),
             ),

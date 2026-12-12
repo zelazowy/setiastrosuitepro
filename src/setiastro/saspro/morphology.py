@@ -18,7 +18,6 @@ from setiastro.saspro.widgets.image_utils import (
     extract_mask_resized as _get_active_mask_resized,
     blend_with_mask as _blend_with_mask
 )
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.thread_keeper import start_owned_thread, thread_running
 
@@ -174,14 +173,9 @@ class MorphologyDialogPro(QDialog):
         z = QHBoxLayout()
         z.addStretch(1)
 
-        btn_in  = themed_toolbtn("zoom-in", self.tr("Zoom In"))
-        btn_out = themed_toolbtn("zoom-out", self.tr("Zoom Out"))
-        btn_fit = themed_toolbtn("zoom-fit-best", self.tr("Fit to Preview"))
 
 
-        z.addWidget(btn_in)
-        z.addWidget(btn_out)
-        z.addWidget(btn_fit)
+        zoom_position = z, z.count()
         v.addLayout(z) 
 
 
@@ -227,10 +221,10 @@ class MorphologyDialogPro(QDialog):
         # fitted to it when it lands (seed_from_preset starts it at once).
         self._timer.start(0)
 
-        self.zoom_bar = PreviewZoomBar.replace(
+        self.zoom_bar = PreviewZoomBar.insert(
             self,
             self.view.viewport(),
-            buttons={'out': btn_out, 'in': btn_in, 'fit': btn_fit},
+            position=zoom_position,
             actual=self.view.reset_zoom,
             zoom_out=self.view.zoom_out,
             zoom_in=self.view.zoom_in,

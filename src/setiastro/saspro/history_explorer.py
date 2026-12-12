@@ -15,7 +15,6 @@ from .autostretch import autostretch
 from .dnd_mime import MIME_CMD
 from setiastro.saspro.swap_manager import get_swap_manager
 
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 
 
 # ---------- helpers ----------
@@ -889,9 +888,7 @@ class HistoryImagePreview(QWidget):
         self.btn_stretch = QPushButton(self.tr("Toggle AutoStretch"))
         self.btn_stretch.clicked.connect(self._toggle_autostretch)
 
-        self.btn_fit = QPushButton(self.tr("Fit"))
 
-        self.btn_1to1 = QPushButton("1:1")
 
         self.btn_compare = QPushButton(self.tr("Compare to Current…"))
         self.btn_compare.clicked.connect(self._open_compare)
@@ -907,8 +904,6 @@ class HistoryImagePreview(QWidget):
         self.btn_stretch.setToolTip(self.tr(
             "Brighten the display of a dark (linear) image. Display only: "
             "Restore This Version uses the real pixels."))
-        self.btn_fit.setToolTip(self.tr("Zoom so the whole image fits the window."))
-        self.btn_1to1.setToolTip(self.tr("Show at 100%: one image pixel per screen pixel."))
         self.slider.setToolTip(self.tr(
             "Zoom, 10% to 800%. Ctrl+wheel over the image also zooms; drag the image to pan."))
         self.btn_compare.setToolTip(self.tr(
@@ -921,8 +916,7 @@ class HistoryImagePreview(QWidget):
         ctrl = QHBoxLayout()
         ctrl.addWidget(self.btn_stretch)
         ctrl.addStretch(1)
-        ctrl.addWidget(self.btn_fit)
-        ctrl.addWidget(self.btn_1to1)
+        zoom_position = ctrl, ctrl.count()
         ctrl.addWidget(self.slider)
         ctrl.addWidget(self.btn_compare)
         ctrl.addWidget(self.btn_restore)
@@ -934,10 +928,10 @@ class HistoryImagePreview(QWidget):
         self._rebuild_source()
         self._fit_to_view()
 
-        self.zoom_bar = PreviewZoomBar.replace(
+        self.zoom_bar = PreviewZoomBar.insert(
             self,
             self.scroll.viewport(),
-            buttons={'fit': self.btn_fit, 'actual': self.btn_1to1},
+            position=zoom_position,
             zoom_in=lambda: self._set_zoom(self.zoom * 1.25),
             zoom_out=lambda: self._set_zoom(self.zoom / 1.25),
             actual=lambda: self._set_zoom(1.0),
@@ -1022,13 +1016,11 @@ class HistoryImagePreview(QWidget):
         v.addWidget(self.slider_widget, 1)
 
         bar = QHBoxLayout()
-        b_out = QPushButton(self.tr("Zoom Out")); b_in = QPushButton(self.tr("Zoom In"))
-        b_fit = QPushButton(self.tr("Fit")); b_1  = QPushButton("1:1")
         b_st  = QPushButton(self.tr("Toggle AutoStretch"))
         b_st.setToolTip(self.tr("Brighten the display of both images. Display only; no pixels change."))
         b_st.clicked.connect(self.slider_widget.toggle_autostretch)
 
-        bar.addWidget(b_out); bar.addWidget(b_in); bar.addWidget(b_fit); bar.addWidget(b_1)
+        zoom_position = bar, bar.count()
         bar.addStretch(1); bar.addWidget(b_st)
         v.addLayout(bar)
 
@@ -1039,10 +1031,10 @@ class HistoryImagePreview(QWidget):
             mw._log("History: opened Compare with Current.")
 
         slider_widget = self.slider_widget
-        win.zoom_bar = PreviewZoomBar.replace(
+        win.zoom_bar = PreviewZoomBar.insert(
             win,
             self.slider_widget,
-            buttons={'out': b_out, 'in': b_in, 'fit': b_fit, 'actual': b_1},
+            position=zoom_position,
             actual=lambda: slider_widget.set_zoom(1.0),
             zoom_out=self.slider_widget.zoom_out,
             zoom_in=self.slider_widget.zoom_in,

@@ -32,7 +32,6 @@ from scipy.ndimage import zoom as _ndzoom
 
 import sep
 sep.set_extract_pixstack(20000000)
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
@@ -111,9 +110,6 @@ class PreviewPane(QWidget):
         self.zoom_slider.setToolTip(self.tr("Preview zoom, from 1% to 400%. The mouse wheel over the preview also zooms."))
         self.zoom_slider.valueChanged.connect(self.on_zoom_changed)
 
-        self.zoom_in_btn  = themed_toolbtn("zoom-in", self.tr("Zoom In"))
-        self.zoom_out_btn = themed_toolbtn("zoom-out", self.tr("Zoom Out"))
-        self.fit_btn      = themed_toolbtn("zoom-fit-best", self.tr("Fit to Preview"))
 
         self.stretch_btn  = QPushButton(self.tr("AutoStretch"))
         self.stretch_btn.setToolTip(self.tr(
@@ -122,10 +118,8 @@ class PreviewPane(QWidget):
         self.stretch_btn.clicked.connect(self.toggle_stretch)
 
         zl = QHBoxLayout()
-        zl.addWidget(self.zoom_out_btn)
+        zoom_position = zl, zl.count()
         zl.addWidget(self.zoom_slider)
-        zl.addWidget(self.zoom_in_btn)
-        zl.addWidget(self.fit_btn)
         zl.addWidget(self.stretch_btn)
 
         layout = QVBoxLayout(self)
@@ -134,14 +128,10 @@ class PreviewPane(QWidget):
 
         self.fit_to_view()
 
-        self.zoom_bar = PreviewZoomBar.replace(
+        self.zoom_bar = PreviewZoomBar.insert(
             self,
             self.scroll_area.viewport(),
-            buttons={
-                'out': self.zoom_out_btn,
-                'in': self.zoom_in_btn,
-                'fit': self.fit_btn,
-            },
+            position=zoom_position,
             actual=lambda: self._set_preview_zoom(1.0),
             zoom_out=lambda: self.adjust_zoom(-10),
             zoom_in=lambda: self.adjust_zoom(10),

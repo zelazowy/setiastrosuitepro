@@ -15,7 +15,6 @@ from PyQt6.QtWidgets import (
     QFileDialog, QScrollArea, QFrame, QTabWidget, QSplitter
 )
 from PyQt6.QtWidgets import QSizePolicy
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.widgets.theme_colors import soft_text
 from setiastro.saspro.widgets.guide_hint import point_at
@@ -1059,17 +1058,8 @@ class SelectiveColorCorrection(QDialog):
         # Zoom toolbar (themed)
         zoom_row = QHBoxLayout()
 
-        self.btn_zoom_out = themed_toolbtn("zoom-out", self.tr("Zoom Out"))
-        self.btn_zoom_in  = themed_toolbtn("zoom-in", self.tr("Zoom In"))
-        self.btn_zoom_1   = themed_toolbtn("zoom-original", "1:1")
-        self.btn_fit      = themed_toolbtn("zoom-fit-best", self.tr(
-            "Fit the whole image in the preview and keep it fitted as the window is "
-            "resized."))
 
-        zoom_row.addWidget(self.btn_zoom_out)
-        zoom_row.addWidget(self.btn_zoom_in)
-        zoom_row.addWidget(self.btn_zoom_1)
-        zoom_row.addWidget(self.btn_fit)
+        zoom_position = zoom_row, zoom_row.count()
         zoom_row.addStretch(1)
         right.addLayout(zoom_row)
 
@@ -1113,9 +1103,6 @@ class SelectiveColorCorrection(QDialog):
             "±15°. Alt+drag draws a region that limits the mask. Ctrl+drag pans; "
             "the wheel zooms (bigger steps with Ctrl). Ctrl/Alt are Cmd/Option on a Mac."
         ))
-        self.btn_zoom_in.setToolTip(self.tr("Zoom in (centers view)"))
-        self.btn_zoom_out.setToolTip(self.tr("Zoom out (centers view)"))
-        self.btn_zoom_1.setToolTip(self.tr("Reset zoom to 1:1"))
 
         # Hue readout
         self.lbl_hue_readout = QLabel(self.tr("Picked hue: —"))
@@ -1184,15 +1171,10 @@ class SelectiveColorCorrection(QDialog):
         def ratio():
             return preview_ratio(getattr(self, '_last_base', None), self.img)
 
-        self.zoom_bar = PreviewZoomBar.replace(
+        self.zoom_bar = PreviewZoomBar.insert(
             self,
             self.scroll.viewport(),
-            buttons={
-                'out': self.btn_zoom_out,
-                'in': self.btn_zoom_in,
-                'actual': self.btn_zoom_1,
-                'fit': self.btn_fit,
-            },
+            position=zoom_position,
             actual=lambda: self._apply_zoom(1.0 / ratio()),
             zoom_out=lambda: self._apply_zoom(self._zoom / 1.25, None),
             zoom_in=lambda: self._apply_zoom(self._zoom * 1.25, None),

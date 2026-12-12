@@ -19,7 +19,6 @@ from setiastro.saspro.cosmicclarity_engines.darkstar_engine import (
     DarkStarParams,
 )
 
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.widgets.theme_colors import soft_text
 from setiastro.saspro.legacy.image_manager import (load_image, save_image)
 from setiastro.saspro.imageops.stretch import stretch_color_image, stretch_mono_image
@@ -1422,14 +1421,7 @@ class CometCentroidPreview(QDialog):
 
         # Zoom buttons
         zoom_row = QHBoxLayout()
-        self.btn_zoom_out = themed_toolbtn("zoom-out", self.tr("Zoom Out"))
-        self.btn_zoom_in  = themed_toolbtn("zoom-in", self.tr("Zoom In"))
-        self.btn_zoom_100 = themed_toolbtn("zoom-original", self.tr("Zoom to 100% (one screen pixel per image pixel)"))
-        self.btn_zoom_fit = themed_toolbtn("zoom-fit-best", self.tr("Fit"))
-        zoom_row.addWidget(self.btn_zoom_out)
-        zoom_row.addWidget(self.btn_zoom_in)
-        zoom_row.addWidget(self.btn_zoom_100)
-        zoom_row.addWidget(self.btn_zoom_fit)
+        zoom_position = zoom_row, zoom_row.count()
         ctrls.addLayout(zoom_row)
 
         r1 = QHBoxLayout(); r1.addWidget(self.btn_auto); r1.addWidget(self.btn_copyf); r1.addWidget(self.n_prop); ctrls.addLayout(r1)
@@ -1457,15 +1449,10 @@ class CometCentroidPreview(QDialog):
         # Start with the image focused so the arrow-key nudge works at once.
         self.view.setFocus(Qt.FocusReason.OtherFocusReason)
 
-        self.zoom_bar = PreviewZoomBar.replace(
+        self.zoom_bar = PreviewZoomBar.insert(
             self,
             self.view.viewport(),
-            buttons={
-                'out': self.btn_zoom_out,
-                'in': self.btn_zoom_in,
-                'fit': self.btn_zoom_fit,
-                'actual': self.btn_zoom_100,
-            },
+            position=zoom_position,
             zoom_out=self._zoom_out,
             zoom_in=self._zoom_in,
             actual=self._zoom_11,

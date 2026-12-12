@@ -51,7 +51,6 @@ from setiastro.saspro.widgets.factory_reset import (
 from setiastro.saspro.widgets.guide_hint import point_at
 from setiastro.saspro.widgets.theme_colors import (
     CARD_RADIUS, CONTROL_RADIUS, keep_themed, mix, soft_text, theme_colors)
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 
 try:
     from setiastro.saspro.imageops.stretch import stretch_color_image, stretch_mono_image
@@ -707,10 +706,9 @@ class PlanetaryStacker(QDialog):
         self._set_mode("frames")
         self._sync_all()
 
-        self.zoom_bar = PreviewZoomBar.replace(
+        self.zoom_bar = PreviewZoomBar.insert(
             self, self.canvas,
-            buttons={'out': self.btn_zoom_out, 'in': self.btn_zoom_in,
-                     'actual': self.btn_zoom_1, 'fit': self.btn_zoom_fit},
+            position=self._zoom_position,
             zoom_out=lambda: self.canvas.zoom_by(1 / 1.25),
             zoom_in=lambda: self.canvas.zoom_by(1.25),
             actual=lambda: self.canvas.set_zoom(1.0),
@@ -952,15 +950,7 @@ class PlanetaryStacker(QDialog):
         keep_themed(self.mode_bar, self._mode_bar_sheet)
         bar.addWidget(self.mode_bar)
         bar.addStretch(1)
-        self.btn_zoom_out = themed_toolbtn("zoom-out", self.tr("Zoom Out"))
-        self.btn_zoom_in = themed_toolbtn("zoom-in", self.tr("Zoom In"))
-        self.btn_zoom_1 = themed_toolbtn("zoom-original", "1:1")
-        self.btn_zoom_1.setToolTip(self.tr("Show the image at 100 % (one screen pixel per image pixel)"))
-        self.btn_zoom_fit = themed_toolbtn("zoom-fit-best", self.tr("Fit"))
-        self.btn_zoom_fit.setToolTip(self.tr("Fit the whole image in the view"))
-        for b in (self.btn_zoom_out, self.btn_zoom_in, self.btn_zoom_1, self.btn_zoom_fit):
-            b.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-            bar.addWidget(b)
+        self._zoom_position = bar, bar.count()
         tv.addLayout(bar)
 
         self.canvas = _Canvas(top)

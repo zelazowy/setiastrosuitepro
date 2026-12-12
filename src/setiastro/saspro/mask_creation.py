@@ -36,7 +36,6 @@ from PyQt6.QtWidgets import (
 
 from .masks_core import MaskLayer
 from setiastro.saspro.widgets.image_utils import run_row_blocks
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.imageops.stretch import stretch_color_image
 from setiastro.saspro.imageops.diffuse_structure_mask import (
     diffuse_structure_mask,
@@ -441,13 +440,9 @@ class LivePreviewDialog(QDialog):
 
         # ── toolbar ────────────────────────────────────────────────────────
         tb = QHBoxLayout()
-        b_out = themed_toolbtn("zoom-out",      self.tr("Zoom Out  (scroll wheel)"))
-        b_in  = themed_toolbtn("zoom-in",       self.tr("Zoom In   (scroll wheel)"))
-        b_fit = themed_toolbtn("zoom-fit-best", self.tr("Fit to Window  (F)"))
 
 
-        for b in (b_out, b_in, b_fit):
-            tb.addWidget(b)
+        zoom_position = tb, tb.count()
         tb.addStretch()
 
         self._zoom_lbl = QLabel("100%")
@@ -460,10 +455,10 @@ class LivePreviewDialog(QDialog):
         lay.addLayout(tb)
         lay.addWidget(self._view, 1)
 
-        self.zoom_bar = PreviewZoomBar.replace(
+        self.zoom_bar = PreviewZoomBar.insert(
             self,
             self._view.viewport(),
-            buttons={'out': b_out, 'in': b_in, 'fit': b_fit},
+            position=zoom_position,
             actual=lambda: self._view.set_zoom(1.0),
             zoom_out=self._view.zoom_out,
             zoom_in=self._view.zoom_in,
@@ -1096,9 +1091,6 @@ class MaskPreviewDialog(QDialog):
 
         # toolbar
         tb = QHBoxLayout()
-        b_out  = themed_toolbtn("zoom-out",      self.tr("Zoom Out"))
-        b_in   = themed_toolbtn("zoom-in",       self.tr("Zoom In"))
-        b_fit  = themed_toolbtn("zoom-fit-best", self.tr("Fit to Window"))
         b_push = QPushButton(self.tr("Push as New Document…"))
         b_push.setToolTip(self.tr(
             "Open this mask as a new image window, to save it or to use it as a mask "
@@ -1106,8 +1098,8 @@ class MaskPreviewDialog(QDialog):
 
         b_push.clicked.connect(self.push_as_new_document)
 
-        for w in (b_out, b_in, b_fit, b_push):
-            tb.addWidget(w)
+        zoom_position = tb, tb.count()
+        tb.addWidget(b_push)
         tb.addStretch()
 
         self._zoom_lbl = QLabel("")
@@ -1121,10 +1113,10 @@ class MaskPreviewDialog(QDialog):
 
         self.setMinimumSize(640, 480)
 
-        self.zoom_bar = PreviewZoomBar.replace(
+        self.zoom_bar = PreviewZoomBar.insert(
             self,
             self._view.viewport(),
-            buttons={'out': b_out, 'in': b_in, 'fit': b_fit},
+            position=zoom_position,
             actual=lambda: self._view.set_zoom(1.0),
             zoom_out=self._view.zoom_out,
             zoom_in=self._view.zoom_in,
@@ -1302,10 +1294,7 @@ class MaskCreationDialog(QDialog):
         right.addWidget(self.lbl_shape_hint)
 
         zoom_bar = QHBoxLayout()
-        z_out = themed_toolbtn("zoom-out", self.tr("Zoom Out"))
-        z_in  = themed_toolbtn("zoom-in", self.tr("Zoom In"))
-        z_fit = themed_toolbtn("zoom-fit-best", self.tr("Fit to Preview"))
-        zoom_bar.addWidget(z_out); zoom_bar.addWidget(z_in); zoom_bar.addWidget(z_fit)
+        zoom_position = zoom_bar, zoom_bar.count()
         right.addLayout(zoom_bar)
 
         # Display stretch toggle (display-only; never modifies image data)
@@ -1790,10 +1779,10 @@ class MaskCreationDialog(QDialog):
 
         self.resize(1320, 780)
 
-        self.zoom_bar = PreviewZoomBar.replace(
+        self.zoom_bar = PreviewZoomBar.insert(
             self,
             self.canvas.viewport(),
-            buttons={'out': z_out, 'in': z_in, 'fit': z_fit},
+            position=zoom_position,
             actual=lambda: self.canvas.set_zoom(1.0),
             zoom_out=lambda: self._zoom_canvas(1 / 1.25),
             zoom_in=lambda: self._zoom_canvas(1.25),

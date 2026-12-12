@@ -23,7 +23,6 @@ from setiastro.saspro.legacy.image_manager import load_image as legacy_load_imag
 # your statistical stretch (mono + color) like SASv2
 # (same signatures you use elsewhere)
 from setiastro.saspro.imageops.stretch import stretch_mono_image, stretch_color_image
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.thread_keeper import start_owned_thread
 from setiastro.saspro.widgets.factory_reset import (
@@ -720,15 +719,10 @@ class PaletteAdjustDialog(QDialog):
         # Zoom controls
         zoom_layout = QHBoxLayout()
 
-        self.btn_zoom_in  = themed_toolbtn("zoom-in", self.tr("Zoom In"))
-        self.btn_zoom_out = themed_toolbtn("zoom-out", self.tr("Zoom Out"))
-        self.btn_fit      = themed_toolbtn("zoom-fit-best", self.tr("Fit to Preview"))
 
 
         zoom_layout.addStretch(1)
-        zoom_layout.addWidget(self.btn_zoom_out)
-        zoom_layout.addWidget(self.btn_zoom_in)
-        zoom_layout.addWidget(self.btn_fit)
+        zoom_position = zoom_layout, zoom_layout.count()
         zoom_layout.addStretch(1)
 
         vlayout.addLayout(zoom_layout)
@@ -787,14 +781,10 @@ class PaletteAdjustDialog(QDialog):
         else:
             self._update_preview()
 
-        self.zoom_bar = PreviewZoomBar.replace(
+        self.zoom_bar = PreviewZoomBar.insert(
             self,
             self.preview_area.viewport(),
-            buttons={
-                'out': self.btn_zoom_out,
-                'in': self.btn_zoom_in,
-                'fit': self.btn_fit,
-            },
+            position=zoom_position,
             actual=lambda: self._change_zoom(
                 1.0 / max(self.zoom_factor, 1e-09),
             ),
@@ -1289,15 +1279,10 @@ class PerfectPalettePicker(QWidget):
         # zoom toolbar
         # zoom toolbar (themed)
         tools = QHBoxLayout()
-        self.btn_zoom_in  = themed_toolbtn("zoom-in", self.tr("Zoom In"))
-        self.btn_zoom_out = themed_toolbtn("zoom-out", self.tr("Zoom Out"))
-        self.btn_fit      = themed_toolbtn("zoom-fit-best", self.tr("Fit to Preview"))
 
 
         tools.addStretch(1)
-        tools.addWidget(self.btn_zoom_out)
-        tools.addWidget(self.btn_zoom_in)
-        tools.addWidget(self.btn_fit)
+        zoom_position = tools, tools.count()
         tools.addStretch(1)
         right.addLayout(tools)
 
@@ -1359,14 +1344,10 @@ class PerfectPalettePicker(QWidget):
         self.setLayout(root)
         self.setMinimumSize(left_host.width() + 480, 560)
 
-        self.zoom_bar = PreviewZoomBar.replace(
+        self.zoom_bar = PreviewZoomBar.insert(
             self,
             self.scroll.viewport(),
-            buttons={
-                'out': self.btn_zoom_out,
-                'in': self.btn_zoom_in,
-                'fit': self.btn_fit,
-            },
+            position=zoom_position,
             actual=lambda: self._zoom_at(1.0 / max(self._zoom, 1e-09)),
             zoom_out=lambda: self._zoom_at(0.8),
             zoom_in=lambda: self._zoom_at(1.25),

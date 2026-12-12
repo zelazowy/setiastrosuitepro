@@ -23,7 +23,6 @@ from PyQt6.QtWidgets import (
 )
 
 from setiastro.saspro.wcs_update import update_wcs_after_crop
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.shortcuts import PresetDragHandle
 from setiastro.saspro.resources import get_icon_path
@@ -1875,12 +1874,7 @@ class CropDialogPro(QDialog):
 
         zoom_row = QHBoxLayout()
         zoom_row.addStretch(1)
-        self.btn_zoom_out = themed_toolbtn("zoom-out",      self.tr("Zoom Out"))
-        self.btn_zoom_in  = themed_toolbtn("zoom-in",       self.tr("Zoom In"))
-        self.btn_zoom_100 = themed_toolbtn("zoom-original", self.tr("Zoom 100%"))
-        self.btn_zoom_fit = themed_toolbtn("zoom-fit-best", self.tr("Fit to View"))
-        for b in (self.btn_zoom_out, self.btn_zoom_in, self.btn_zoom_100, self.btn_zoom_fit):
-            zoom_row.addWidget(b)
+        zoom_position = zoom_row, zoom_row.count()
         zoom_row.addStretch(1)
         main.addLayout(zoom_row)
 
@@ -1999,15 +1993,10 @@ class CropDialogPro(QDialog):
             self.btn_overlap, self._overlap_panel.btn_apply, self._overlap_panel.scroll))
         self._load_guide_settings()                 # after the snapshot
 
-        self.zoom_bar = PreviewZoomBar.replace(
+        self.zoom_bar = PreviewZoomBar.insert(
             self,
             self.view.viewport(),
-            buttons={
-                'out': self.btn_zoom_out,
-                'in': self.btn_zoom_in,
-                'fit': self.btn_zoom_fit,
-                'actual': self.btn_zoom_100,
-            },
+            position=zoom_position,
             zoom_out=lambda: self._zoom_by(1 / 1.25),
             zoom_in=lambda: self._zoom_by(1.25),
             actual=self._zoom_reset_100,

@@ -19,7 +19,6 @@ from setiastro.saspro.autostretch import autostretch
 # Import shared utilities
 from setiastro.saspro.widgets.image_utils import nearest_resize_2d as _nearest_resize_2d
 from setiastro.saspro.widgets.image_utils import float_to_qimage_rgb8 as _float_to_qimage_rgb8
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
@@ -1438,16 +1437,11 @@ class PixelMathDialogPro(QDialog):
         self._set_as_sigma  = _set_sigma
 
         # existing zoom buttons
-        self.btn_zoom_in  = themed_toolbtn("zoom-in", self.tr("Zoom In"))
-        self.btn_zoom_out = themed_toolbtn("zoom-out", self.tr("Zoom Out"))
-        self.btn_zoom_1_1 = themed_toolbtn("zoom-original", self.tr("Actual size (1:1)"))
-        self.btn_fit      = themed_toolbtn("zoom-fit-best", self.tr("Fit to Preview"))
 
         tb.addWidget(self.btn_preview)
         tb.addWidget(self.btn_autostretch)          # ← NEW
         tb.addSpacing(12)
-        tb.addWidget(self.btn_zoom_in); tb.addWidget(self.btn_zoom_out)
-        tb.addWidget(self.btn_zoom_1_1); tb.addWidget(self.btn_fit)
+        zoom_position = tb, tb.count()
         tb.addStretch(1)
         pv_lay.addLayout(tb)
 
@@ -1559,15 +1553,10 @@ class PixelMathDialogPro(QDialog):
         self.resize(940, 700)
         QTimer.singleShot(0, lambda: self._splitter.setSizes([320, max(620, self.width() - 320)]))
 
-        self.zoom_bar = PreviewZoomBar.replace(
+        self.zoom_bar = PreviewZoomBar.insert(
             self,
             self.preview_view.viewport(),
-            buttons={
-                'out': self.btn_zoom_out,
-                'in': self.btn_zoom_in,
-                'fit': self.btn_fit,
-                'actual': self.btn_zoom_1_1,
-            },
+            position=zoom_position,
             actual=self._zoom_reset_1_1,
             zoom_out=lambda: self._zoom_by(1 / 1.25),
             zoom_in=lambda: self._zoom_by(1.25),

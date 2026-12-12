@@ -1558,14 +1558,7 @@ class StarPreviewDialog(QDialog):
 
         # Zoom bar
         zrow = QHBoxLayout()
-        self.btn_zoom_in  = QPushButton("Zoom +")
-        self.btn_zoom_out = QPushButton("Zoom −")
-        self.btn_fit      = QPushButton("Fit")
-        self.btn_1to1     = QPushButton("1:1")
-        zrow.addWidget(self.btn_zoom_in)
-        zrow.addWidget(self.btn_zoom_out)
-        zrow.addWidget(self.btn_fit)
-        zrow.addWidget(self.btn_1to1)
+        self._zoom_position = zrow, zrow.count()
         zrow.addStretch(1)
         root.addLayout(zrow)
 
@@ -1601,17 +1594,14 @@ class StarPreviewDialog(QDialog):
     def _wire(self):
         self.btn_close.clicked.connect(self.reject)
 
-        self.btn_zoom_in.clicked.connect(lambda: self._set_zoom(self._zoom * 1.25))
-        self.btn_zoom_out.clicked.connect(lambda: self._set_zoom(self._zoom / 1.25))
-        self.btn_fit.clicked.connect(self._zoom_fit)
-        self.btn_1to1.clicked.connect(lambda: self._set_zoom(1.0))
-        self.zoom_bar = PreviewZoomBar.replace(
-            self, self.preview,
-            buttons={'out': self.btn_zoom_out, 'in': self.btn_zoom_in,
-                     'fit': self.btn_fit, 'actual': self.btn_1to1},
+        self.zoom_bar = PreviewZoomBar.insert(
+            self, self.preview, position=self._zoom_position,
+            zoom_in=lambda: self._set_zoom(self._zoom * 1.25),
+            zoom_out=lambda: self._set_zoom(self._zoom / 1.25),
+            fit=self._zoom_fit,
+            actual=lambda: self._set_zoom(1.0),
             scale=lambda: self._zoom,
         )
-
 
         self.thr_slider.valueChanged.connect(self._on_thr_changed)
         self.chk_autostretch.toggled.connect(lambda _=None: self._debounce.start())

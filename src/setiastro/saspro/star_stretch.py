@@ -10,7 +10,6 @@ from PyQt6.QtWidgets import (
     QPushButton, QScrollArea, QWidget, QMessageBox
 )
 from PyQt6.QtGui import QPixmap, QImage, QMovie, QIcon
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 
 # Shared utilities
 from setiastro.saspro.widgets.image_utils import to_float01 as _to_float01
@@ -288,10 +287,7 @@ class StarStretchDialog(QDialog):
         # Right column (preview with zoom/pan)
         right = QVBoxLayout()
         zoombar = QHBoxLayout()
-        b_out = QPushButton(self.tr("Zoom Out"))
-        b_in  = QPushButton(self.tr("Zoom In"))
-        b_fit = QPushButton(self.tr("Fit to Preview"))
-        zoombar.addWidget(b_out); zoombar.addWidget(b_in); zoombar.addWidget(b_fit)
+        zoom_position = zoombar, zoombar.count()
         right.addLayout(zoombar)
 
         self.scroll = QScrollArea()
@@ -356,10 +352,10 @@ class StarStretchDialog(QDialog):
                 getattr(self.doc, 'image', None),
             )
 
-        self.zoom_bar = PreviewZoomBar.replace(
+        self.zoom_bar = PreviewZoomBar.insert(
             self,
             self.scroll.viewport(),
-            buttons={'out': b_out, 'in': b_in, 'fit': b_fit},
+            position=zoom_position,
             actual=lambda: self._set_zoom(1.0 / ratio()),
             zoom_out=self._zoom_out,
             zoom_in=self._zoom_in,

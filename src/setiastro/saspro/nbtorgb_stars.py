@@ -21,7 +21,6 @@ from PyQt6.QtGui import (
 from setiastro.saspro.legacy.image_manager import load_image as legacy_load_image
 
 from setiastro.saspro.legacy.numba_utils import applySCNR_numba, adjust_saturation_numba
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.thread_keeper import start_owned_thread
 from setiastro.saspro.widgets.guide_hint import point_at
@@ -408,14 +407,9 @@ class NBtoRGBStars(QWidget):
 
         tools = QHBoxLayout()
 
-        self.btn_zoom_in  = themed_toolbtn("zoom-in", self.tr("Zoom In"))
-        self.btn_zoom_out = themed_toolbtn("zoom-out", self.tr("Zoom Out"))
-        self.btn_fit      = themed_toolbtn("zoom-fit-best", self.tr("Fit to Preview"))
 
 
-        tools.addWidget(self.btn_zoom_in)
-        tools.addWidget(self.btn_zoom_out)
-        tools.addWidget(self.btn_fit)
+        zoom_position = tools, tools.count()
         tools.addStretch(1)
         right.addLayout(tools)
 
@@ -450,14 +444,10 @@ class NBtoRGBStars(QWidget):
         self.setLayout(root)
         self.setMinimumSize(980, 640)
 
-        self.zoom_bar = PreviewZoomBar.replace(
+        self.zoom_bar = PreviewZoomBar.insert(
             self,
             self.scroll.viewport(),
-            buttons={
-                'out': self.btn_zoom_out,
-                'in': self.btn_zoom_in,
-                'fit': self.btn_fit,
-            },
+            position=zoom_position,
             actual=lambda: self._zoom_at(1.0 / max(self._zoom, 1e-09)),
             zoom_out=lambda: self._zoom_at(0.8),
             zoom_in=lambda: self._zoom_at(1.25),

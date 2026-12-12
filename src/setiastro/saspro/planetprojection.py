@@ -3425,10 +3425,9 @@ class PlanetDiskAdjustDialog(QDialog):
         self._redraw()
 
         self.preview.pan_by = self._pan_preview
-        self.zoom_bar = PreviewZoomBar.replace(
+        self.zoom_bar = PreviewZoomBar.insert(
             self, self.preview,
-            buttons={'out': self.btn_zoom_out, 'in': self.btn_zoom_in,
-                     'fit': self.btn_zoom_fit, 'actual': self.btn_zoom_100},
+            position=self._zoom_position,
             zoom_out=lambda: self._zoom_by(0.8),
             zoom_in=lambda: self._zoom_by(1.25),
             scale=lambda: self._scale, pinch_zoom=self._zoom_by,
@@ -3460,16 +3459,9 @@ class PlanetDiskAdjustDialog(QDialog):
 
         # Zoom controls
         zoom_row = QHBoxLayout()
-        self.btn_zoom_out = themed_toolbtn("zoom-out", self.tr("Zoom Out"))
-        self.btn_zoom_in  = themed_toolbtn("zoom-in", self.tr("Zoom In"))
-        self.btn_zoom_100 = themed_toolbtn("zoom-original", "1:1")
-        self.btn_zoom_fit = themed_toolbtn("zoom-fit-best", self.tr("Fit"))
 
         zoom_row.addStretch(1)
-        zoom_row.addWidget(self.btn_zoom_out)
-        zoom_row.addWidget(self.btn_zoom_fit)
-        zoom_row.addWidget(self.btn_zoom_100)
-        zoom_row.addWidget(self.btn_zoom_in)
+        self._zoom_position = zoom_row, zoom_row.count()
         outer.addLayout(zoom_row)
 
 
@@ -4187,10 +4179,9 @@ class PlanetProjectionPreviewDialog(QDialog):
         self._build_ui()
 
         self.preview.pan_by = self._pan_preview
-        self.zoom_bar = PreviewZoomBar.replace(
+        self.zoom_bar = PreviewZoomBar.insert(
             self, self.preview,
-            buttons={'out': self.btn_zoom_out, 'in': self.btn_zoom_in,
-                     'fit': self.btn_zoom_fit, 'actual': self.btn_zoom_100},
+            position=self._zoom_position,
             zoom_in=lambda: self._zoom_image(1.25),
             zoom_out=lambda: self._zoom_image(.8),
             fit=self._reset_img_view,
@@ -4207,10 +4198,6 @@ class PlanetProjectionPreviewDialog(QDialog):
 
         # Zoom controls (toolbtn icons like the rest of SASpro)
         zoom_row = QHBoxLayout()
-        self.btn_zoom_out = themed_toolbtn("zoom-out", self.tr("Zoom Out"))
-        self.btn_zoom_in  = themed_toolbtn("zoom-in", self.tr("Zoom In"))
-        self.btn_zoom_100 = themed_toolbtn("zoom-original", "1:1")
-        self.btn_zoom_fit = themed_toolbtn("zoom-fit-best", self.tr("Fit"))
         self.btn_save_view = themed_toolbtn("document-save", self.tr(
             "Save what the preview shows, with its zoom and pan, at the window's size, as PNG or "
             "JPEG. Save Still… in 3D Projection saves the full result."))
@@ -4222,10 +4209,7 @@ class PlanetProjectionPreviewDialog(QDialog):
         self.btn_save_view.clicked.connect(self._save_current_view)
         self.btn_push.clicked.connect(self._push_to_new_document)
         zoom_row.addStretch(1)
-        zoom_row.addWidget(self.btn_zoom_out)
-        zoom_row.addWidget(self.btn_zoom_fit)
-        zoom_row.addWidget(self.btn_zoom_100)
-        zoom_row.addWidget(self.btn_zoom_in)
+        self._zoom_position = zoom_row, zoom_row.count()
         zoom_row.addWidget(self.btn_save_view)
         zoom_row.addWidget(self.btn_push)
         outer.addLayout(zoom_row)

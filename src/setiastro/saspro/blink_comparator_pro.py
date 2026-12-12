@@ -56,7 +56,6 @@ from setiastro.saspro.cosmicclarity_engines.satellite_engine import (
     ArtifactMapBuilder,
 )
 from setiastro.saspro.legacy.numba_utils import debayer_raw_fast, debayer_fits_fast
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.widgets.theme_colors import soft_text
 from setiastro.saspro.widgets.guide_hint import point_at
 from setiastro.saspro.help_support import make_help_button
@@ -3557,12 +3556,7 @@ class BlinkTab(QWidget):
         right_layout.setContentsMargins(0, 0, 0, 0)
 
         zoom_controls_layout = QHBoxLayout()
-        self.zoom_in_btn  = themed_toolbtn("zoom-in", self.tr("Zoom In"))
-        self.zoom_out_btn = themed_toolbtn("zoom-out", self.tr("Zoom Out"))
-        self.fit_btn      = themed_toolbtn("zoom-fit-best", self.tr("Fit to Preview"))
-        zoom_controls_layout.addWidget(self.zoom_in_btn)
-        zoom_controls_layout.addWidget(self.zoom_out_btn)
-        zoom_controls_layout.addWidget(self.fit_btn)
+        zoom_position = zoom_controls_layout, zoom_controls_layout.count()
         zoom_controls_layout.addStretch(1)
 
         zoom_hint = QLabel(self.tr(
@@ -3673,14 +3667,10 @@ class BlinkTab(QWidget):
         self.imagesChanged.connect(self._update_loaded_count_label)
         self._apply_button_palette()
 
-        self.zoom_bar = PreviewZoomBar.replace(
+        self.zoom_bar = PreviewZoomBar.insert(
             self,
             self.scroll_area.viewport(),
-            buttons={
-                'out': self.zoom_out_btn,
-                'in': self.zoom_in_btn,
-                'fit': self.fit_btn,
-            },
+            position=zoom_position,
             actual=lambda: (
                 self._set_auto_fit(False),
                 setattr(self, 'zoom_level', 1.0),

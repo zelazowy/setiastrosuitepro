@@ -610,20 +610,9 @@ class MosaicPreviewWindow(QDialog):
         # 4) Button row (Zoom, Fit, etc.)
         button_layout = QHBoxLayout()
 
-        self.zoom_in_button = QPushButton(self.tr("Zoom In"))
-        self.zoom_in_button.setToolTip(self.tr(
-            "Enlarge the preview by 1.2×. Scrolling the mouse wheel over the image zooms too; "
-            "drag with the left mouse button to pan."))
-        button_layout.addWidget(self.zoom_in_button)
+        zoom_position = button_layout, button_layout.count()
 
-        self.zoom_out_button = QPushButton(self.tr("Zoom Out"))
-        self.zoom_out_button.setToolTip(self.tr(
-            "Shrink the preview by 1.2×. Scrolling the mouse wheel over the image zooms too; "
-            "drag with the left mouse button to pan."))
-        button_layout.addWidget(self.zoom_out_button)
 
-        self.fit_button = QPushButton(self.tr("Fit to Preview"))
-        button_layout.addWidget(self.fit_button)
 
         self.autostretch_button = QPushButton(self.tr("Reapply Stretch"))
         self.autostretch_button.setToolTip(self.tr(
@@ -651,14 +640,10 @@ class MosaicPreviewWindow(QDialog):
         # Finally, display the initial image
         self.display_image(self.image_array)
 
-        self.zoom_bar = PreviewZoomBar.replace(
+        self.zoom_bar = PreviewZoomBar.insert(
             self,
             self.scroll_area.viewport(),
-            buttons={
-                'out': self.zoom_out_button,
-                'in': self.zoom_in_button,
-                'fit': self.fit_button,
-            },
+            position=zoom_position,
             actual=lambda: (
                 setattr(self, 'zoom_factor', 1.0),
                 self.display_image(self.image_array),
