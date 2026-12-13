@@ -48,6 +48,9 @@ def test_tool_zoom_is_source_scaled_and_non_destructive(
         QTest.qWait(50)
 
     try:
+        if module_name == 'abe':
+            from conftest import wait_until
+            wait_until(lambda: dialog._fitted_once and dialog._preview_qimg is not None)
         press('Ctrl+1')
         assert bar._scale() == pytest.approx(1, abs=.01)
         if module_name == 'curve_editor_pro':

@@ -115,5 +115,28 @@
     "profile": "zoom-review",
     "previous_commit": "f5270091f64075b07a422214a4335f118c8b8020",
     "note": "The previous packaged application passed its frozen-app checks; it does not include the refreshed upstream dev base."
+  },
+  "mouse_gesture_followup": {
+    "feature_revision": "f1e6f6a2452e1dff216dc1f60b37b7fc7e1cddbc",
+    "qa_revision": "a683ee0d4579e8310f32347c5b6fcce7c903a771",
+    "local": {
+      "workflow_test_order_passed": 155,
+      "at_200_percent_passed": 48,
+      "tool_opening_smoke_passed": 29
+    },
+    "packaged_build": {
+      "profile": "zoom-review",
+      "release": "20261213T133953Z-f1e6f6a2452e-11deb8b22b38",
+      "frozen_checks": "passed"
+    },
+    "regressions_covered": [
+      "Image Peeker fine wheel steps",
+      "Supernova Shift-wheel horizontal scroll does not zoom",
+      "Frequency Separation middle drag moves both panes",
+      "Preview deletion with pending Fit",
+      "Trackpad pan, momentum and native pinch"
+    ],
+    "ci_run": "https://github.com/zelazowy/setiastrosuitepro/actions/runs/49117004338",
+    "physical_validation": "Mouse and touchpad hardware checks remain manual."
   }
 }
