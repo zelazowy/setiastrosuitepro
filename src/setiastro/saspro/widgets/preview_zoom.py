@@ -38,7 +38,7 @@ class PreviewZoomBar(QWidget):
         self._native_middle = native_middle
         self._middle_pans = {}
         if not native_middle:
-            self._middle_pans[viewport] = MiddleButtonPan(viewport)
+            self._middle_pans[viewport] = MiddleButtonPan(viewport, owner=self)
         self._fit = fit
         self._scale = scale
         self._reduced = reduced
@@ -130,7 +130,7 @@ class PreviewZoomBar(QWidget):
         """Keep fit mode in sync with an additional linked preview."""
         self._viewports.append(viewport)
         if not self._native_middle:
-            self._middle_pans[viewport] = MiddleButtonPan(viewport)
+            self._middle_pans[viewport] = MiddleButtonPan(viewport, owner=self)
         viewport.installEventFilter(self)
 
     def watch_controls(self, widget):
@@ -255,6 +255,10 @@ class PreviewZoomBar(QWidget):
             for pan in self._middle_pans.values():
                 if not sip.isdeleted(pan):
                     pan.finish()
+        if kind in (QEvent.Type.Hide, QEvent.Type.UngrabMouse):
+            pan = self._middle_pans.get(obj)
+            if pan is not None:
+                pan.finish()
         if isinstance(obj, QWidget) and kind in (
                 *mouse_events, QEvent.Type.Wheel, QEvent.Type.NativeGesture, QEvent.Type.FocusIn):
             for viewport in self._viewports:

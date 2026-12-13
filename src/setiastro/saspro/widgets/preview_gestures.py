@@ -2,9 +2,10 @@
 import math
 import sys
 
+from PyQt6 import sip
 from PyQt6.QtCore import QEvent, QObject, QPoint, Qt
 from PyQt6.QtGui import QInputDevice
-from PyQt6.QtWidgets import QAbstractScrollArea, QGraphicsView, QWidget
+from PyQt6.QtWidgets import QAbstractScrollArea, QGraphicsView
 
 
 def is_image_zoom_wheel(event):
@@ -43,17 +44,21 @@ def _pan_target(widget):
 class MiddleButtonPan(QObject):
     """Route middle drags to the preview's pan operation."""
 
-    def __init__(self, viewport):
-        super().__init__(viewport)
+    def __init__(self, viewport, *, owner=None):
+        super().__init__(viewport if owner is None else owner)
         self._viewport = viewport
         self._position = None
         self._pan = None
         self._previous_cursor = None
-        viewport.installEventFilter(self)
+        if owner is None:
+            viewport.installEventFilter(self)
 
     def finish(self):
         if self._position is not None:
             self._position = self._pan = None
+            if sip.isdeleted(self._viewport):
+                self._previous_cursor = None
+                return
             if self._previous_cursor is None:
                 self._viewport.unsetCursor()
             else:
@@ -66,8 +71,7 @@ class MiddleButtonPan(QObject):
         if kind in (QEvent.Type.Hide, QEvent.Type.WindowDeactivate,
                     QEvent.Type.UngrabMouse):
             self.finish()
-        if obj is not viewport and not (
-                isinstance(obj, QWidget) and viewport.isAncestorOf(obj)):
+        if obj is not viewport or sip.isdeleted(viewport):
             return False
         return self.handle(event)
 
