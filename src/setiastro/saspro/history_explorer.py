@@ -905,7 +905,7 @@ class HistoryImagePreview(QWidget):
             "Brighten the display of a dark (linear) image. Display only: "
             "Restore This Version uses the real pixels."))
         self.slider.setToolTip(self.tr(
-            "Zoom, 10% to 800%. Ctrl+wheel over the image also zooms; drag the image to pan."))
+            "Zoom, 10% to 800%. The mouse wheel over the image also zooms; drag the image to pan."))
         self.btn_compare.setToolTip(self.tr(
             "Open a before/after view of this version against the current image, "
             "with a divider you drag."))
@@ -1007,7 +1007,7 @@ class HistoryImagePreview(QWidget):
             self.tr("Left of the red line: this history version. Right: the current image.  •  "
             "Left-click + drag: move the line  •  "
             "Middle-click + drag, or hold Space + left-click + drag: pan image  •  "
-            "Ctrl+wheel: zoom")
+            "Mouse wheel: zoom")
         )
         help_lbl.setWordWrap(True)
         v.addWidget(help_lbl)

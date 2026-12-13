@@ -69,19 +69,38 @@ def view_native_gesture(event, zoom_by):
     return True
 
 
+def _zoom_at_pointer(obj, event, zoom):
+    view = _scroll_area(obj)
+    if not isinstance(view, QGraphicsView):
+        zoom()
+        return
+    anchor = view.viewport().mapFromGlobal(obj.mapToGlobal(event.position().toPoint()))
+    before = view.mapToScene(anchor)
+    zoom()
+    shift = view.mapFromScene(before) - anchor
+    horizontal = view.horizontalScrollBar()
+    vertical = view.verticalScrollBar()
+    horizontal.setValue(horizontal.value() + shift.x())
+    vertical.setValue(vertical.value() + shift.y())
+
+
 def handle_preview_gesture(bar, obj, event):
-    """Consume touchpad navigation before legacy wheel handlers can zoom."""
+    """Route wheel and touchpad input for a shared preview."""
     if event.type() == QEvent.Type.Wheel:
-        if not pan_touchpad(obj, event):
-            if event.angleDelta().isNull():
-                event.accept()
-                return True
-            return False
-        bar._activate()
-        if callable(getattr(obj, 'pan_by', None)) and not event.pixelDelta().isNull():
-            bar._fit_mode = False
-        # Even at a boundary, do not propagate the gesture to a parent that
-        # interprets wheel events as zoom. Deltas already reflect natural scroll.
+        if pan_touchpad(obj, event):
+            bar._activate()
+            if callable(getattr(obj, 'pan_by', None)) and not event.pixelDelta().isNull():
+                bar._fit_mode = False
+        else:
+            delta = event.angleDelta().y()
+            if delta:
+                bar.refresh()
+                action = bar.actions_by_name['in' if delta > 0 else 'out']
+                if action.isEnabled():
+                    if len(bar._viewports) == 1:
+                        _zoom_at_pointer(obj, event, action.trigger)
+                    else:
+                        action.trigger()
         event.accept()
         return True
     if event.type() != QEvent.Type.NativeGesture:
@@ -106,16 +125,8 @@ def handle_preview_gesture(bar, obj, event):
             if callable(getattr(target, 'zoom_by', None)):
                 bar._pinch_zoom = target.zoom_by
         if bar._pinch_zoom is not None:
-            area = _scroll_area(obj)
-            anchor = obj.mapTo(area.viewport(), event.position().toPoint()) if (
-                isinstance(area, QGraphicsView)) else None
-            before = area.mapToScene(anchor) if anchor is not None else None
-            bar._run(lambda: bar._pinch_zoom(factor), False)
-            if before is not None:
-                shift = area.mapFromScene(before) - anchor
-                horizontal, vertical = area.horizontalScrollBar(), area.verticalScrollBar()
-                horizontal.setValue(horizontal.value() + shift.x())
-                vertical.setValue(vertical.value() + shift.y())
+            _zoom_at_pointer(obj, event,
+                             lambda: bar._run(lambda: bar._pinch_zoom(factor), False))
         else:
             # Keep existing rendering/resolution transitions and zoom limits.
             # Renderers without a continuous adapter use their normal buttons.

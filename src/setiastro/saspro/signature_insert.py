@@ -1056,7 +1056,7 @@ class SignatureInsertDialogPro(QDialog):
         lbl_canvas = QLabel(self.tr(
             "On the image: drag an overlay to move it (text: drag its edge; click inside to "
             "type). Drag the blue dot to resize and rotate. Right-click an overlay to snap it to "
-            "a corner, an edge or the center. Drag empty space to pan; Ctrl+wheel zooms."))
+            "a corner, an edge or the center. Drag empty space to pan; Use the mouse wheel to zoom."))
         lbl_canvas.setWordWrap(True)
         soft_text(lbl_canvas)
         g.addWidget(lbl_canvas, 3, 0, 1, 2)
@@ -1254,7 +1254,7 @@ class SignatureInsertDialogPro(QDialog):
         self.view.viewport().installEventFilter(self)
         self.view.setToolTip(self.tr(
             "Drag an overlay to move it, or empty space to pan. Blue dot: resize and rotate. "
-            "Right-click an overlay: snap to a position. Ctrl+wheel: zoom."))
+            "Right-click an overlay: snap to a position. Mouse wheel: zoom."))
 
         self.zoom_bar = PreviewZoomBar.insert(
             self,

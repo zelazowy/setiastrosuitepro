@@ -164,7 +164,7 @@ class MorphologyDialogPro(QDialog):
         self.scene = QGraphicsScene(self)
         self.view  = ZoomableGraphicsView(self.scene)
         self.view.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.view.setToolTip(self.tr("Live preview. Drag to pan; Ctrl+wheel to zoom at the cursor."))
+        self.view.setToolTip(self.tr("Live preview. Drag to pan; mouse wheel to zoom."))
         self.pix   = QGraphicsPixmapItem()
         self.scene.addItem(self.pix)
         v.addWidget(self.view, 1)
@@ -230,7 +230,6 @@ class MorphologyDialogPro(QDialog):
             zoom_in=self.view.zoom_in,
             fit=lambda: self.view.fit_to_item(self.pix),
             scale=lambda: abs(self.view.transform().m11()),
-            ctrl_wheel=True,
         )
 
     def _debounce(self): self._timer.start(200)

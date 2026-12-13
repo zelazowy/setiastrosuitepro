@@ -393,7 +393,7 @@ class WaveScaleHDRDialogPro(QDialog):
         self.scene = QGraphicsScene(self)
         self.view  = ZoomableGraphicsView(self.scene, self)
         self.view.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.view.setToolTip(self.tr("Drag to pan; Ctrl+wheel to zoom at the cursor."))
+        self.view.setToolTip(self.tr("Drag to pan; mouse wheel to zoom."))
         self.pix   = QGraphicsPixmapItem()
         self.scene.addItem(self.pix)
 
@@ -611,7 +611,6 @@ class WaveScaleHDRDialogPro(QDialog):
             zoom_in=self.view.zoom_in,
             fit=lambda: self.view.fit_item(self.pix),
             scale=lambda: abs(self.view.transform().m11()),
-            ctrl_wheel=True,
         )
 
     def apply_preset(self, p: dict):

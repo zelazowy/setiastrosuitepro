@@ -4213,8 +4213,7 @@ class _SimplePickDialog(QDialog):
 
         hint = QLabel(self.tr(
             "Left-click the center of the comet's nucleus on the image; a green circle "
-            "marks the spot (click again to move it), then click OK. Ctrl+wheel (Cmd+wheel "
-            "on a Mac) zooms at the cursor; the wheel alone scrolls."))
+            "marks the spot (click again to move it), then click OK. Use the mouse wheel to zoom at the cursor."))
         hint.setWordWrap(True)
         soft_text(hint)
         v.addWidget(hint)

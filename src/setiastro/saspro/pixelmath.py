@@ -1562,7 +1562,6 @@ class PixelMathDialogPro(QDialog):
             zoom_in=lambda: self._zoom_by(1.25),
             fit=self._fit_to_view,
             scale=lambda: abs(self.preview_view.transform().m11()),
-            ctrl_wheel=True,
         )
         # Reset covers Output and expression Mode. Left alone: the typed
         # expressions (user input), favourites, the example picker and the
