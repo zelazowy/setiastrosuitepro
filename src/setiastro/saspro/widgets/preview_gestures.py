@@ -109,13 +109,6 @@ class MiddleButtonPan(QObject):
 
 def pan_touchpad(widget, event):
     """Handle two-finger scrolling without invoking any zoom handlers."""
-    # Cocoa supplies pixel deltas even for discrete mouse wheels. Precise
-    # scrolling is marked as system-synthesized, with phases when available.
-    if (sys.platform == 'darwin'
-            and event.phase() == Qt.ScrollPhase.NoScrollPhase
-            and event.source() == Qt.MouseEventSource.MouseEventNotSynthesized
-            and not event.pixelDelta().isNull()):
-        return False
     device = event.device()
     phased = event.phase() != Qt.ScrollPhase.NoScrollPhase
     pixels = not event.pixelDelta().isNull()
