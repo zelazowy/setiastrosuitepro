@@ -52,16 +52,18 @@ class ZoomableGraphicsView(QGraphicsView):
     
     def wheelEvent(self, event: QWheelEvent):
         """Zoom with the mouse wheel and pan with the touchpad."""
-        from .preview_gestures import pan_touchpad
+        from .preview_gestures import is_image_zoom_wheel, pan_touchpad
         if pan_touchpad(self, event):
             return
         delta = event.angleDelta().y()
-        if delta:
+        if is_image_zoom_wheel(event):
             self._apply_zoom(
                 up=(delta > 0),
                 anchor=QGraphicsView.ViewportAnchor.AnchorUnderMouse,
             )
-        event.accept()
+            event.accept()
+        else:
+            super().wheelEvent(event)
 
     def _apply_zoom(self, up: bool, anchor: QGraphicsView.ViewportAnchor | None = None):
         """Apply zoom in/out with optional anchor point."""

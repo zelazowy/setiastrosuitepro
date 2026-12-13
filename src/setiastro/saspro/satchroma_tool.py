@@ -258,13 +258,13 @@ class _SplitPreviewWidget(QWidget):
         if dy == 0:
             return
         factor = 1.15 if dy > 0 else 1.0 / 1.15
-        self.zoom_by(factor, ev.position().toPoint())
+        self.zoom_by(factor, ev.position().toPoint(), minimum=0.05, maximum=32.0)
         ev.accept()
 
-    def zoom_by(self, factor, pos=None):
+    def zoom_by(self, factor, pos=None, *, minimum=1e-6, maximum=128.0):
         """Zoom around a viewport point, defaulting to its center."""
         old_zoom = self._zoom
-        self._zoom = zoom_step(self._zoom, factor, 1e-6, 128.0)
+        self._zoom = zoom_step(self._zoom, factor, minimum, maximum)
         self._fit_mode = False
         if pos is None:
             pos = self.rect().center()

@@ -26228,6 +26228,10 @@ separator between them.</source>
 fremu zilizorundikwa, tarehe, kamera, ...), kwa mpangilio upi, na
 kitenganishi kati yao.</translation>
     </message>
+    <message>
+      <source>SASpro has the CPU version of PyTorch, which can't use your graphics card. It is replaced when SASpro restarts: the CPU version is removed as SASpro starts, then the GPU version (about 2.5 GB) installs in the background. Restart SASpro once more when that finishes.</source>
+      <translation>SASpro ina toleo la CPU la PyTorch, ambalo haliwezi kutumia kadi yako ya michoro. Linabadilishwa SASpro inapoanzishwa upya: toleo la CPU linaondolewa SASpro inapoanza, kisha toleo la GPU (takriban GB 2.5) linasakinishwa chinichini. Anzisha upya SASpro mara moja zaidi hilo likikamilika.</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutButton</name>
@@ -36776,6 +36780,22 @@ Imezimwa: uendeshaji huanza mara moja. Ukurasa wa Pipeline bado huviorodhesha.</
       <source>The red subs are flagged. Flag (F) or remove the subs you don't want, then click here: with nothing selected every unflagged sub goes back, or select the ones to send. For each filter you send, the subs sent are the ones stacked and the rest leave the Stacking Suite's lists (files untouched). Sending only red subs just adds them. Then run the stack again.</source>
       <translation>Subs nyekundu zimewekewa alama. Wekea alama (F) au ondoa subs usizotaka, kisha bofya hapa: bila uteuzi, kila sub isiyo na alama inarudi, au chagua za kutuma. Kwa kila kichujio unachotuma, subs zilizotumwa ndizo zinazofanyiwa stack na zilizobaki zinaondoka kwenye orodha za Stacking Suite (faili haziguswi). Kutuma subs nyekundu pekee kunaziongeza tu. Kisha endesha stack tena.</translation>
     </message>
+    <message>
+      <source>Each group's Dark and Flat rows on the Lights tab show why (size, or filter for flats), and can give a group a master by hand. Pick None there to calibrate a group without one and not be asked again.</source>
+      <translation>Safu za Dark na Flat za kila kikundi kwenye kichupo cha Lights huonyesha sababu (ukubwa, au kichujio kwa flats), na zinaweza kukipa kikundi master kwa mkono. Chagua Hakuna hapo ili kufanya calibration ya kikundi bila master na usiulizwe tena.</translation>
+    </message>
+    <message>
+      <source>Continue Without Them</source>
+      <translation>Endelea Bila Hizo</translation>
+    </message>
+    <message>
+      <source>These groups are calibrated without the missing master; cosmetic correction and the other steps still run. The log lists each frame's masters.</source>
+      <translation>Vikundi hivi hufanyiwa calibration bila master inayokosekana; Cosmetic Correction na hatua nyingine bado huendeshwa. Log huorodhesha masters za kila fremu.</translation>
+    </message>
+    <message>
+      <source>{0} light group(s) have no matching master: masters are loaded, but none fits them. They will be calibrated without one.</source>
+      <translation>Kikundi {0} cha light hakina master inayolingana: masters zimepakiwa, lakini hakuna inayovifaa. Vitafanyiwa calibration bila master.</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -46249,6 +46269,18 @@ Endelea?</translation>
       <source>Points SASpro at the new folder and leaves the files in the old one, unused. Blind solving needs layers built in the new folder.</source>
       <translation>Huelekeza SASpro kwenye folda mpya na huacha faili kwenye ya zamani, bila kutumika. Blind solving inahitaji tabaka zilizojengwa kwenye folda mpya.</translation>
     </message>
+    <message>
+      <source>Rebuild These</source>
+      <translation>Jenga Hizi Upya</translation>
+    </message>
+    <message>
+      <source>Rebuilds the layers marked ⚠ from the Gaia catalog already on this computer. Nothing is downloaded.</source>
+      <translation>Hujenga upya tabaka zilizowekwa alama ⚠ kutoka katalogi ya Gaia ambayo tayari iko kwenye kompyuta hii. Hakuna kinachopakuliwa.</translation>
+    </message>
+    <message>
+      <source>⚠  {0} built layer(s) come from Gaia {1}, but the installed catalog is now Gaia {2}. Rebuild them so blind solves use it.</source>
+      <translation>⚠  Tabaka zilizojengwa kutoka Gaia {1}: {0}. Katalogi iliyosakinishwa sasa ni Gaia {2}. Zijenge upya ili blind solves zitumie katalogi hiyo.</translation>
+    </message>
   </context>
   <context>
     <name>BlinkKeepersDialog</name>
@@ -54715,6 +54747,154 @@ Inafaa kuweka faili kubwa nje ya diski ya mfumo wako.</translation>
       <source>No spectrum found within {0:.0f}" of {1}. Try RA/Dec mode or source_id directly. Note: stars brighter than G 4 are not in the Gaia DR4 XP library.</source>
       <translation>Hakuna spectrum iliyopatikana ndani ya {0:.0f}" ya {1}. Jaribu hali ya RA/Dec au source_id moja kwa moja. Kumbuka: nyota angavu zaidi ya G 4 hazimo kwenye maktaba ya Gaia DR4 XP.</translation>
     </message>
+    <message>
+      <source>Download in Browser</source>
+      <translation>Pakua kwenye Kivinjari</translation>
+    </message>
+    <message>
+      <source>Links to the files still needed:</source>
+      <translation>Viungo vya faili ambazo bado zinahitajika:</translation>
+    </message>
+    <message>
+      <source>Try Again</source>
+      <translation>Jaribu Tena</translation>
+    </message>
+    <message>
+      <source>Later</source>
+      <translation>Baadaye</translation>
+    </message>
+    <message>
+      <source>Some layers were built from an older Gaia release than the catalog now installed. Open this tab to rebuild them.</source>
+      <translation>Baadhi ya tabaka zilijengwa kutoka toleo la Gaia la zamani kuliko lile la katalogi iliyosakinishwa sasa. Fungua kichupo hiki ili kuzijenga upya.</translation>
+    </message>
+    <message>
+      <source>Not a File for This Group</source>
+      <translation>Si Faili ya Kundi Hili</translation>
+    </message>
+    <message>
+      <source>SASpro couldn't look up the address of the download server ({0}). Your internet connection may be fine: something on this computer or network is blocking or failing that one lookup.
+
+Things to try:
+•  Download in Browser, below. Browsers often look addresses up their own way, so they can work when SASpro can't.
+•  Turn off a VPN, a Pi-hole or router filter, or an antivirus "web protection" feature, then click Try Again.
+•  Set this computer's DNS server to 1.1.1.1 or 8.8.8.8.</source>
+      <translation>SASpro haikuweza kupata anwani ya seva ya upakuaji ({0}). Muunganisho wako wa intaneti unaweza kuwa sawa: kitu kwenye kompyuta hii au kwenye mtandao kinazuia utafutaji huo mmoja, au kuufanya ushindwe.
+
+Mambo ya kujaribu:
+•  Bofya "Pakua kwenye Kivinjari" hapa chini. Mara nyingi vivinjari hutafuta anwani kwa njia yao wenyewe, kwa hivyo vinaweza kufanya kazi pale SASpro inaposhindwa.
+•  Zima VPN, Pi-hole au kichujio cha router, au kipengele cha "ulinzi wa wavuti" cha antivirus yako, kisha bofya "Jaribu Tena".
+•  Weka seva ya DNS ya kompyuta hii kuwa 1.1.1.1 au 8.8.8.8.</translation>
+    </message>
+    <message>
+      <source>The connection to the download server ({0}) was refused before it got there. The server itself is up: something on this computer or network turned the connection away.
+
+Things to try:
+•  Download in Browser, below. If your browser can download the file, the block is on SASpro only: allow SASpro through your firewall or antivirus.
+•  Turn off a VPN or proxy, then click Try Again.</source>
+      <translation>Muunganisho kwenye seva ya upakuaji ({0}) ulikataliwa kabla haujafika huko. Seva yenyewe inafanya kazi: kitu kwenye kompyuta hii au kwenye mtandao kiliukataa muunganisho.
+
+Mambo ya kujaribu:
+•  Bofya "Pakua kwenye Kivinjari" hapa chini. Ikiwa kivinjari chako kinaweza kupakua faili, kizuizi kiko kwa SASpro pekee: iruhusu SASpro kupitia firewall au antivirus yako.
+•  Zima VPN au proxy, kisha bofya "Jaribu Tena".</translation>
+    </message>
+    <message>
+      <source>The download server ({0}) stopped answering. Either the internet connection dropped, or something between this computer and the server is quietly blocking it.
+
+Things to try:
+•  Check the internet connection, then click Try Again. A part-downloaded file carries on where it stopped.
+•  Download in Browser, below. If your browser can download the file, allow SASpro through your firewall or antivirus.
+•  Turn off a VPN, or try another network, such as a phone hotspot.</source>
+      <translation>Seva ya upakuaji ({0}) iliacha kujibu. Ama muunganisho wa intaneti ulikatika, au kitu kilicho kati ya kompyuta hii na seva kinauzuia kimyakimya.
+
+Mambo ya kujaribu:
+•  Kagua muunganisho wa intaneti, kisha bofya "Jaribu Tena". Faili iliyopakuliwa kwa sehemu huendelea pale ilipoishia.
+•  Bofya "Pakua kwenye Kivinjari" hapa chini. Ikiwa kivinjari chako kinaweza kupakua faili, iruhusu SASpro kupitia firewall au antivirus yako.
+•  Zima VPN, au jaribu mtandao mwingine, kama hotspot ya simu.</translation>
+    </message>
+    <message>
+      <source>This computer can't reach the internet right now ({0} is out of reach). Check the network connection, then click Try Again.</source>
+      <translation>Kompyuta hii haiwezi kufikia intaneti kwa sasa ({0} haifikiki). Kagua muunganisho wa mtandao, kisha bofya "Jaribu Tena".</translation>
+    </message>
+    <message>
+      <source>The download server answered with an error (HTTP {0}). That is on the server's side, not yours, and usually passes. Try again in a while; if it keeps happening, let SetiAstro know at www.setiastro.com.</source>
+      <translation>Seva ya upakuaji ilijibu kwa hitilafu (HTTP {0}). Tatizo liko upande wa seva, si upande wako, na kwa kawaida huisha lenyewe. Jaribu tena baada ya muda; likiendelea kutokea, mjulishe SetiAstro kupitia www.setiastro.com.</translation>
+    </message>
+    <message>
+      <source>There isn't enough free space for this file in the library folder ({0}). Free some space, or use Change Location to move the library to a drive with more room, then click Try Again.</source>
+      <translation>Hakuna nafasi ya kutosha iliyo wazi kwa faili hii kwenye folda ya maktaba ({0}). Achilia nafasi kiasi, au tumia "Badilisha Mahali…" kuhamisha maktaba hadi diski yenye nafasi zaidi, kisha bofya "Jaribu Tena".</translation>
+    </message>
+    <message>
+      <source>SASpro can't write to the library folder ({0}). Check that the drive is connected, or use Change Location to pick a folder you can write to, then click Try Again.</source>
+      <translation>SASpro haiwezi kuandika kwenye folda ya maktaba ({0}). Hakikisha kwamba diski imeunganishwa, au tumia "Badilisha Mahali…" kuchagua folda unayoweza kuandika ndani yake, kisha bofya "Jaribu Tena".</translation>
+    </message>
+    <message>
+      <source>Error:</source>
+      <translation>Hitilafu:</translation>
+    </message>
+    <message>
+      <source>Your browser is downloading {0}. When it has finished, click Use Files You Have… and pick the file: SASpro checks it and copies it into the library.</source>
+      <translation>Kivinjari chako kinapakua {0}. Kikimaliza, bofya "Tumia Faili Ulizonazo…" na uchague faili: SASpro huikagua na kuinakili kwenye maktaba.</translation>
+    </message>
+    <message>
+      <source>SASpro couldn't open a web browser, so the link is copied instead. Paste it into a browser to download {0}, then click Use Files You Have… and pick the file.</source>
+      <translation>SASpro haikuweza kufungua kivinjari cha wavuti, kwa hivyo kiungo kimenakiliwa badala yake. Kibandike kwenye kivinjari ili kupakua {0}, kisha bofya "Tumia Faili Ulizonazo…" na uchague faili.</translation>
+    </message>
+    <message>
+      <source>Your blind-solve index ({0} layer(s)) was built from Gaia {1}. Rebuild it from the Gaia {2} catalog now installed?</source>
+      <translation>Blind Solve Index yako (idadi ya tabaka: {0}) ilijengwa kutoka Gaia {1}. Ijenge upya kutoka katalogi ya Gaia {2} iliyosakinishwa sasa?</translation>
+    </message>
+    <message>
+      <source>Rebuild Index</source>
+      <translation>Jenga Index Upya</translation>
+    </message>
+    <message>
+      <source>Opens the Blind Solve Index tab and rebuilds those layers from the Gaia data on this computer. Nothing is downloaded.</source>
+      <translation>Hufungua kichupo cha "Blind Solve Index" na hujenga upya tabaka hizo kutoka data ya Gaia iliyo kwenye kompyuta hii. Hakuna kinachopakuliwa.</translation>
+    </message>
+    <message>
+      <source>Can't Use This File</source>
+      <translation>Faili Hii Haiwezi Kutumika</translation>
+    </message>
+    <message>
+      <source>Proxy:</source>
+      <translation>Proxy:</translation>
+    </message>
+    <message>
+      <source>This group needs {0} more file(s). Try Again downloads them, or get each one the same way: Show details lists the links.</source>
+      <translation>Kundi hili linahitaji faili {0} zaidi. "Jaribu Tena" huzipakua, au pata kila moja kwa njia ileile: "Onyesha maelezo" huorodhesha viungo.</translation>
+    </message>
+    <message>
+      <source>{0} isn't one of the files {1} needs. It needs:
+
+{2}</source>
+      <translation>{0} si mojawapo ya faili ambazo {1} inahitaji. Faili zinazohitajika:
+
+{2}</translation>
+    </message>
+    <message>
+      <source>Opens {0} in your web browser. When it has finished, pick it with Use Files You Have…</source>
+      <translation>Hufungua {0} kwenye kivinjari chako cha wavuti. Upakuaji ukikamilika, ichague kwa kitufe cha Tumia Faili Ulizonazo…</translation>
+    </message>
+    <message>
+      <source>{0} is from Gaia {1}, but {2} now needs Gaia {3}. Download the new file instead.</source>
+      <translation>{0} ni ya Gaia {1}, lakini {2} sasa inahitaji Gaia {3}. Pakua faili mpya badala yake.</translation>
+    </message>
+    <message>
+      <source>{0} didn't download.</source>
+      <translation>{0} haikupakuliwa.</translation>
+    </message>
+    <message>
+      <source>SASpro sends downloads through a proxy ({0}), set by an HTTPS_PROXY variable or the system's proxy settings. If that proxy isn't running, every download fails this way: remove the setting or start the proxy, then restart SASpro.</source>
+      <translation>SASpro hupitisha upakuaji kupitia proxy ({0}), iliyowekwa na kigezo cha mazingira HTTPS_PROXY au mipangilio ya proxy ya mfumo. Ikiwa proxy hiyo haifanyi kazi, kila upakuaji hushindwa kwa njia hii: ondoa mpangilio huo au washa proxy, kisha anzisha SASpro upya.</translation>
+    </message>
+    <message>
+      <source>{0} of {1} files finished before this one failed; Try Again skips them.</source>
+      <translation>Faili zilizokamilika kabla ya hii kushindwa: {0} kati ya {1}; "Jaribu Tena" huziruka.</translation>
+    </message>
+    <message>
+      <source>{0} can't be used: {1}</source>
+      <translation>{0} haiwezi kutumika: {1}</translation>
+    </message>
   </context>
   <context>
     <name>GraXpert</name>
@@ -62813,6 +62993,28 @@ Acha tupu ili kusiwe na kichujio.</translation>
     <message>
       <source>{0} mosaics ready, one per filter ({1}) — {2}×{3}, all on one canvas</source>
       <translation>Mosaic {0} ziko tayari, moja kwa kila kichujio ({1}) — {2}×{3}, zote kwenye turubai moja</translation>
+    </message>
+    <message>
+      <source>Watch it build</source>
+      <translation>Tazama ikijengwa</translation>
+    </message>
+    <message>
+      <source>Shows each panel going into the mosaic on the map at the right as it
+is placed and blended, so you can watch the mosaic come together.
+Adds about half a second per panel. Off: the map shows the mosaic
+when it is finished.</source>
+      <translation>Huonyesha kila paneli ikiingia kwenye mosaic, kwenye ramani ya kulia, inapowekwa
+na kuchanganywa, ili uone mosaic ikikamilika hatua kwa hatua.
+Huongeza takriban nusu sekunde kwa kila paneli. Imezimwa: ramani huonyesha mosaic
+ikishakamilika.</translation>
+    </message>
+    <message>
+      <source>Building: panel {0} of {1} — {2}</source>
+      <translation>Inajenga: paneli {0} kati ya {1} — {2}</translation>
+    </message>
+    <message>
+      <source>&lt;b&gt;Building…&lt;/b&gt;</source>
+      <translation>&lt;b&gt;Inajenga…&lt;/b&gt;</translation>
     </message>
   </context>
   <context>
@@ -78604,6 +78806,14 @@ Asante kwa kuwa sehemu ya safari hii. Anga safi.</translation>
       <source>Stop this reminder for good. Help &gt; Welcome and Setup still has every step.</source>
       <translation>Simamisha kikumbusho hiki kabisa. Msaada &gt; Karibu na Usanidi bado ina kila hatua.</translation>
     </message>
+    <message>
+      <source>Ready to switch to your graphics card</source>
+      <translation>Iko tayari kuhamia kadi yako ya michoro</translation>
+    </message>
+    <message>
+      <source>Restart SASpro. The CPU version of PyTorch is removed as SASpro starts, then the GPU version (about 2.5 GB) installs in the background.</source>
+      <translation>Anzisha upya SASpro. Toleo la CPU la PyTorch linaondolewa SASpro inapoanza, kisha toleo la GPU (takriban GB 2.5) linasakinishwa chinichini.</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutCanvas</name>
@@ -85445,6 +85655,54 @@ Faili asili za light zinafutwa, pamoja na nakala zilizosawazishwa za SASpro. Hai
       <source>These files could not be read:</source>
       <translation>Faili hizi hazikuweza kusomwa:</translation>
     </message>
+    <message>
+      <source>Loading the Moon reference maps</source>
+      <translation>Inapakia ramani za marejeleo za Mwezi</translation>
+    </message>
+    <message>
+      <source>Downloading the Moon reference maps</source>
+      <translation>Inapakua ramani za marejeleo za Mwezi</translation>
+    </message>
+    <message>
+      <source>The Moon reference maps could not be loaded ({0}), so the tiles were matched by their overlaps alone.</source>
+      <translation>Ramani za marejeleo za Mwezi hazikuweza kupakiwa ({0}), kwa hiyo vigae vililinganishwa kwa mwingiliano wao pekee.</translation>
+    </message>
+    <message>
+      <source>at the anchor's scale it would be too large, or it shows nothing</source>
+      <translation>kwa kipimo cha nanga kingekuwa kikubwa mno, au hakionyeshi chochote</translation>
+    </message>
+    <message>
+      <source>Measuring seams</source>
+      <translation>Inapima mishono</translation>
+    </message>
+    <message>
+      <source>Reprojecting tiles</source>
+      <translation>Inaprojekti upya vigae</translation>
+    </message>
+    <message>
+      <source>Solving tiles with the Lunar Solver</source>
+      <translation>Inatatua vigae kwa Lunar Solver</translation>
+    </message>
+    <message>
+      <source>Solving tiles with the Lunar Solver (second try)</source>
+      <translation>Inatatua vigae kwa Lunar Solver (jaribio la pili)</translation>
+    </message>
+    <message>
+      <source>The Lunar Solver could not solve any tile, so the tiles were matched by their overlaps alone.</source>
+      <translation>Lunar Solver haikuweza kutatua kigae chochote, kwa hiyo vigae vililinganishwa kwa mwingiliano wao pekee.</translation>
+    </message>
+    <message>
+      <source>Fitting unsolved tiles by their overlap</source>
+      <translation>Inapachika vigae visivyotatuliwa kwa mwingiliano wao</translation>
+    </message>
+    <message>
+      <source>Fewer than two tiles could be lunar-solved and fitted, so the tiles were matched by their overlaps alone.</source>
+      <translation>Vigae chini ya viwili viliweza kutatuliwa kwa utatuzi wa Mwezi na kupachikwa, kwa hiyo vigae vililinganishwa kwa mwingiliano wao pekee.</translation>
+    </message>
+    <message>
+      <source>no reliable overlap with a fitted tile</source>
+      <translation>hakuna mwingiliano unaoaminika na kigae kilichopachikwa</translation>
+    </message>
   </context>
   <context>
     <name>SurfaceMosaicDialog</name>
@@ -85899,6 +86157,78 @@ Hii kwa kawaida inamaanisha kuingiliana kidogo mno au muundo mdogo mno (seeing m
     <message>
       <source>Keep This Mosaic</source>
       <translation>Baki na Mosaic Hii</translation>
+    </message>
+    <message>
+      <source>Built from the overlaps</source>
+      <translation>Imejengwa kutokana na mwingiliano</translation>
+    </message>
+    <message>
+      <source>Some tiles are turned</source>
+      <translation>Baadhi ya vigae vimezungushwa</translation>
+    </message>
+    <message>
+      <source>Fewer than two tiles could be placed together, so no mosaic was produced.</source>
+      <translation>Vigae chini ya viwili viliweza kuwekwa pamoja, kwa hiyo hakuna mosaic iliyotengenezwa.</translation>
+    </message>
+    <message>
+      <source>These tiles are turned against the anchor (the first ticked tile). With Solve rotation off they could only be pasted unturned, which would be wrong, so they were left out:
+
+{0}</source>
+      <translation>Vigae hivi vimezungushwa ukilinganisha na nanga (kigae cha kwanza kilichowekwa alama). “Tatua mzunguko” ikiwa imezimwa, vingeweza tu kubandikwa bila kuzungushwa, jambo ambalo lingekuwa kosa, kwa hiyo viliachwa nje:
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Turns on Solve rotation, which places turned tiles, then builds the mosaic again in a new view.</source>
+      <translation>Huwasha “Tatua mzunguko”, ambayo huweka vigae vilivyozungushwa, kisha hujenga mosaic tena katika mwonekano mpya.</translation>
+    </message>
+    <message>
+      <source>Turns on Solve rotation, which places turned tiles, then builds the mosaic again.</source>
+      <translation>Huwasha “Tatua mzunguko”, ambayo huweka vigae vilivyozungushwa, kisha hujenga mosaic tena.</translation>
+    </message>
+    <message>
+      <source>Turn On Solve Rotation and Rebuild</source>
+      <translation>Washa Tatua Mzunguko na Ujenge Upya</translation>
+    </message>
+    <message>
+      <source>Watch it build</source>
+      <translation>Tazama ikijengwa</translation>
+    </message>
+    <message>
+      <source>Shows each tile going into the mosaic in the Tile layout panel as it is blended, so you can watch the mosaic come together. Adds about half a second per tile. Off: the panel shows the tile layout when the mosaic is finished.</source>
+      <translation>Huonyesha kila kigae kikiingia kwenye mosaic katika paneli ya Mpangilio wa vigae kinapochanganywa, ili uone mosaic ikikamilika hatua kwa hatua. Huongeza takriban nusu sekunde kwa kila kigae. Imezimwa: paneli huonyesha mpangilio wa vigae mosaic ikishakamilika.</translation>
+    </message>
+    <message>
+      <source>Lunar solve and fit (Lunar Solver)</source>
+      <translation>Utatuzi wa Mwezi na kupachika (Lunar Solver)</translation>
+    </message>
+    <message>
+      <source>Moon only. Works like plate solving in Mosaic Master: the Lunar Solver solves each tile against the Moon's own surface, the tiles are fitted together from their solutions, and the overlaps then fine-tune the seams. Tiles that are rotated, mirrored, at another scale, from another night, or that overlap no other tile still fit in the right place. A tile the Lunar Solver can't solve is fitted to a solved one by its overlap. Solving takes about 15 seconds per tile when the file has no capture time; with one, the Lunar Solver's observing site is used too. A lunar solution already saved with an image is reused.</source>
+      <translation>Kwa Mwezi pekee. Hufanya kazi kama plate solving katika Mosaic Master: Lunar Solver hutatua kila kigae kwa kulinganisha na uso wenyewe wa Mwezi, vigae hupachikwa pamoja kutokana na suluhisho zao, kisha mwingiliano hurekebisha mishono kwa usahihi. Vigae vilivyozungushwa, vilivyogeuzwa kama kioo, vya kipimo kingine, vya usiku mwingine, au visivyoingiliana na kigae kingine chochote bado hupachikwa mahali sahihi. Kigae ambacho Lunar Solver haiwezi kukitatua hupachikwa kwenye kigae kilichotatuliwa kupitia mwingiliano wake. Kutatua huchukua takriban sekunde 15 kwa kila kigae faili lisipokuwa na muda wa kunasa; likiwa nao, mahali pa uchunguzi pa Lunar Solver hutumika pia. Suluhisho la Mwezi lililokwisha hifadhiwa pamoja na picha hutumika tena.</translation>
+    </message>
+    <message>
+      <source>Mosaic opened. Lunar-solved: {0}; fitted by their overlap: {1}.</source>
+      <translation>Mosaic imefunguliwa. Vilivyotatuliwa kwa utatuzi wa Mwezi: {0}; vilivyopachikwa kwa mwingiliano: {1}.</translation>
+    </message>
+    <message>
+      <source>Mosaic opened: all {0} tiles lunar-solved and fitted.</source>
+      <translation>Mosaic imefunguliwa: vigae vyote {0} vimetatuliwa kwa utatuzi wa Mwezi na kupachikwa.</translation>
+    </message>
+    <message>
+      <source>Some tiles could not be fitted</source>
+      <translation>Baadhi ya vigae havikuweza kupachikwa</translation>
+    </message>
+    <message>
+      <source>These tiles could not be fitted by the lunar solve, and no overlap tied them to a fitted tile, so they were left out of the mosaic:
+
+{0}</source>
+      <translation>Vigae hivi havikuweza kupachikwa kwa utatuzi wa Mwezi, na hakuna mwingiliano uliovifunga na kigae kilichopachikwa, kwa hiyo viliachwa nje ya mosaic:
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Lunar solve and fit is turned off: it could not fit these tiles.</source>
+      <translation>“Utatuzi wa Mwezi na kupachika” huzimwa: haikuweza kupachika vigae hivi.</translation>
     </message>
   </context>
   <context>
@@ -88339,6 +88669,10 @@ Hakuna kinachokatwa; nyeupe inabaki nyeupe.</translation>
     <message>
       <source>tile {0}</source>
       <translation>kigae {0}</translation>
+    </message>
+    <message>
+      <source>Building — tile {0} of {1}: {2}</source>
+      <translation>Inajenga — kigae {0} kati ya {1}: {2}</translation>
     </message>
   </context>
   <context>
@@ -95035,6 +95369,14 @@ RC-Astro hukubali seti moja au nyingine, si zote mbili.</translation>
     <message>
       <source>Delete this layer's file to free disk space. You can rebuild it at any time.</source>
       <translation>Futa faili ya tabaka hili ili kuachilia nafasi ya diski. Unaweza kulijenga upya wakati wowote.</translation>
+    </message>
+    <message>
+      <source>⚠  Rebuilt, but the old layer file is still in use, so blind solves keep using it for now. Close any other SASpro window, or restart SASpro, to switch to the new one.</source>
+      <translation>⚠  Imejengwa upya, lakini faili ya zamani ya tabaka bado inatumika, kwa hivyo blind solves huendelea kuitumia kwa sasa. Funga dirisha lingine lolote la SASpro, au anzisha SASpro upya, ili kuhamia faili mpya.</translation>
+    </message>
+    <message>
+      <source>⚠  Built from Gaia {0}; the installed catalog is now Gaia {1}. Rebuild this layer to use it.</source>
+      <translation>⚠  Imejengwa kutoka Gaia {0}; katalogi iliyosakinishwa sasa ni Gaia {1}. Jenga upya tabaka hili ili kuitumia.</translation>
     </message>
   </context>
   <context>
@@ -104712,6 +105054,29 @@ Wekea halo alama, acha wasifu wa radial utulie, na usogeze kitelezi cha toni za 
     <message>
       <source>Comparing {0} (left) with {1} (right).</source>
       <translation>Inalinganisha {0} (kushoto) na {1} (kulia).</translation>
+    </message>
+  </context>
+  <context>
+    <name>AccelInstaller</name>
+    <message>
+      <source>Your NVIDIA card ({0}) was found, but its driver isn't running, so SASpro can't set up the GPU version of PyTorch. Nothing was changed.
+
+nvidia-smi says: {1}
+
+Install or repair the NVIDIA driver (on Ubuntu: sudo ubuntu-drivers install), restart the computer, and check that nvidia-smi in a terminal lists your card. Then run Install/Repair again.
+
+To run on the CPU instead, open Settings &gt; Preferences, set Preference under Acceleration to CPU only, and run Install/Repair.</source>
+      <translation>Kadi yako ya NVIDIA ({0}) imepatikana, lakini kiendeshi chake hakifanyi kazi, kwa hiyo SASpro haiwezi kusanidi toleo la GPU la PyTorch. Hakuna kilichobadilishwa.
+
+nvidia-smi inasema: {1}
+
+Sakinisha au rekebisha kiendeshi cha NVIDIA (kwenye Ubuntu: sudo ubuntu-drivers install), anzisha upya kompyuta, na uhakikishe kwamba nvidia-smi kwenye terminal inaonyesha kadi yako. Kisha endesha Sakinisha/Rekebisha tena.
+
+Ili kutumia CPU badala yake, fungua Mipangilio &gt; Mapendeleo, weka Upendeleo chini ya Uharakishaji kuwa CPU pekee, kisha endesha Sakinisha/Rekebisha.</translation>
+    </message>
+    <message>
+      <source>SASpro already replaced its CPU version of PyTorch once to use your graphics card, but the {0} version couldn't be installed with this graphics driver, so the CPU version is still in place. Update the graphics driver, then run Install/Repair again.</source>
+      <translation>SASpro tayari imebadilisha mara moja toleo lake la CPU la PyTorch ili kutumia kadi yako ya michoro, lakini toleo la {0} halikuweza kusakinishwa kwa kiendeshi hiki cha michoro, kwa hiyo toleo la CPU bado lipo. Sasisha kiendeshi cha michoro, kisha endesha Sakinisha/Rekebisha tena.</translation>
     </message>
   </context>
 </TS>

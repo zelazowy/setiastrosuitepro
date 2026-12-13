@@ -98,7 +98,7 @@ class ImageCompareWindow(QWidget):
             "Left of the red line: Image A. Right: Image B.  •  "
             "Left-drag: move the line  •  "
             "Middle-drag or Space+left-drag: pan  •  "
-            "Ctrl+wheel: zoom"
+            "Mouse wheel: zoom"
         ))
         tip.setWordWrap(True)
         root.addWidget(tip)

@@ -29051,6 +29051,10 @@ separator between them.</source>
 кадри у стеку, дата, камера, ...), у якому порядку, і
 роздільник між ними.</translation>
     </message>
+    <message>
+      <source>SASpro has the CPU version of PyTorch, which can't use your graphics card. It is replaced when SASpro restarts: the CPU version is removed as SASpro starts, then the GPU version (about 2.5 GB) installs in the background. Restart SASpro once more when that finishes.</source>
+      <translation>У SASpro встановлено CPU-версію PyTorch, яка не може використовувати вашу відеокарту. Її буде замінено під час перезапуску SASpro: CPU-версія видаляється під час запуску SASpro, потім GPU-версія (близько 2.5 GB) встановлюється у фоновому режимі. Коли встановлення завершиться, перезапустіть SASpro ще раз.</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutButton</name>
@@ -38036,6 +38040,22 @@ Off: runs start straight away. The Pipeline page still lists them.</source>
       <source>The red subs are flagged. Flag (F) or remove the subs you don't want, then click here: with nothing selected every unflagged sub goes back, or select the ones to send. For each filter you send, the subs sent are the ones stacked and the rest leave the Stacking Suite's lists (files untouched). Sending only red subs just adds them. Then run the stack again.</source>
       <translation>Червоні кадри позначені. Позначте (F) або приберіть непотрібні кадри, потім натисніть тут: без виділення повертаються всі непозначені кадри, або виберіть ті, які треба надіслати. Для кожного надісланого фільтра складаються надіслані кадри, а решта зникає зі списків Stacking Suite (файли не змінюються). Якщо надіслати лише червоні кадри, вони просто додадуться. Потім запустіть складання знову.</translation>
     </message>
+    <message>
+      <source>Each group's Dark and Flat rows on the Lights tab show why (size, or filter for flats), and can give a group a master by hand. Pick None there to calibrate a group without one and not be asked again.</source>
+      <translation>Рядки Dark і Flat кожної групи на вкладці «Лайти» показують причину (розмір або, для флетів, фільтр) і дають змогу призначити групі майстер вручну. Виберіть там «Немає», щоб калібрувати групу без майстра й більше не отримувати цього запитання.</translation>
+    </message>
+    <message>
+      <source>Continue Without Them</source>
+      <translation>Продовжити без них</translation>
+    </message>
+    <message>
+      <source>These groups are calibrated without the missing master; cosmetic correction and the other steps still run. The log lists each frame's masters.</source>
+      <translation>Ці групи калібруються без відсутнього майстра; косметична корекція та інші кроки все одно виконуються. Лог перелічує майстер-кадри кожного кадру.</translation>
+    </message>
+    <message>
+      <source>{0} light group(s) have no matching master: masters are loaded, but none fits them. They will be calibrated without one.</source>
+      <translation>Груп лайтів без відповідного майстра: {0}. Майстер-кадри завантажено, але жоден їм не підходить. Їх буде калібровано без нього.</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -46982,6 +47002,18 @@ Continue?</source>
       <source>Points SASpro at the new folder and leaves the files in the old one, unused. Blind solving needs layers built in the new folder.</source>
       <translation>Перенаправляє SASpro на нову папку й залишає файли в старій невикористаними. Для сліпого вирішення потрібні шари, побудовані в новій папці.</translation>
     </message>
+    <message>
+      <source>Rebuild These</source>
+      <translation>Перебудувати ці</translation>
+    </message>
+    <message>
+      <source>Rebuilds the layers marked ⚠ from the Gaia catalog already on this computer. Nothing is downloaded.</source>
+      <translation>Перебудовує шари, позначені ⚠, з каталогу Gaia, що вже є на цьому комп'ютері. Нічого не завантажується.</translation>
+    </message>
+    <message>
+      <source>⚠  {0} built layer(s) come from Gaia {1}, but the installed catalog is now Gaia {2}. Rebuild them so blind solves use it.</source>
+      <translation>⚠  Шарів, побудованих з Gaia {1}: {0}. Встановлений каталог тепер Gaia {2}; перебудуйте їх, щоб сліпе вирішення використовувало новий каталог.</translation>
+    </message>
   </context>
   <context>
     <name>BlinkKeepersDialog</name>
@@ -55448,6 +55480,154 @@ Useful for keeping large files off your system drive.</source>
       <source>No spectrum found within {0:.0f}" of {1}. Try RA/Dec mode or source_id directly. Note: stars brighter than G 4 are not in the Gaia DR4 XP library.</source>
       <translation>У межах {0:.0f}" від {1} спектр не знайдено. Спробуйте режим RA/Dec або безпосередньо source_id. Примітка: зірок, яскравіших за G 4, немає в бібліотеці Gaia DR4 XP.</translation>
     </message>
+    <message>
+      <source>Download in Browser</source>
+      <translation>Завантажити в браузері</translation>
+    </message>
+    <message>
+      <source>Links to the files still needed:</source>
+      <translation>Посилання на файли, яких ще бракує:</translation>
+    </message>
+    <message>
+      <source>Try Again</source>
+      <translation>Спробувати знову</translation>
+    </message>
+    <message>
+      <source>Later</source>
+      <translation>Пізніше</translation>
+    </message>
+    <message>
+      <source>Some layers were built from an older Gaia release than the catalog now installed. Open this tab to rebuild them.</source>
+      <translation>Деякі шари побудовано зі старішого випуску Gaia, ніж каталог, встановлений зараз. Відкрийте цю вкладку, щоб перебудувати їх.</translation>
+    </message>
+    <message>
+      <source>Not a File for This Group</source>
+      <translation>Це не файл цієї групи</translation>
+    </message>
+    <message>
+      <source>SASpro couldn't look up the address of the download server ({0}). Your internet connection may be fine: something on this computer or network is blocking or failing that one lookup.
+
+Things to try:
+•  Download in Browser, below. Browsers often look addresses up their own way, so they can work when SASpro can't.
+•  Turn off a VPN, a Pi-hole or router filter, or an antivirus "web protection" feature, then click Try Again.
+•  Set this computer's DNS server to 1.1.1.1 or 8.8.8.8.</source>
+      <translation>SASpro не вдалося знайти адресу сервера завантаження ({0}). Ваше інтернет-з'єднання, можливо, працює нормально: щось на цьому комп'ютері чи в мережі блокує або зриває саме цей пошук адреси.
+
+Що можна спробувати:
+•  Кнопка «Завантажити в браузері» нижче. Браузери часто шукають адреси по-своєму, тож можуть спрацювати там, де SASpro не може.
+•  Вимкніть VPN, Pi-hole чи фільтр на роутері або функцію «вебзахист» в антивірусі, потім натисніть «Спробувати знову».
+•  Укажіть для цього комп'ютера DNS-сервер 1.1.1.1 або 8.8.8.8.</translation>
+    </message>
+    <message>
+      <source>The connection to the download server ({0}) was refused before it got there. The server itself is up: something on this computer or network turned the connection away.
+
+Things to try:
+•  Download in Browser, below. If your browser can download the file, the block is on SASpro only: allow SASpro through your firewall or antivirus.
+•  Turn off a VPN or proxy, then click Try Again.</source>
+      <translation>З'єднання з сервером завантаження ({0}) було відхилено ще до того, як воно до нього дійшло. Сам сервер працює: щось на цьому комп'ютері чи в мережі не пропустило з'єднання.
+
+Що можна спробувати:
+•  Кнопка «Завантажити в браузері» нижче. Якщо браузер може завантажити файл, блокується лише SASpro: дозвольте SASpro доступ у брандмауері або антивірусі.
+•  Вимкніть VPN або проксі, потім натисніть «Спробувати знову».</translation>
+    </message>
+    <message>
+      <source>The download server ({0}) stopped answering. Either the internet connection dropped, or something between this computer and the server is quietly blocking it.
+
+Things to try:
+•  Check the internet connection, then click Try Again. A part-downloaded file carries on where it stopped.
+•  Download in Browser, below. If your browser can download the file, allow SASpro through your firewall or antivirus.
+•  Turn off a VPN, or try another network, such as a phone hotspot.</source>
+      <translation>Сервер завантаження ({0}) перестав відповідати. Або обірвалося інтернет-з'єднання, або щось між цим комп'ютером і сервером непомітно його блокує.
+
+Що можна спробувати:
+•  Перевірте інтернет-з'єднання, потім натисніть «Спробувати знову». Частково завантажений файл продовжить завантажуватися з місця зупинки.
+•  Кнопка «Завантажити в браузері» нижче. Якщо браузер може завантажити файл, дозвольте SASpro доступ у брандмауері або антивірусі.
+•  Вимкніть VPN або спробуйте іншу мережу, наприклад точку доступу на телефоні.</translation>
+    </message>
+    <message>
+      <source>This computer can't reach the internet right now ({0} is out of reach). Check the network connection, then click Try Again.</source>
+      <translation>Цей комп'ютер зараз не має доступу до інтернету ({0} недоступний). Перевірте мережеве з'єднання, потім натисніть «Спробувати знову».</translation>
+    </message>
+    <message>
+      <source>The download server answered with an error (HTTP {0}). That is on the server's side, not yours, and usually passes. Try again in a while; if it keeps happening, let SetiAstro know at www.setiastro.com.</source>
+      <translation>Сервер завантаження відповів помилкою (HTTP {0}). Проблема на боці сервера, а не у вас, і зазвичай минає. Спробуйте ще раз трохи згодом; якщо це повторюватиметься, повідомте SetiAstro на www.setiastro.com.</translation>
+    </message>
+    <message>
+      <source>There isn't enough free space for this file in the library folder ({0}). Free some space, or use Change Location to move the library to a drive with more room, then click Try Again.</source>
+      <translation>У папці бібліотеки ({0}) недостатньо вільного місця для цього файлу. Звільніть місце або за допомогою «Змінити розташування» перемістіть бібліотеку на диск, де більше місця, потім натисніть «Спробувати знову».</translation>
+    </message>
+    <message>
+      <source>SASpro can't write to the library folder ({0}). Check that the drive is connected, or use Change Location to pick a folder you can write to, then click Try Again.</source>
+      <translation>SASpro не може записувати в папку бібліотеки ({0}). Перевірте, чи підключено диск, або за допомогою «Змінити розташування» виберіть папку, у яку можна записувати, потім натисніть «Спробувати знову».</translation>
+    </message>
+    <message>
+      <source>Error:</source>
+      <translation>Помилка:</translation>
+    </message>
+    <message>
+      <source>Your browser is downloading {0}. When it has finished, click Use Files You Have… and pick the file: SASpro checks it and copies it into the library.</source>
+      <translation>Браузер завантажує {0}. Коли завантаження завершиться, натисніть «Наявні файли…» і виберіть файл: SASpro перевірить його й скопіює в бібліотеку.</translation>
+    </message>
+    <message>
+      <source>SASpro couldn't open a web browser, so the link is copied instead. Paste it into a browser to download {0}, then click Use Files You Have… and pick the file.</source>
+      <translation>SASpro не вдалося відкрити браузер, тому посилання скопійовано. Вставте його в браузер, щоб завантажити {0}, потім натисніть «Наявні файли…» і виберіть файл.</translation>
+    </message>
+    <message>
+      <source>Your blind-solve index ({0} layer(s)) was built from Gaia {1}. Rebuild it from the Gaia {2} catalog now installed?</source>
+      <translation>Ваш індекс сліпого вирішення (шарів: {0}) побудовано з Gaia {1}. Перебудувати його з каталогу Gaia {2}, який тепер встановлено?</translation>
+    </message>
+    <message>
+      <source>Rebuild Index</source>
+      <translation>Перебудувати індекс</translation>
+    </message>
+    <message>
+      <source>Opens the Blind Solve Index tab and rebuilds those layers from the Gaia data on this computer. Nothing is downloaded.</source>
+      <translation>Відкриває вкладку «Індекс сліпого вирішення» й перебудовує ці шари з даних Gaia на цьому комп'ютері. Нічого не завантажується.</translation>
+    </message>
+    <message>
+      <source>Can't Use This File</source>
+      <translation>Неможливо використати цей файл</translation>
+    </message>
+    <message>
+      <source>Proxy:</source>
+      <translation>Проксі:</translation>
+    </message>
+    <message>
+      <source>This group needs {0} more file(s). Try Again downloads them, or get each one the same way: Show details lists the links.</source>
+      <translation>Цій групі потрібні ще файли ({0}). «Спробувати знову» завантажить їх, або отримайте кожен так само: «Показати подробиці» покаже посилання.</translation>
+    </message>
+    <message>
+      <source>{0} isn't one of the files {1} needs. It needs:
+
+{2}</source>
+      <translation>{0} не входить до файлів, потрібних групі «{1}». Потрібні:
+
+{2}</translation>
+    </message>
+    <message>
+      <source>Opens {0} in your web browser. When it has finished, pick it with Use Files You Have…</source>
+      <translation>Відкриває {0} у браузері. Коли завантаження завершиться, виберіть файл через «Наявні файли»…</translation>
+    </message>
+    <message>
+      <source>{0} is from Gaia {1}, but {2} now needs Gaia {3}. Download the new file instead.</source>
+      <translation>{0} походить із Gaia {1}, але для «{2}» тепер потрібні дані Gaia {3}. Натомість завантажте новий файл.</translation>
+    </message>
+    <message>
+      <source>{0} didn't download.</source>
+      <translation>Не вдалося завантажити {0}.</translation>
+    </message>
+    <message>
+      <source>SASpro sends downloads through a proxy ({0}), set by an HTTPS_PROXY variable or the system's proxy settings. If that proxy isn't running, every download fails this way: remove the setting or start the proxy, then restart SASpro.</source>
+      <translation>SASpro завантажує файли через проксі ({0}), заданий змінною HTTPS_PROXY або системними налаштуваннями проксі. Якщо цей проксі не працює, кожне завантаження завершуватиметься такою самою помилкою: видаліть цей параметр або запустіть проксі, потім перезапустіть SASpro.</translation>
+    </message>
+    <message>
+      <source>{0} of {1} files finished before this one failed; Try Again skips them.</source>
+      <translation>До збою цього файлу завершено файлів: {0} з {1}; «Спробувати знову» їх пропустить.</translation>
+    </message>
+    <message>
+      <source>{0} can't be used: {1}</source>
+      <translation>{0} не можна використати: {1}</translation>
+    </message>
   </context>
   <context>
     <name>GraXpert</name>
@@ -63546,6 +63726,28 @@ Leave it empty for no filter.</source>
     <message>
       <source>{0} mosaics ready, one per filter ({1}) — {2}×{3}, all on one canvas</source>
       <translation>Мозаїки готові ({0}), по одній на фільтр ({1}) — {2}×{3}, усі на одному полотні</translation>
+    </message>
+    <message>
+      <source>Watch it build</source>
+      <translation>Дивитися побудову</translation>
+    </message>
+    <message>
+      <source>Shows each panel going into the mosaic on the map at the right as it
+is placed and blended, so you can watch the mosaic come together.
+Adds about half a second per panel. Off: the map shows the mosaic
+when it is finished.</source>
+      <translation>Показує на карті праворуч, як кожна панель входить у мозаїку, коли її
+розміщують і змішують, тож можна дивитися, як мозаїка складається.
+Додає близько пів секунди на панель. Вимкнено: карта показує мозаїку,
+коли вона готова.</translation>
+    </message>
+    <message>
+      <source>Building: panel {0} of {1} — {2}</source>
+      <translation>Побудова: панель {0} з {1} — {2}</translation>
+    </message>
+    <message>
+      <source>&lt;b&gt;Building…&lt;/b&gt;</source>
+      <translation>&lt;b&gt;Побудова…&lt;/b&gt;</translation>
     </message>
   </context>
   <context>
@@ -79337,6 +79539,14 @@ Thank you for being part of this journey. Clear skies.</source>
       <source>Stop this reminder for good. Help &gt; Welcome and Setup still has every step.</source>
       <translation>Вимкнути це нагадування назавжди. «Довідка &gt; Вітання та налаштування» і далі містить усі кроки.</translation>
     </message>
+    <message>
+      <source>Ready to switch to your graphics card</source>
+      <translation>Готово до переходу на відеокарту</translation>
+    </message>
+    <message>
+      <source>Restart SASpro. The CPU version of PyTorch is removed as SASpro starts, then the GPU version (about 2.5 GB) installs in the background.</source>
+      <translation>Перезапустіть SASpro. CPU-версія PyTorch видаляється під час запуску SASpro, потім GPU-версія (близько 2.5 GB) встановлюється у фоновому режимі.</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutCanvas</name>
@@ -86213,6 +86423,54 @@ The original light files go, and SASpro's calibrated copies of them. There is no
       <source>These files could not be read:</source>
       <translation>Ці файли не вдалося прочитати:</translation>
     </message>
+    <message>
+      <source>Loading the Moon reference maps</source>
+      <translation>Читання опорних карт Місяця</translation>
+    </message>
+    <message>
+      <source>Downloading the Moon reference maps</source>
+      <translation>Завантаження опорних карт Місяця</translation>
+    </message>
+    <message>
+      <source>at the anchor's scale it would be too large, or it shows nothing</source>
+      <translation>у масштабі якоря він був би завеликим або нічого не показує</translation>
+    </message>
+    <message>
+      <source>Measuring seams</source>
+      <translation>Вимірювання швів</translation>
+    </message>
+    <message>
+      <source>Reprojecting tiles</source>
+      <translation>Перепроєктування тайлів</translation>
+    </message>
+    <message>
+      <source>The Moon reference maps could not be loaded ({0}), so the tiles were matched by their overlaps alone.</source>
+      <translation>Не вдалося отримати опорні карти Місяця ({0}), тому тайли зіставлено лише за їхніми перекриттями.</translation>
+    </message>
+    <message>
+      <source>Solving tiles with the Lunar Solver</source>
+      <translation>Вирішення тайлів у Lunar Solver</translation>
+    </message>
+    <message>
+      <source>Solving tiles with the Lunar Solver (second try)</source>
+      <translation>Вирішення тайлів у Lunar Solver (друга спроба)</translation>
+    </message>
+    <message>
+      <source>The Lunar Solver could not solve any tile, so the tiles were matched by their overlaps alone.</source>
+      <translation>Lunar Solver не зміг розв'язати жоден тайл, тому тайли зіставлено лише за їхніми перекриттями.</translation>
+    </message>
+    <message>
+      <source>Fitting unsolved tiles by their overlap</source>
+      <translation>Припасування нерозв'язаних тайлів за їхнім перекриттям</translation>
+    </message>
+    <message>
+      <source>Fewer than two tiles could be lunar-solved and fitted, so the tiles were matched by their overlaps alone.</source>
+      <translation>Менше двох тайлів вдалося розв'язати й припасувати місячним розв'язанням, тому тайли зіставлено лише за їхніми перекриттями.</translation>
+    </message>
+    <message>
+      <source>no reliable overlap with a fitted tile</source>
+      <translation>немає надійного перекриття з припасованим тайлом</translation>
+    </message>
   </context>
   <context>
     <name>SurfaceMosaicDialog</name>
@@ -86667,6 +86925,78 @@ This usually means too little overlap or too little structure (poor seeing). Mor
     <message>
       <source>Keep This Mosaic</source>
       <translation>Залишити цю мозаїку</translation>
+    </message>
+    <message>
+      <source>Built from the overlaps</source>
+      <translation>Побудовано з перекриттів</translation>
+    </message>
+    <message>
+      <source>Some tiles are turned</source>
+      <translation>Деякі тайли повернуті</translation>
+    </message>
+    <message>
+      <source>Fewer than two tiles could be placed together, so no mosaic was produced.</source>
+      <translation>Разом вдалося розмістити менше двох тайлів, тож мозаїку не створено.</translation>
+    </message>
+    <message>
+      <source>These tiles are turned against the anchor (the first ticked tile). With Solve rotation off they could only be pasted unturned, which would be wrong, so they were left out:
+
+{0}</source>
+      <translation>Ці тайли повернуті відносно якоря (першого позначеного тайла). Коли «Розв'язувати обертання» вимкнено, їх можна було б вставити лише без повороту, а це було б неправильно, тому їх виключено:
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Turns on Solve rotation, which places turned tiles, then builds the mosaic again in a new view.</source>
+      <translation>Вмикає «Розв'язувати обертання», що розміщує повернуті тайли, потім знову будує мозаїку в новому виді.</translation>
+    </message>
+    <message>
+      <source>Turns on Solve rotation, which places turned tiles, then builds the mosaic again.</source>
+      <translation>Вмикає «Розв'язувати обертання», що розміщує повернуті тайли, потім знову будує мозаїку.</translation>
+    </message>
+    <message>
+      <source>Turn On Solve Rotation and Rebuild</source>
+      <translation>Увімкнути розв'язування обертання й перебудувати</translation>
+    </message>
+    <message>
+      <source>Watch it build</source>
+      <translation>Дивитися побудову</translation>
+    </message>
+    <message>
+      <source>Shows each tile going into the mosaic in the Tile layout panel as it is blended, so you can watch the mosaic come together. Adds about half a second per tile. Off: the panel shows the tile layout when the mosaic is finished.</source>
+      <translation>Показує на панелі «Розміщення тайлів», як кожен тайл входить у мозаїку під час змішування, тож можна дивитися, як мозаїка складається. Додає близько пів секунди на тайл. Вимкнено: панель показує розміщення тайлів, коли мозаїка готова.</translation>
+    </message>
+    <message>
+      <source>Lunar solve and fit (Lunar Solver)</source>
+      <translation>Місячне розв'язання та припасування (Lunar Solver)</translation>
+    </message>
+    <message>
+      <source>Moon only. Works like plate solving in Mosaic Master: the Lunar Solver solves each tile against the Moon's own surface, the tiles are fitted together from their solutions, and the overlaps then fine-tune the seams. Tiles that are rotated, mirrored, at another scale, from another night, or that overlap no other tile still fit in the right place. A tile the Lunar Solver can't solve is fitted to a solved one by its overlap. Solving takes about 15 seconds per tile when the file has no capture time; with one, the Lunar Solver's observing site is used too. A lunar solution already saved with an image is reused.</source>
+      <translation>Лише для Місяця. Працює як розв'язання координат (plate solving) у Mosaic Master: Lunar Solver розв'язує кожен тайл за самою поверхнею Місяця, тайли припасовуються один до одного за їхніми розв'язками, а потім перекриття уточнюють шви. Повернуті й дзеркальні тайли, тайли в іншому масштабі, з іншої ночі або такі, що не перекриваються з жодним іншим, усе одно припасовуються на правильне місце. Тайл, який Lunar Solver не може розв'язати, припасовується до розв'язаного через своє перекриття. Розв'язання триває близько 15 секунд на тайл, якщо у файлі немає часу зйомки; якщо він є, використовується також місце спостереження з Lunar Solver. Місячний розв'язок, уже збережений разом із зображенням, використовується повторно.</translation>
+    </message>
+    <message>
+      <source>Mosaic opened. Lunar-solved: {0}; fitted by their overlap: {1}.</source>
+      <translation>Мозаїку відкрито. Розв'язано місячним розв'язанням: {0}; припасовано за перекриттям: {1}.</translation>
+    </message>
+    <message>
+      <source>Mosaic opened: all {0} tiles lunar-solved and fitted.</source>
+      <translation>Мозаїку відкрито: усі тайли ({0}) розв'язано й припасовано місячним розв'язанням.</translation>
+    </message>
+    <message>
+      <source>Some tiles could not be fitted</source>
+      <translation>Деякі тайли не вдалося припасувати</translation>
+    </message>
+    <message>
+      <source>These tiles could not be fitted by the lunar solve, and no overlap tied them to a fitted tile, so they were left out of the mosaic:
+
+{0}</source>
+      <translation>Ці тайли не вдалося припасувати місячним розв'язанням, і жодне перекриття не пов'язувало їх із припасованим тайлом, тому їх виключено з мозаїки:
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Lunar solve and fit is turned off: it could not fit these tiles.</source>
+      <translation>«Місячне розв'язання та припасування» вимикається: ця опція не змогла припасувати ці тайли.</translation>
     </message>
   </context>
   <context>
@@ -89107,6 +89437,10 @@ Nothing is clipped; white stays white.</source>
     <message>
       <source>tile {0}</source>
       <translation>тайл {0}</translation>
+    </message>
+    <message>
+      <source>Building — tile {0} of {1}: {2}</source>
+      <translation>Побудова — тайл {0} з {1}: {2}</translation>
     </message>
   </context>
   <context>
@@ -95803,6 +96137,14 @@ RC-Astro приймає лише один із цих наборів, а не о
     <message>
       <source>Delete this layer's file to free disk space. You can rebuild it at any time.</source>
       <translation>Видалити файл цього шару, щоб звільнити місце на диску. Його можна будь-коли перебудувати.</translation>
+    </message>
+    <message>
+      <source>⚠  Rebuilt, but the old layer file is still in use, so blind solves keep using it for now. Close any other SASpro window, or restart SASpro, to switch to the new one.</source>
+      <translation>⚠  Перебудовано, але старий файл шару ще використовується, тож сліпе вирішення поки що працює з ним. Закрийте інші вікна SASpro або перезапустіть SASpro, щоб перейти на новий.</translation>
+    </message>
+    <message>
+      <source>⚠  Built from Gaia {0}; the installed catalog is now Gaia {1}. Rebuild this layer to use it.</source>
+      <translation>⚠  Побудовано з Gaia {0}; встановлений каталог тепер Gaia {1}. Перебудуйте цей шар, щоб він використовував новий каталог.</translation>
     </message>
   </context>
   <context>
@@ -105480,6 +105822,29 @@ Mark a halo, let the radial profile settle, and move the midtones slider.</sourc
     <message>
       <source>Comparing {0} (left) with {1} (right).</source>
       <translation>Порівняння {0} (ліворуч) з {1} (праворуч).</translation>
+    </message>
+  </context>
+  <context>
+    <name>AccelInstaller</name>
+    <message>
+      <source>Your NVIDIA card ({0}) was found, but its driver isn't running, so SASpro can't set up the GPU version of PyTorch. Nothing was changed.
+
+nvidia-smi says: {1}
+
+Install or repair the NVIDIA driver (on Ubuntu: sudo ubuntu-drivers install), restart the computer, and check that nvidia-smi in a terminal lists your card. Then run Install/Repair again.
+
+To run on the CPU instead, open Settings &gt; Preferences, set Preference under Acceleration to CPU only, and run Install/Repair.</source>
+      <translation>Вашу відеокарту NVIDIA ({0}) знайдено, але її драйвер не працює, тому SASpro не може встановити GPU-версію PyTorch. Нічого не змінено.
+
+nvidia-smi повідомляє: {1}
+
+Встановіть або перевстановіть драйвер NVIDIA (в Ubuntu: sudo ubuntu-drivers install), перезавантажте комп'ютер і переконайтеся, що nvidia-smi у терміналі показує вашу відеокарту. Потім знову запустіть «Встановити/відновити».
+
+Щоб натомість працювати на CPU, відкрийте Налаштування &gt; Налаштування, у розділі «Прискорення» виберіть для параметра «Пріоритет» значення «Тільки CPU» і запустіть «Встановити/відновити».</translation>
+    </message>
+    <message>
+      <source>SASpro already replaced its CPU version of PyTorch once to use your graphics card, but the {0} version couldn't be installed with this graphics driver, so the CPU version is still in place. Update the graphics driver, then run Install/Repair again.</source>
+      <translation>SASpro вже один раз замінював CPU-версію PyTorch, щоб використовувати вашу відеокарту, але версію {0} не вдалося встановити з цим драйвером відеокарти, тому досі встановлено CPU-версію. Оновіть драйвер відеокарти, потім знову запустіть «Встановити/відновити».</translation>
     </message>
   </context>
 </TS>
