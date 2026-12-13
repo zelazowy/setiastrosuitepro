@@ -175,7 +175,7 @@ def test_main_image_navigation(qapp):
         assert view.scale == pytest.approx(1)
         assert (h.value(), v.value()) == (initial[0] - 19, initial[1] + 27)
         pinch(view, .1)
-        assert view.scale == pytest.approx(1.1)
+        assert view.scale == pytest.approx(1.05)
         np.testing.assert_array_equal(image, np.full_like(image, .3))
     finally:
         view.close()
@@ -393,6 +393,12 @@ def test_supernova_shift_wheel_does_not_zoom(qapp):
     QTest.qWait(30)
     try:
         bar = dialog.zoom_bar
+        bar.actions_by_name['fit'].trigger()
+        fitted = bar._scale()
+        scroll(bar._viewport, QPoint(), Qt.ScrollPhase.NoScrollPhase,
+               Qt.KeyboardModifier.ShiftModifier, QPoint(0, 120))
+        assert bar._fit_mode
+        assert bar._scale() == fitted
         bar.actions_by_name['actual'].trigger()
         scroll(bar._viewport, QPoint(), Qt.ScrollPhase.NoScrollPhase,
                Qt.KeyboardModifier.ShiftModifier, QPoint(0, 120))
@@ -402,3 +408,18 @@ def test_supernova_shift_wheel_does_not_zoom(qapp):
         assert bar._scale() == pytest.approx(1.25)
     finally:
         dialog.close()
+
+
+def test_additive_pinch_never_reverses_during_one_event(qapp):
+    from setiastro.saspro.image_peeker_pro import PreviewPane
+
+    pane = PreviewPane()
+    pane.show()
+    try:
+        pane._set_preview_zoom(.02)
+        pinch(pane.zoom_bar._viewport, .21)
+        assert pane.zoom_factor == pytest.approx(.12)
+        pinch(pane.zoom_bar._viewport, .21)
+        assert pane.zoom_factor == pytest.approx(.22)
+    finally:
+        pane.close()

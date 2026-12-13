@@ -166,8 +166,11 @@ def test_projection_capture_matches_zoomed_out_display(qapp, stereo):
         pushed = dialog._get_current_view_native_u8()
         display_black = np.mean(np.all(displayed == 0, axis=-1))
         push_black = np.mean(np.all(pushed == 0, axis=-1))
-        assert .3 < display_black < .45
-        assert push_black == pytest.approx(display_black, abs=.03)
+        if stereo:
+            np.testing.assert_array_equal(displayed, dialog._last_frame_u8)
+        else:
+            assert .3 < display_black < .45
+            assert push_black == pytest.approx(display_black, abs=.03)
         assert np.all(pushed[0, 0] == 0)
         np.testing.assert_array_equal(image, np.full_like(image, 255))
     finally:

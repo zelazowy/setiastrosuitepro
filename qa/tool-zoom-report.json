@@ -138,5 +138,27 @@
     ],
     "ci_run": "https://github.com/zelazowy/setiastrosuitepro/actions/runs/49117004338",
     "physical_validation": "Mouse and touchpad hardware checks remain manual."
+  },
+  "final_review": {
+    "feature_revision": "7d376794033922a388a4c837de73d4ce21e278cb",
+    "upstream_base": "7bf46893e27a2c492fad150041aa23b9ed21e5df",
+    "local": {
+      "passed": 156,
+      "skipped_windows_native": 2,
+      "at_200_percent_passed": 49
+    },
+    "reviews": [
+      "Mouse and touchpad compatibility",
+      "Scope and tool-specific behavior"
+    ],
+    "fixes": [
+      "Original wheel behavior in the main view and Planet Projection",
+      "Aspect-correct stereo Save Preview",
+      "Modifier-wheel behavior and Supernova Fit",
+      "Stable pinch direction with additive zoom steps",
+      "Keep generated scripting example independent of the shared bar"
+    ],
+    "source_tree_matches_feature": true,
+    "physical_testing": "User reported the previous Zoom Review build worked. The reviewed revision adds compatibility fixes and updates upstream dev."
   }
 }

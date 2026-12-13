@@ -171,7 +171,7 @@ def test_special_preview_renderers(
 
 
 
-def test_generated_script_uses_shared_zoom_component():
+def test_generated_script_stays_independent_of_zoom_component():
     import ast
     from pathlib import Path
     from setiastro.saspro.ops import scripts
@@ -182,7 +182,7 @@ def test_generated_script_uses_shared_zoom_component():
                   and isinstance(node.value, str)
                   and 'class StarPreviewDialog' in node.value)
     compile(sample, 'sample_star_preview_ui.py', 'exec')
-    assert 'PreviewZoomBar.insert(' in sample
+    assert 'PreviewZoomBar' not in sample
 
 
 def test_frequency_previews_remain_linked(qapp):
