@@ -366,6 +366,7 @@ class StarSpikesDialogPro(QDialog):
             zoom_in=self._zoom_in,
             fit=self._fit_to_preview,
             scale=lambda: abs(self.view.transform().m11()),
+            wheel_buttons=True,
         )
 
     def _toggle_pupil(self, jwst: bool):

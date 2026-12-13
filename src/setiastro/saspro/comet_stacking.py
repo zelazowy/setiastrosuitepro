@@ -1,6 +1,7 @@
 #saspro/comet_stacking.py
 from __future__ import annotations
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
+from setiastro.saspro.widgets.preview_gestures import is_image_zoom_wheel
 import os
 import sys
 import tempfile
@@ -1472,9 +1473,8 @@ class CometCentroidPreview(QDialog):
                 obj.setCursor(QCursor(CursorShape.ArrowCursor))
                 return True
             if ev.type() == QEvent.Type.Wheel:
-                modifiers = ev.modifiers()
                 delta = ev.angleDelta().y()
-                if modifiers & Qt.KeyboardModifier.ControlModifier:
+                if is_image_zoom_wheel(ev):
                     # Mouse wheel: zoom anchored to mouse pointer
                     if delta > 0:
                         self._zoom_by(self._zoom_step)

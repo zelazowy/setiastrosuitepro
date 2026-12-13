@@ -529,6 +529,7 @@ class ImageCombineDialog(QDialog):
             zoom_in=self._zoom_in,
             fit=self._fit,
             scale=lambda: self.zoom,
+            wheel_buttons=True,
         )
 
     def _k(self, key: str) -> str:

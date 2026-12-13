@@ -3433,6 +3433,7 @@ class PlanetDiskAdjustDialog(QDialog):
             scale=lambda: self._scale, pinch_zoom=self._zoom_by,
             actual=lambda: self._set_display_scale(1.0),
             fit=lambda: self._set_preview_zoom(1.0),
+            wheel_buttons=True,
         )
 
 

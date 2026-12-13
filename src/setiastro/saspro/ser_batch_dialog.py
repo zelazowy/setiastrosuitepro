@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
+from setiastro.saspro.widgets.preview_gestures import is_image_zoom_wheel
 import os
 import traceback
 from typing import Optional, List
@@ -244,8 +245,7 @@ class _AnchorPickerDialog(QDialog):
                     event.accept()
                     return True
 
-                elif (et == QEvent.Type.Wheel
-                      and event.modifiers() & Qt.KeyboardModifier.ControlModifier):
+                elif et == QEvent.Type.Wheel and is_image_zoom_wheel(event):
                     dy = event.angleDelta().y()
                     self._set_zoom(self._zoom * (1.25 if dy > 0 else 1 / 1.25))
                     event.accept()

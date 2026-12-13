@@ -570,6 +570,7 @@ class AddStarsDialog(QDialog):
                 self._refresh_scaled(),
             ),
             zoom_out=self.zoom_out,
+            wheel_buttons=True,
             zoom_in=self.zoom_in,
             fit=self.fit_to_preview,
             scale=lambda: self.scale_factor,

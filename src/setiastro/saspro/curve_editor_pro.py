@@ -3516,6 +3516,23 @@ class CurvesDialogPro(QDialog):
 
     def eventFilter(self, obj, ev):
         if obj is self.scroll.viewport():
+            if ev.type() == QEvent.Type.Wheel:
+                dy = ev.pixelDelta().y()
+                if dy != 0:
+                    abs_dy = abs(dy)
+                    ctrl = bool(ev.modifiers() & Qt.KeyboardModifier.ControlModifier)
+                    base = 1.012 if abs_dy<=3 else (1.025 if abs_dy<=10 else 1.040)
+                    if ctrl: base += 0.015
+                    factor = base if dy>0 else 1.0/base
+                else:
+                    dy = ev.angleDelta().y()
+                    if dy == 0: ev.accept(); return True
+                    ctrl = bool(ev.modifiers() & Qt.KeyboardModifier.ControlModifier)
+                    step = 1.25 if ctrl else 1.15
+                    factor = step if dy>0 else 1.0/step
+                self._set_zoom(self._zoom*factor)
+                ev.accept(); return True
+
             if ev.type()==QEvent.Type.MouseButtonPress and ev.button()==Qt.MouseButton.LeftButton:
                 self._panning=True; self._pan_start=ev.position()
                 self.scroll.viewport().setCursor(Qt.CursorShape.ClosedHandCursor)

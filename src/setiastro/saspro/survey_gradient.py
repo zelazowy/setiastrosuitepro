@@ -5060,6 +5060,7 @@ class SurveyGradientDialog(QDialog):
                 self.pane_target.scale / self.pane_target._render_to_image()
             ),
             reduced=lambda: self.pane_target._render_to_image() > 1.001,
+            native_middle=True,
         )
         _bar.addWidget(self.zoom_bar)
         _bar.addSpacing(12)

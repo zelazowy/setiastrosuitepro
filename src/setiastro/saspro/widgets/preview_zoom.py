@@ -11,6 +11,8 @@ from PyQt6.QtWidgets import (
     QToolButton, QWidget,
 )
 
+from .preview_gestures import MiddleButtonPan, handle_preview_gesture
+
 
 class PreviewZoomBar(QWidget):
     """Adapt existing preview renderers without changing their image pipeline.
@@ -23,7 +25,8 @@ class PreviewZoomBar(QWidget):
     _sequence = itertools.count()
 
     def __init__(self, host, viewport, *, zoom_in, zoom_out, actual, fit,
-                 scale, reduced=None, pinch_zoom=None):
+                 scale, reduced=None, pinch_zoom=None, wheel_buttons=False,
+                 native_middle=False):
         super().__init__(host)
         self._instances.add(self)
         self._order = next(self._sequence)
@@ -31,6 +34,11 @@ class PreviewZoomBar(QWidget):
         self._control_scopes = weakref.WeakSet([host])
         self._viewport = viewport
         self._viewports = [viewport]
+        self._wheel_buttons = wheel_buttons
+        self._native_middle = native_middle
+        self._middle_pans = {}
+        if not native_middle:
+            self._middle_pans[viewport] = MiddleButtonPan(viewport)
         self._fit = fit
         self._scale = scale
         self._reduced = reduced
@@ -121,6 +129,8 @@ class PreviewZoomBar(QWidget):
     def watch_viewport(self, viewport):
         """Keep fit mode in sync with an additional linked preview."""
         self._viewports.append(viewport)
+        if not self._native_middle:
+            self._middle_pans[viewport] = MiddleButtonPan(viewport)
         viewport.installEventFilter(self)
 
     def watch_controls(self, widget):
@@ -238,19 +248,30 @@ class PreviewZoomBar(QWidget):
                                      or action.autoRepeat())):
                             action.trigger()
                     return True
-        inside = (isinstance(obj, QWidget)
-                  and any(not sip.isdeleted(viewport)
-                          and (obj is viewport or viewport.isAncestorOf(obj)
-                               or (isinstance(obj, QAbstractScrollArea)
-                                   and obj.viewport() is viewport))
-                          for viewport in self._viewports))
-        if inside and event.type() in (QEvent.Type.Wheel, QEvent.Type.NativeGesture):
-            from .preview_gestures import handle_preview_gesture
-            if handle_preview_gesture(self, obj, event):
-                return True
-        if inside and event.type() in (QEvent.Type.MouseButtonPress,
-                                       QEvent.Type.FocusIn):
-            self._activate()
+        kind = event.type()
+        mouse_events = (QEvent.Type.MouseButtonPress, QEvent.Type.MouseButtonRelease,
+                        QEvent.Type.MouseButtonDblClick, QEvent.Type.MouseMove)
+        if kind == QEvent.Type.WindowDeactivate and obj is self._host.window():
+            for pan in self._middle_pans.values():
+                if not sip.isdeleted(pan):
+                    pan.finish()
+        if isinstance(obj, QWidget) and kind in (
+                *mouse_events, QEvent.Type.Wheel, QEvent.Type.NativeGesture, QEvent.Type.FocusIn):
+            for viewport in self._viewports:
+                if sip.isdeleted(viewport):
+                    continue
+                if not (obj is viewport or viewport.isAncestorOf(obj)
+                        or isinstance(obj, QAbstractScrollArea) and obj.viewport() is viewport):
+                    continue
+                if kind in (QEvent.Type.Wheel, QEvent.Type.NativeGesture):
+                    if handle_preview_gesture(self, obj, event):
+                        return True
+                if kind in (QEvent.Type.MouseButtonPress, QEvent.Type.FocusIn):
+                    self._activate()
+                pan = self._middle_pans.get(viewport)
+                if kind in mouse_events and pan is not None and pan.handle(event):
+                    return True
+                break
         if obj in self._viewports and event.type() in (QEvent.Type.Resize, QEvent.Type.Show):
             self._queue_refit()
         return False

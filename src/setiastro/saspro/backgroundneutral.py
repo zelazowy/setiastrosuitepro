@@ -147,6 +147,7 @@ class BackgroundNeutralizationDialog(QDialog):
             zoom_out=self.zoom_out, actual=self._zoom_actual,
             fit=self.fit_to_view,
             scale=lambda: self.graphics_view.transform().m11(),
+            wheel_buttons=True, native_middle=True,
         )
         layout.insertWidget(2, self.zoom_bar)
 

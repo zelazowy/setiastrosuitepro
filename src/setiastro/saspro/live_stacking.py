@@ -1240,6 +1240,7 @@ class LiveStackWindow(QDialog):
             actual=self.view.resetTransform,
             fit=self.fit_to_window,
             scale=lambda: abs(self.view.transform().m11()),
+            wheel_buttons=True,
         )
         tb.insertWidget(tb.actions()[0], self.zoom_bar)
 

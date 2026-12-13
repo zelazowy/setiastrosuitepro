@@ -1,6 +1,7 @@
 #saspro/signature_insert.py
 from __future__ import annotations
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
+from setiastro.saspro.widgets.preview_gestures import is_image_zoom_wheel
 import math
 import numpy as np
 
@@ -486,7 +487,7 @@ class OutlinedTextItem(QGraphicsTextItem):
 
 
 class InsertView(QGraphicsView):
-    """Pannable view + Ctrl+wheel zoom, with a right-click menu on inserts."""
+    """Pannable view + mouse wheel zoom, with a right-click menu on inserts."""
     def __init__(self, scene: QGraphicsScene, owner: "SignatureInsertDialogPro"):
         super().__init__(scene)
         self.owner = owner
@@ -498,7 +499,7 @@ class InsertView(QGraphicsView):
 
     # --- zoom/pan ---
     def wheelEvent(self, e):
-        if e.modifiers() & Qt.KeyboardModifier.ControlModifier:
+        if is_image_zoom_wheel(e):
             step = 1.15 if e.angleDelta().y() > 0 else 1/1.15
             self.set_zoom(self.zoom_factor * step)
             e.accept()
@@ -1153,7 +1154,7 @@ class SignatureInsertDialogPro(QDialog):
         zg = QHBoxLayout(zoom_grp)
 
 
-        zg.addWidget(QLabel(self.tr("Zoom (Ctrl+Wheel):")))
+        zg.addWidget(QLabel(self.tr("Zoom (Mouse Wheel):")))
         zoom_position = zg, zg.count()
         zg.addStretch(1)
 

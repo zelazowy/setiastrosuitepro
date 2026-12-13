@@ -1996,6 +1996,7 @@ class ABEDialog(QDialog):
             self, self.preview_scroll.viewport(), zoom_in=self.zoom_in,
             zoom_out=self.zoom_out, actual=self._zoom_actual,
             fit=self.fit_to_preview, scale=lambda: self._preview_scale,
+            native_middle=True,
         )
         bar.addWidget(self.zoom_bar, 1)
 

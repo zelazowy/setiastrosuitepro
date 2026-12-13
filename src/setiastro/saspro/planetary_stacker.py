@@ -714,6 +714,7 @@ class PlanetaryStacker(QDialog):
             actual=lambda: self.canvas.set_zoom(1.0),
             fit=self.canvas.fit,
             scale=self.canvas.zoom, pinch_zoom=self.canvas.zoom_by,
+            native_middle=True,
         )
         self.canvas.viewChanged.connect(self._sync_zoom_mode)
 
