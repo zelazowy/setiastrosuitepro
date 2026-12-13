@@ -315,3 +315,90 @@ def test_cocoa_mouse_pixel_delta_does_not_preempt_wheel_zoom(qapp, monkeypatch):
         assert view.transform().m11() > 1
     finally:
         view.close()
+
+
+def middle_drag(widget, start, end):
+    from PyQt6.QtCore import QEvent
+    from PyQt6.QtGui import QMouseEvent
+
+    middle = Qt.MouseButton.MiddleButton
+    for kind, position, button, buttons in (
+        (QEvent.Type.MouseButtonPress, start, middle, middle),
+        (QEvent.Type.MouseMove, end, Qt.MouseButton.NoButton, middle),
+        (QEvent.Type.MouseButtonRelease, end, middle, Qt.MouseButton.NoButton),
+    ):
+        QApplication.sendEvent(widget, QMouseEvent(
+            kind, QPointF(position), QPointF(widget.mapToGlobal(position)),
+            button, buttons, Qt.KeyboardModifier.NoModifier,
+        ))
+
+
+def test_frequency_middle_drag_keeps_both_previews_linked(qapp):
+    from setiastro.saspro.frequency_separation import FrequencySeperationTab
+
+    dialog = FrequencySeperationTab()
+    image = np.zeros((300, 1600, 3), dtype=np.float32)
+    dialog.image = image
+    dialog.low_freq_image = image.copy()
+    dialog.high_freq_image = image.copy()
+    dialog._update_previews()
+    dialog.show()
+    QTest.qWait(50)
+    try:
+        dialog.zoom_bar.actions_by_name['actual'].trigger()
+        low, high = dialog.scrollLF, dialog.scrollHF
+        for area in (low, high):
+            area.horizontalScrollBar().setValue(120)
+        pane = low.viewport()
+        start = pane.rect().center()
+        middle_drag(pane, start, start + QPoint(40, 0))
+        assert low.horizontalScrollBar().value() == 80
+        assert high.horizontalScrollBar().value() == 80
+        assert dialog.zoom_bar._scale() == pytest.approx(1)
+    finally:
+        dialog.close()
+
+
+def test_image_peeker_preserves_fine_wheel_steps(qapp):
+    from PyQt6.QtGui import QImage
+    from setiastro.saspro.image_peeker_pro import PreviewPane
+
+    pane = PreviewPane()
+    image = QImage(1600, 1000, QImage.Format.Format_RGB888)
+    image.fill(0)
+    pane.load_qimage(image)
+    pane.resize(750, 550)
+    pane.show()
+    QTest.qWait(30)
+    try:
+        for modifiers, expected in (
+            (Qt.KeyboardModifier.NoModifier, 1.18),
+            (Qt.KeyboardModifier.ShiftModifier, 1.05),
+            (Qt.KeyboardModifier.ControlModifier, 1.05),
+        ):
+            pane.zoom_bar.actions_by_name['actual'].trigger()
+            scroll(pane.scroll_area.viewport(), QPoint(),
+                   Qt.ScrollPhase.NoScrollPhase, modifiers, QPoint(0, 120))
+            assert pane.zoom_factor == pytest.approx(expected)
+    finally:
+        pane.close()
+
+
+def test_supernova_shift_wheel_does_not_zoom(qapp):
+    from setiastro.saspro.supernovaasteroidhunter import ResultsDialog
+
+    dialog = ResultsDialog({})
+    dialog.view.set_image(np.full((900, 1600, 3), 100, np.uint8))
+    dialog.show()
+    QTest.qWait(30)
+    try:
+        bar = dialog.zoom_bar
+        bar.actions_by_name['actual'].trigger()
+        scroll(bar._viewport, QPoint(), Qt.ScrollPhase.NoScrollPhase,
+               Qt.KeyboardModifier.ShiftModifier, QPoint(0, 120))
+        assert bar._scale() == pytest.approx(1)
+        scroll(bar._viewport, QPoint(), Qt.ScrollPhase.NoScrollPhase,
+               angle=QPoint(0, 120))
+        assert bar._scale() == pytest.approx(1.25)
+    finally:
+        dialog.close()
