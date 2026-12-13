@@ -7,13 +7,19 @@ from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import QApplication
 
 
+# Keep Qt alive after pytest releases its last fixture reference.
+_session_app = None
+
+
 @pytest.fixture(scope='session', autouse=True)
 def qt_session(tmp_path_factory):
     """Keep one application alive across module fixtures; isolate settings."""
+    global _session_app
     QSettings.setDefaultFormat(QSettings.Format.IniFormat)
     QSettings.setPath(QSettings.Format.IniFormat, QSettings.Scope.UserScope,
                       str(tmp_path_factory.mktemp('qt_settings')))
-    app = QApplication.instance() or QApplication([])
+    _session_app = QApplication.instance() or QApplication([])
+    app = _session_app
     app.setOrganizationName('SASZoomQA')
     app.setApplicationName('ToolZoomTests')
     app.setQuitOnLastWindowClosed(False)
