@@ -25,9 +25,14 @@ def pan_touchpad(widget, event):
             and not event.pixelDelta().isNull()):
         return False
     device = event.device()
-    touchpad = (not event.pixelDelta().isNull()
-                or event.phase() != Qt.ScrollPhase.NoScrollPhase
-                or (device is not None
+    phased = event.phase() != Qt.ScrollPhase.NoScrollPhase
+    pixels = not event.pixelDelta().isNull()
+    if sys.platform == 'darwin' and pixels:
+        # Cocoa also supplies pixel deltas for discrete wheels. Use scroll
+        # phases to distinguish a continuous gesture from those wheel ticks.
+        touchpad = phased or event.angleDelta().isNull()
+    else:
+        touchpad = (phased or pixels or (device is not None
                     and device.type() == QInputDevice.DeviceType.TouchPad))
     if not touchpad:
         return False
