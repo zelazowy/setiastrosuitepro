@@ -300,3 +300,18 @@ def test_empty_mouse_wheel_does_not_zoom_standalone_view(qapp, module_name, clas
         assert view.transform().m11() == pytest.approx(scale)
     finally:
         view.close()
+
+
+def test_cocoa_mouse_pixel_delta_does_not_preempt_wheel_zoom(qapp, monkeypatch):
+    from types import SimpleNamespace
+    from setiastro.saspro.widgets import preview_gestures
+    from setiastro.saspro.widgets.graphics_views import ZoomableGraphicsView
+
+    monkeypatch.setattr(preview_gestures, 'sys', SimpleNamespace(platform='darwin'))
+    view = ZoomableGraphicsView()
+    try:
+        scroll(view.viewport(), QPoint(0, 20), Qt.ScrollPhase.NoScrollPhase,
+               Qt.KeyboardModifier.ControlModifier, QPoint(0, 120))
+        assert view.transform().m11() > 1
+    finally:
+        view.close()
