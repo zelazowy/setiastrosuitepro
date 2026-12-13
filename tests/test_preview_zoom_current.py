@@ -1,9 +1,10 @@
 """Current-dev coverage: initial Fit, async previews and replacement tools."""
 import importlib
+import sys
 
 import numpy as np
 import pytest
-from PyQt6.QtCore import QSettings, Qt, QTimer
+from PyQt6.QtCore import QPoint, QSettings, Qt, QTimer
 from PyQt6.QtGui import QImage, QPixmap
 from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import QApplication, QDialog, QGraphicsScene, QMainWindow, QVBoxLayout
@@ -54,6 +55,30 @@ def test_opening_starts_fitted(qapp, tmp_path, monkeypatch, module_name, class_n
         fit = min(viewport.width()/1600, viewport.height()/160)
         assert 0 < bar._scale() <= fit + .025
         assert not hasattr(bar, 'comparison')
+        from test_preview_gestures import scroll
+
+        pixels = QPoint(0, 20) if sys.platform == "darwin" else QPoint()
+        initial = bar._scale()
+        scroll(viewport, pixels, Qt.ScrollPhase.NoScrollPhase,
+               angle=QPoint(0, 120))
+        assert bar._scale() > initial
+        assert not bar._fit_mode
+        zoomed = bar._scale()
+        scroll(viewport, -pixels, Qt.ScrollPhase.NoScrollPhase,
+               angle=QPoint(0, -120))
+        assert bar._scale() < zoomed
+        if module_name == 'backgroundneutral':
+            bar.actions_by_name['actual'].trigger()
+            horizontal = dialog.graphics_view.horizontalScrollBar()
+            horizontal.setValue(horizontal.maximum() // 2)
+            start = horizontal.value()
+            point = viewport.rect().center()
+            QTest.mousePress(viewport, Qt.MouseButton.MiddleButton, pos=point)
+            QTest.mouseMove(viewport, point + QPoint(40, 0))
+            QTest.mouseRelease(viewport, Qt.MouseButton.MiddleButton,
+                               pos=point + QPoint(40, 0))
+            assert horizontal.value() < start
+            assert dialog.selection_item is None
         np.testing.assert_array_equal(image, np.full_like(image, .3))
     finally:
         dialog.close()

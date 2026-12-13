@@ -358,16 +358,14 @@ def test_callback_can_delete_host(simple_bar):
     assert sip.isdeleted(bar)
 
 
-@pytest.mark.parametrize('ctrl_only', [False, True])
-def test_scroll_and_zero_delta_wheel_preserve_fit(simple_bar, ctrl_only):
+def test_only_vertical_wheel_ticks_exit_fit(simple_bar):
     from PyQt6.QtCore import QPoint, QPointF
     from PyQt6.QtGui import QWheelEvent
 
     _, preview, bar, _ = simple_bar
-    bar._ctrl_wheel = ctrl_only
     for delta, modifiers, manual in (
         (0, Qt.KeyboardModifier.ControlModifier, False),
-        (120, Qt.KeyboardModifier.NoModifier, not ctrl_only),
+        (120, Qt.KeyboardModifier.NoModifier, True),
         (120, Qt.KeyboardModifier.ControlModifier, True),
     ):
         bar._fit_mode = True
