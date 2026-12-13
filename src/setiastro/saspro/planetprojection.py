@@ -4619,7 +4619,8 @@ class PlanetProjectionPreviewDialog(QDialog):
             if ev.type() == ev.Type.Wheel:
                 delta = ev.angleDelta().y()
                 if delta:
-                    self._zoom_image(2.0 ** (delta / 120 * 6 / 50))
+                    # Keep the former slider step for each wheel event.
+                    self._zoom_image(2.0 ** ((6 if delta > 0 else -6) / 50))
                 return True
 
         return super().eventFilter(obj, ev)
