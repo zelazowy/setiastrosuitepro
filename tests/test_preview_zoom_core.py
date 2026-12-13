@@ -363,6 +363,8 @@ def test_only_vertical_wheel_ticks_exit_fit(simple_bar):
     from PyQt6.QtGui import QWheelEvent
 
     _, preview, bar, _ = simple_bar
+    # The synthetic line edit has no renderer wheel handler.
+    bar._wheel_buttons = True
     for delta, modifiers, manual in (
         (0, Qt.KeyboardModifier.ControlModifier, False),
         (120, Qt.KeyboardModifier.NoModifier, True),
