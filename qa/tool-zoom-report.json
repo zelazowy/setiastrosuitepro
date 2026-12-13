@@ -143,9 +143,9 @@
     "feature_revision": "6ccb0c72ecfdc457f7119840432cab6acad0cdba",
     "upstream_base": "7bf46893e27a2c492fad150041aa23b9ed21e5df",
     "local": {
-      "passed": 156,
+      "passed": 157,
       "skipped_windows_native": 2,
-      "at_200_percent_passed": 49,
+      "at_200_percent_passed": 50,
       "fixed_step_wheel_regression": "Passed, including fractional and multi-notch events"
     },
     "reviews": [
@@ -160,6 +160,25 @@
       "Keep generated scripting example independent of the shared bar"
     ],
     "source_tree_matches_feature": true,
-    "physical_testing": "User reported the previous Zoom Review build worked. The reviewed revision adds compatibility fixes and updates upstream dev."
+    "physical_testing": "User reported the previous Zoom Review build worked. The reviewed revision adds compatibility fixes and updates upstream dev.",
+    "ci": {
+      "ubuntu": {
+        "passed": 157,
+        "at_200_percent_passed": 50,
+        "url": "https://github.com/zelazowy/setiastrosuitepro/actions/runs/49167400686/job/151250031831"
+      },
+      "macos": {
+        "passed": 157,
+        "at_200_percent_passed": 50,
+        "url": "https://github.com/zelazowy/setiastrosuitepro/actions/runs/49166961544/job/151248624535"
+      },
+      "windows": {
+        "passed": 157,
+        "at_200_percent_passed": 50,
+        "native_passed": 2,
+        "url": "https://github.com/zelazowy/setiastrosuitepro/actions/runs/49166961544/job/151248624163"
+      },
+      "ubuntu_teardown": "The high-DPI suite passed after keeping QApplication alive through pytest teardown. The application source was identical across both runs."
+    }
   }
 }
