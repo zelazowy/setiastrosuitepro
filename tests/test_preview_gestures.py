@@ -423,3 +423,22 @@ def test_additive_pinch_never_reverses_during_one_event(qapp):
         assert pane.zoom_factor == pytest.approx(.22)
     finally:
         pane.close()
+
+
+def test_projection_wheel_keeps_original_step_per_event(qapp):
+    from setiastro.saspro.planetprojection import PlanetProjectionPreviewDialog
+
+    dialog = PlanetProjectionPreviewDialog()
+    dialog.set_frame_u8(np.full((300, 1600, 3), 100, np.uint8))
+    dialog.show()
+    QTest.qWait(30)
+    try:
+        bar = dialog.zoom_bar
+        bar.actions_by_name['actual'].trigger()
+        step = 2 ** (6 / 50)
+        for delta, expected in ((60, step), (240, step ** 2), (-240, step)):
+            scroll(bar._viewport, QPoint(), Qt.ScrollPhase.NoScrollPhase,
+                   angle=QPoint(0, delta))
+            assert bar._scale() == pytest.approx(expected)
+    finally:
+        dialog.close()

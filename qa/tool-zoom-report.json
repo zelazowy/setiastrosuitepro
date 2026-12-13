@@ -140,12 +140,13 @@
     "physical_validation": "Mouse and touchpad hardware checks remain manual."
   },
   "final_review": {
-    "feature_revision": "7d376794033922a388a4c837de73d4ce21e278cb",
+    "feature_revision": "6ccb0c72ecfdc457f7119840432cab6acad0cdba",
     "upstream_base": "7bf46893e27a2c492fad150041aa23b9ed21e5df",
     "local": {
       "passed": 156,
       "skipped_windows_native": 2,
-      "at_200_percent_passed": 49
+      "at_200_percent_passed": 49,
+      "fixed_step_wheel_regression": "Passed, including fractional and multi-notch events"
     },
     "reviews": [
       "Mouse and touchpad compatibility",
