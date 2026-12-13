@@ -97,6 +97,7 @@ class BackgroundNeutralizationDialog(QDialog):
         self.auto_stretch = True
         self.zoom_factor = 1.0
         self._user_zoomed = False
+        self._pan_pos = None
 
         # --- scene / view ---
         self.scene = QGraphicsScene(self)
@@ -114,7 +115,7 @@ class BackgroundNeutralizationDialog(QDialog):
         instruction = QLabel(self.tr(
             "Left-click and drag on the preview below to draw a box over empty sky "
             "(no stars or nebula), or click Find Background to pick one automatically. "
-            "Then click Apply Neutralization."))
+            "Middle-drag to pan and use the mouse wheel to zoom. Then click Apply Neutralization."))
         instruction.setWordWrap(True)
         soft_text(instruction)
         layout.addWidget(instruction)
@@ -289,6 +290,24 @@ class BackgroundNeutralizationDialog(QDialog):
     def eventFilter(self, source, event):
         if source is self.graphics_view.viewport():
             et = event.type()
+            if et == QEvent.Type.MouseButtonPress and event.button() == Qt.MouseButton.MiddleButton:
+                self._pan_pos = event.position().toPoint()
+                source.setCursor(Qt.CursorShape.ClosedHandCursor)
+                return True
+            if self._pan_pos is not None:
+                if et == QEvent.Type.MouseMove:
+                    pos = event.position().toPoint()
+                    delta = pos - self._pan_pos
+                    self._pan_pos = pos
+                    horizontal = self.graphics_view.horizontalScrollBar()
+                    vertical = self.graphics_view.verticalScrollBar()
+                    horizontal.setValue(horizontal.value() - delta.x())
+                    vertical.setValue(vertical.value() - delta.y())
+                    return True
+                if et == QEvent.Type.MouseButtonRelease and event.button() == Qt.MouseButton.MiddleButton:
+                    self._pan_pos = None
+                    source.unsetCursor()
+                    return True
             if et == QEvent.Type.MouseButtonPress and event.button() == Qt.MouseButton.LeftButton:
                 self.drawing = True
                 self.origin_scene = self.graphics_view.mapToScene(event.pos())

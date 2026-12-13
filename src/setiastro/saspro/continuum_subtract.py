@@ -394,7 +394,7 @@ class QPreviewDialog(QDialog):
         self._view.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         self._pix_item = QGraphicsPixmapItem()
         # on the item: a QGraphicsView's own tooltip never shows
-        self._pix_item.setToolTip(self.tr("Ctrl+wheel (Cmd+wheel on a Mac): zoom. Drag: pan."))
+        self._pix_item.setToolTip(self.tr("Mouse wheel: zoom. Drag: pan."))
         self._scene.addItem(self._pix_item)
         # Full-resolution redraw of the visible area, laid over the preview.
         self._detail_item = QGraphicsPixmapItem()
@@ -438,7 +438,6 @@ class QPreviewDialog(QDialog):
             fit=self._fit_view,
             scale=lambda: (abs(self._view.transform().m11())
                            / self._frame_ratio()),
-            ctrl_wheel=True,
         )
 
     # ── slots ─────────────────────────────────────────────────────────────────
@@ -3905,7 +3904,7 @@ class ContinuumSubtractTab(QWidget):
         view.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         pix_item = QGraphicsPixmapItem()
-        pix_item.setToolTip(self.tr("Ctrl+wheel (Cmd+wheel on a Mac): zoom. Drag: pan."))
+        pix_item.setToolTip(self.tr("Mouse wheel: zoom. Drag: pan."))
         scene.addItem(pix_item)
         outer.addWidget(view, stretch=1)
 
@@ -4026,7 +4025,6 @@ class ContinuumSubtractTab(QWidget):
             zoom_in=view.zoom_in,
             fit=lambda: view.fit_to_item(pix_item),
             scale=lambda: abs(view.transform().m11()),
-            ctrl_wheel=True,
         )
         dlg.exec()
 

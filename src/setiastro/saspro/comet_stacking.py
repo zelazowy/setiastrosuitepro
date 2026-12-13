@@ -1362,7 +1362,7 @@ class CometCentroidPreview(QDialog):
         self.view.viewport().installEventFilter(self)
         self.view.setToolTip(self.tr(
             "Left-click the comet's nucleus to mark it in this frame; the arrow keys nudge the mark "
-            "half a pixel. Ctrl+wheel zooms at the pointer; the wheel scrolls up and down."))
+            "half a pixel. Use the mouse wheel to zoom."))
 
         # --- right: controls ---
         self.s_gamma = QSlider(Qt.Orientation.Horizontal); self._prep_slider(self.s_gamma, 10, 200, int(self.gamma*100))
@@ -1409,7 +1409,7 @@ class CometCentroidPreview(QDialog):
         ctrls = QVBoxLayout()
         lbl_how = QLabel(self.tr(
             "Left-click the comet's nucleus on the image to mark it (green circle); then the arrow "
-            "keys nudge it half a pixel. Check the other frames in the list. Ctrl+wheel zooms."))
+            "keys nudge it half a pixel. Check the other frames in the list. Use the mouse wheel to zoom."))
         lbl_how.setWordWrap(True)
         soft_text(lbl_how)
         ctrls.addWidget(lbl_how)
@@ -1475,7 +1475,7 @@ class CometCentroidPreview(QDialog):
                 modifiers = ev.modifiers()
                 delta = ev.angleDelta().y()
                 if modifiers & Qt.KeyboardModifier.ControlModifier:
-                    # Ctrl+wheel: zoom anchored to mouse pointer
+                    # Mouse wheel: zoom anchored to mouse pointer
                     if delta > 0:
                         self._zoom_by(self._zoom_step)
                     else:

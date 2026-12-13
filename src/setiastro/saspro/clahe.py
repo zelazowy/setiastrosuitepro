@@ -489,7 +489,7 @@ class CLAHEDialogPro(QDialog):
         # On the item: the graphics view answers tooltip events for the scene,
         # so a tooltip set on the view itself never shows.
         self.pix.setToolTip(self.tr(
-            "Drag to pan; Ctrl+scroll to zoom. In Split mode, drag the divider's round handle to move it. "
+            "Drag to pan. Use the mouse wheel to zoom. In Split mode, drag the divider's round handle to move it. "
             "Hold Space to see the original."))
         self.scene.addItem(self.pix)
 
@@ -540,7 +540,7 @@ class CLAHEDialogPro(QDialog):
             self, self.view.viewport(), zoom_in=self.view.zoom_in,
             zoom_out=self.view.zoom_out, actual=self._zoom_actual,
             fit=lambda: self.view.fit_to_item(self.pix),
-            scale=self._view_scale, ctrl_wheel=True,
+            scale=self._view_scale,
         )
         z.addWidget(self.zoom_bar, 1)
         z.addWidget(self.lbl_status)

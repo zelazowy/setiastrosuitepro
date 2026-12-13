@@ -353,7 +353,7 @@ class TextureClarityDialog(QDialog):
         self.scroll.setWidgetResizable(True)
         self.scroll.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.scroll.viewport().installEventFilter(self)
-        _pv_tip = self.tr("Drag to pan; Ctrl+wheel to zoom at the cursor.")
+        _pv_tip = self.tr("Drag to pan. Use the mouse wheel to zoom.")
         self.scroll.viewport().setToolTip(_pv_tip)
         self.preview_lbl = QLabel(alignment=Qt.AlignmentFlag.AlignCenter)
         self.preview_lbl.setToolTip(_pv_tip)

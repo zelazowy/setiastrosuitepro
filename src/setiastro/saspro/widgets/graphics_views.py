@@ -14,10 +14,10 @@ from .preview_zoom import zoom_step
 
 class ZoomableGraphicsView(QGraphicsView):
     """
-    A QGraphicsView with mouse wheel zoom (Ctrl+wheel) and drag support.
+    A QGraphicsView with mouse wheel zoom and drag support.
     
     Features:
-    - Ctrl+wheel to zoom in/out
+    - Mouse wheel to zoom in/out
     - Scroll hand drag mode
     - Smooth pixmap transform
     - Configurable zoom limits and step
@@ -51,23 +51,18 @@ class ZoomableGraphicsView(QGraphicsView):
         self.setRenderHint(QPainter.RenderHint.Antialiasing, True)
     
     def wheelEvent(self, event: QWheelEvent):
-        """Handle wheel events - zoom with Ctrl modifier."""
+        """Zoom with the mouse wheel and pan with the touchpad."""
         from .preview_gestures import pan_touchpad
         if pan_touchpad(self, event):
             return
-        if event.modifiers() & Qt.KeyboardModifier.ControlModifier:
-            delta = event.angleDelta().y()
-            if delta == 0:
-                event.accept()
-                return
+        delta = event.angleDelta().y()
+        if delta:
             self._apply_zoom(
                 up=(delta > 0),
-                anchor=QGraphicsView.ViewportAnchor.AnchorUnderMouse
+                anchor=QGraphicsView.ViewportAnchor.AnchorUnderMouse,
             )
-            event.accept()
-        else:
-            super().wheelEvent(event)
-    
+        event.accept()
+
     def _apply_zoom(self, up: bool, anchor: QGraphicsView.ViewportAnchor | None = None):
         """Apply zoom in/out with optional anchor point."""
         self._zoom = abs(self.transform().m11())

@@ -23,7 +23,7 @@ class PreviewZoomBar(QWidget):
     _sequence = itertools.count()
 
     def __init__(self, host, viewport, *, zoom_in, zoom_out, actual, fit,
-                 scale, reduced=None, ctrl_wheel=False, pinch_zoom=None):
+                 scale, reduced=None, pinch_zoom=None):
         super().__init__(host)
         self._instances.add(self)
         self._order = next(self._sequence)
@@ -34,7 +34,6 @@ class PreviewZoomBar(QWidget):
         self._fit = fit
         self._scale = scale
         self._reduced = reduced
-        self._ctrl_wheel = ctrl_wheel
         self._pinch_zoom = pinch_zoom
         self._pinch_pending = 1.0
         self._fit_mode = True
@@ -252,15 +251,8 @@ class PreviewZoomBar(QWidget):
         if inside and event.type() in (QEvent.Type.MouseButtonPress,
                                        QEvent.Type.FocusIn):
             self._activate()
-        if inside:
-            if event.type() == QEvent.Type.Wheel:
-                moved = not (event.angleDelta().isNull()
-                             and event.pixelDelta().isNull())
-                if moved and (not self._ctrl_wheel or event.modifiers()
-                              & Qt.KeyboardModifier.ControlModifier):
-                    self._fit_mode = False
-            elif obj in self._viewports and event.type() in (QEvent.Type.Resize, QEvent.Type.Show):
-                self._queue_refit()
+        if obj in self._viewports and event.type() in (QEvent.Type.Resize, QEvent.Type.Show):
+            self._queue_refit()
         return False
 
 
