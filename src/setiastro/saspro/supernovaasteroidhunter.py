@@ -2314,6 +2314,7 @@ class ResultsDialog(QDialog):
             self,
             self.view.viewport(),
             position=zoom_position,
+            wheel_scroll_modifiers=Qt.KeyboardModifier.ShiftModifier,
             zoom_out=lambda: self.view.zoom(0.8),
             zoom_in=lambda: self.view.zoom(1.25),
             actual=lambda: self.view.set_1to1(),

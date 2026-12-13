@@ -4619,7 +4619,7 @@ class PlanetProjectionPreviewDialog(QDialog):
             if ev.type() == ev.Type.Wheel:
                 delta = ev.angleDelta().y()
                 if delta:
-                    self._zoom_image(1.25 ** (delta / 120))
+                    self._zoom_image(2.0 ** (delta / 120 * 6 / 50))
                 return True
 
         return super().eventFilter(obj, ev)
@@ -4637,49 +4637,9 @@ class PlanetProjectionPreviewDialog(QDialog):
             view = self._ensure_rgb8(self._apply_camera_crop(self._last_rgb8))
             return view
 
-        L = np.asarray(self._last_L8)
-        R = np.asarray(self._last_R8)
-
-        # sanitize
-        def _to_rgb_u8(x):
-            x = np.asarray(x)
-            if x.dtype != np.uint8:
-                x = np.clip(x, 0, 255).astype(np.uint8)
-            if x.ndim == 2:
-                x = np.stack([x, x, x], axis=2)
-            if x.shape[2] > 3:
-                x = x[..., :3]
-            if not x.flags["C_CONTIGUOUS"]:
-                x = np.ascontiguousarray(x)
-            return x
-
-        L = _to_rgb_u8(L)
-        R = _to_rgb_u8(R)
-
-        if self._last_swap_eyes:
-            L, R = R, L
-
-        gap = int(max(0, self._last_gap_px))
-
-        # --- per-eye viewport size in label pixels ---
-        pw = max(8, self.preview.width())
-        ph = max(8, self.preview.height())
-
-        # reserve gap inside the label width
-        view_w = max(8, (pw - gap) // 2)
-        view_h = max(8, ph)
-
-        # --- crop+scale each eye independently to its viewport ---
-        Lview = self._crop_and_scale(L, view_w, view_h)
-        Rview = self._crop_and_scale(R, view_w, view_h)
-
-        # compose L|gap|R at label resolution
-        canvas = np.zeros((view_h, view_w + gap + view_w, 3), dtype=np.uint8)
-        canvas[:, :view_w] = Lview
-        canvas[:, view_w + gap:view_w + gap + view_w] = Rview
-
-        return canvas
-
+        # The rendered stereo canvas already includes the per-eye aspect fit,
+        # gap, and swap order shown by the preview.
+        return self._last_frame_u8
 
     def _apply_camera_crop_to_viewport(self, rgb8: np.ndarray, view_w: int, view_h: int) -> np.ndarray:
         """

@@ -5378,7 +5378,7 @@ class ImageSubWindow(QWidget):
 
     def event(self, event):
         from setiastro.saspro.widgets.preview_gestures import view_native_gesture
-        if view_native_gesture(event, self._zoom_at_anchor):
+        if view_native_gesture(event, self._zoom_at_anchor, sensitivity=0.5):
             return True
         return super().event(event)
 
@@ -5416,12 +5416,35 @@ class ImageSubWindow(QWidget):
             from setiastro.saspro.widgets.preview_gestures import pan_touchpad
             if pan_touchpad(self.scroll.viewport(), ev):
                 return True
-            dy = ev.angleDelta().y()
-            if dy == 0:
-                return True
-            ctrl_down = bool(ev.modifiers() & Qt.KeyboardModifier.ControlModifier)
-            step = 1.15 if ctrl_down else 1.12
-            factor = step if dy > 0 else 1 / step
+            dy = ev.pixelDelta().y()
+
+            if dy != 0:
+                abs_dy = abs(dy)
+
+                # Keep Ctrl as a slightly stronger zoom gesture if user uses it,
+                # while plain wheel still zooms naturally.
+                ctrl_down = bool(ev.modifiers() & Qt.KeyboardModifier.ControlModifier)
+
+                if abs_dy <= 3:
+                    base_factor = 1.012 if ctrl_down else 1.010
+                elif abs_dy <= 10:
+                    base_factor = 1.025 if ctrl_down else 1.020
+                else:
+                    base_factor = 1.040 if ctrl_down else 1.030
+
+                factor = base_factor if dy > 0 else 1 / base_factor
+
+            else:
+                # Traditional mouse wheel: use angleDelta
+                dy = ev.angleDelta().y()
+                if dy == 0:
+                    return True
+
+                ctrl_down = bool(ev.modifiers() & Qt.KeyboardModifier.ControlModifier)
+
+                # Keep old-ish Ctrl behavior, but let normal wheel zoom too
+                step = 1.15 if ctrl_down else 1.12
+                factor = step if dy > 0 else 1 / step
 
             self._zoom_at_anchor(factor)
             ev.accept()

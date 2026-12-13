@@ -1242,7 +1242,16 @@ class ComparisonSlider(QWidget):
     def _set_div(self, x):
         self.slider_pos = min(max(x / max(1, self.width()), 0.0), 1.0); self.update()
 
+    def event(self, event):
+        from setiastro.saspro.widgets.preview_gestures import view_native_gesture
+        if view_native_gesture(event, lambda factor: self.set_zoom(self.zoom * factor)):
+            return True
+        return super().event(event)
+
     def wheelEvent(self, ev):
+        from setiastro.saspro.widgets.preview_gestures import pan_touchpad
+        if pan_touchpad(self, ev):
+            return
         if is_image_zoom_wheel(ev):
             self.set_zoom(self.zoom * (1.25 if ev.angleDelta().y() > 0 else 0.8))
             ev.accept()

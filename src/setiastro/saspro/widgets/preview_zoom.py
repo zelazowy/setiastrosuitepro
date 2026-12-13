@@ -26,7 +26,7 @@ class PreviewZoomBar(QWidget):
 
     def __init__(self, host, viewport, *, zoom_in, zoom_out, actual, fit,
                  scale, reduced=None, pinch_zoom=None, wheel_buttons=False,
-                 native_middle=False):
+                 native_middle=False, wheel_scroll_modifiers=Qt.KeyboardModifier.NoModifier):
         super().__init__(host)
         self._instances.add(self)
         self._order = next(self._sequence)
@@ -35,6 +35,7 @@ class PreviewZoomBar(QWidget):
         self._viewport = viewport
         self._viewports = [viewport]
         self._wheel_buttons = wheel_buttons
+        self._wheel_scroll_modifiers = wheel_scroll_modifiers
         self._native_middle = native_middle
         self._middle_pans = {}
         if not native_middle:

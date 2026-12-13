@@ -140,7 +140,7 @@ def pan_touchpad(widget, event):
     return True
 
 
-def view_native_gesture(event, zoom_by):
+def view_native_gesture(event, zoom_by, *, sensitivity=1.0):
     """Native pinch support for image views without shared toolbar controls."""
     if event.type() != QEvent.Type.NativeGesture:
         return False
@@ -148,7 +148,7 @@ def view_native_gesture(event, zoom_by):
     if kind == Qt.NativeGestureType.ZoomNativeGesture:
         value = event.value()
         if math.isfinite(value) and value > -1 and value != 0:
-            zoom_by(max(.1, min(10.0, 1.0 + value)))
+            zoom_by(max(.1, min(10.0, 1.0 + value * sensitivity)))
     elif kind not in (Qt.NativeGestureType.BeginNativeGesture,
                       Qt.NativeGestureType.EndNativeGesture):
         return False
@@ -184,12 +184,14 @@ def handle_preview_gesture(bar, obj, event):
         if not delta and event.angleDelta().isNull() and event.pixelDelta().isNull():
             event.accept()
             return True
+        if event.modifiers() & bar._wheel_scroll_modifiers:
+            return False
         if delta and not bar._wheel_buttons:
             # Let the renderer keep its wheel steps, anchors and modifiers.
             bar._fit_mode = False
             bar._activate()
             return False
-        if not bar._wheel_buttons or not delta:
+        if not bar._wheel_buttons or not is_image_zoom_wheel(event):
             return False
         bar.refresh()
         action = bar.actions_by_name['in' if delta > 0 else 'out']
@@ -225,9 +227,10 @@ def handle_preview_gesture(bar, obj, event):
             # Keep existing rendering/resolution transitions and zoom limits.
             # Renderers without a continuous adapter use their normal buttons.
             pending = bar._pinch_pending * factor
+            zooming_in = factor > 1
+            name = 'in' if zooming_in else 'out'
             for _ in range(16):
-                name = 'in' if pending >= 1.2 else 'out' if pending <= 1 / 1.2 else None
-                if name is None:
+                if (zooming_in and pending < 1.2) or (not zooming_in and pending > 1 / 1.2):
                     break
                 previous = bar._scale()
                 bar.actions_by_name[name].trigger()
@@ -236,6 +239,9 @@ def handle_preview_gesture(bar, obj, event):
                     pending = 1.0
                     break
                 pending /= ratio
+                if (zooming_in and pending < 1 / 1.2) or (not zooming_in and pending > 1.2):
+                    pending = 1.0
+                    break
             bar._pinch_pending = pending
         bar.refresh()
     else:
