@@ -26400,3 +26400,142 @@ _ADDITIONS_2026_12_12_IMAGE_COMPARE_FLYTHROUGH = {
 for _ctx, _msgs in _ADDITIONS_2026_12_12_IMAGE_COMPARE_FLYTHROUGH.items():
     TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-12: Gaia Local Library: download failures in plain words + Download in Browser + Use Files You Have… checks (GaiaDatabaseDialog), and the blind-index DR3->DR4 rebuild notices (GaiaDatabaseDialog, BlindSolveIndexTab, _QuadRowWidget).
+_ADDITIONS_2026_12_12_GAIA_DOWNLOAD_HELP = {
+    'GaiaDatabaseDialog': {
+        'Download in Browser': 'ब्राउज़र में डाउनलोड करें',
+        'Links to the files still needed:': 'अभी भी आवश्यक फ़ाइलों के लिंक:',
+        'Try Again': 'फिर से प्रयास करें',
+        'Later': 'बाद में',
+        'Some layers were built from an older Gaia release than the catalog now installed. Open this tab to rebuild them.': 'कुछ परतें अभी इंस्टॉल किए गए कैटलॉग से पुरानी Gaia रिलीज़ से बनी थीं। उन्हें फिर से बनाने के लिए यह टैब खोलें।',
+        'Not a File for This Group': 'इस समूह की फ़ाइल नहीं',
+        'SASpro couldn\'t look up the address of the download server ({0}). Your internet connection may be fine: something on this computer or network is blocking or failing that one lookup.\n\nThings to try:\n•  Download in Browser, below. Browsers often look addresses up their own way, so they can work when SASpro can\'t.\n•  Turn off a VPN, a Pi-hole or router filter, or an antivirus "web protection" feature, then click Try Again.\n•  Set this computer\'s DNS server to 1.1.1.1 or 8.8.8.8.': 'SASpro डाउनलोड सर्वर ({0}) का पता नहीं खोज सका। आपका इंटरनेट कनेक्शन शायद ठीक है: इस कंप्यूटर या नेटवर्क पर कोई चीज़ बस इसी एक खोज को रोक रही है या विफल कर रही है।\n\nये उपाय आज़माएँ:\n•  नीचे "ब्राउज़र में डाउनलोड करें" पर क्लिक करें। ब्राउज़र अक्सर पते अपने तरीके से खोजते हैं, इसलिए जब SASpro नहीं खोज पाता, तब भी वे काम कर सकते हैं।\n•  VPN, Pi-hole या राउटर फ़िल्टर, या एंटीवायरस की "वेब सुरक्षा" सुविधा बंद करें, फिर "फिर से प्रयास करें" पर क्लिक करें।\n•  इस कंप्यूटर का DNS सर्वर 1.1.1.1 या 8.8.8.8 पर सेट करें।',
+        'The connection to the download server ({0}) was refused before it got there. The server itself is up: something on this computer or network turned the connection away.\n\nThings to try:\n•  Download in Browser, below. If your browser can download the file, the block is on SASpro only: allow SASpro through your firewall or antivirus.\n•  Turn off a VPN or proxy, then click Try Again.': 'डाउनलोड सर्वर ({0}) से कनेक्शन वहाँ पहुँचने से पहले ही अस्वीकार कर दिया गया। सर्वर खुद चालू है: इस कंप्यूटर या नेटवर्क पर किसी चीज़ ने कनेक्शन ठुकरा दिया।\n\nये उपाय आज़माएँ:\n•  नीचे "ब्राउज़र में डाउनलोड करें" पर क्लिक करें। अगर आपका ब्राउज़र फ़ाइल डाउनलोड कर लेता है, तो रोक केवल SASpro पर है: अपने फ़ायरवॉल या एंटीवायरस में SASpro को अनुमति दें।\n•  VPN या प्रॉक्सी बंद करें, फिर "फिर से प्रयास करें" पर क्लिक करें।',
+        'The download server ({0}) stopped answering. Either the internet connection dropped, or something between this computer and the server is quietly blocking it.\n\nThings to try:\n•  Check the internet connection, then click Try Again. A part-downloaded file carries on where it stopped.\n•  Download in Browser, below. If your browser can download the file, allow SASpro through your firewall or antivirus.\n•  Turn off a VPN, or try another network, such as a phone hotspot.': 'डाउनलोड सर्वर ({0}) ने जवाब देना बंद कर दिया। या तो इंटरनेट कनेक्शन टूट गया, या इस कंप्यूटर और सर्वर के बीच कोई चीज़ चुपचाप उसे रोक रही है।\n\nये उपाय आज़माएँ:\n•  इंटरनेट कनेक्शन जाँचें, फिर "फिर से प्रयास करें" पर क्लिक करें। आंशिक रूप से डाउनलोड हुई फ़ाइल वहीं से आगे बढ़ती है जहाँ वह रुकी थी।\n•  नीचे "ब्राउज़र में डाउनलोड करें" पर क्लिक करें। अगर आपका ब्राउज़र फ़ाइल डाउनलोड कर लेता है, तो अपने फ़ायरवॉल या एंटीवायरस में SASpro को अनुमति दें।\n•  VPN बंद करें, या कोई दूसरा नेटवर्क आज़माएँ, जैसे फ़ोन हॉटस्पॉट।',
+        "This computer can't reach the internet right now ({0} is out of reach). Check the network connection, then click Try Again.": 'यह कंप्यूटर अभी इंटरनेट तक नहीं पहुँच पा रहा है ({0} पहुँच से बाहर है)। नेटवर्क कनेक्शन जाँचें, फिर "फिर से प्रयास करें" पर क्लिक करें।',
+        "The download server answered with an error (HTTP {0}). That is on the server's side, not yours, and usually passes. Try again in a while; if it keeps happening, let SetiAstro know at www.setiastro.com.": 'डाउनलोड सर्वर ने एक त्रुटि के साथ जवाब दिया (HTTP {0})। यह समस्या सर्वर की ओर से है, आपकी ओर से नहीं, और आमतौर पर अपने आप ठीक हो जाती है। कुछ देर बाद फिर से प्रयास करें; अगर यह बार-बार हो, तो www.setiastro.com पर SetiAstro को बताएँ।',
+        "There isn't enough free space for this file in the library folder ({0}). Free some space, or use Change Location to move the library to a drive with more room, then click Try Again.": 'लाइब्रेरी फ़ोल्डर ({0}) में इस फ़ाइल के लिए पर्याप्त खाली जगह नहीं है। कुछ जगह खाली करें, या "स्थान बदलें…" से लाइब्रेरी को अधिक जगह वाली ड्राइव पर ले जाएँ, फिर "फिर से प्रयास करें" पर क्लिक करें।',
+        "SASpro can't write to the library folder ({0}). Check that the drive is connected, or use Change Location to pick a folder you can write to, then click Try Again.": 'SASpro लाइब्रेरी फ़ोल्डर ({0}) में नहीं लिख सकता। जाँचें कि ड्राइव जुड़ी हुई है, या "स्थान बदलें…" से ऐसा फ़ोल्डर चुनें जिसमें आप लिख सकें, फिर "फिर से प्रयास करें" पर क्लिक करें।',
+        'Error:': 'त्रुटि:',
+        'Your browser is downloading {0}. When it has finished, click Use Files You Have… and pick the file: SASpro checks it and copies it into the library.': 'आपका ब्राउज़र {0} डाउनलोड कर रहा है। डाउनलोड पूरा होने पर "आपकी मौजूदा फ़ाइलें उपयोग करें…" पर क्लिक करें और फ़ाइल चुनें: SASpro उसे जाँचता है और लाइब्रेरी में कॉपी करता है।',
+        "SASpro couldn't open a web browser, so the link is copied instead. Paste it into a browser to download {0}, then click Use Files You Have… and pick the file.": 'SASpro वेब ब्राउज़र नहीं खोल सका, इसलिए इसके बजाय लिंक कॉपी कर दिया गया है। {0} डाउनलोड करने के लिए इसे किसी ब्राउज़र में पेस्ट करें, फिर "आपकी मौजूदा फ़ाइलें उपयोग करें…" पर क्लिक करें और फ़ाइल चुनें।',
+        'Your blind-solve index ({0} layer(s)) was built from Gaia {1}. Rebuild it from the Gaia {2} catalog now installed?': 'आपका ब्लाइंड सॉल्व इंडेक्स (परतों की संख्या: {0}) Gaia {1} से बना था। क्या इसे अभी इंस्टॉल किए गए Gaia {2} कैटलॉग से फिर से बनाएँ?',
+        'Rebuild Index': 'इंडेक्स फिर से बनाएँ',
+        'Opens the Blind Solve Index tab and rebuilds those layers from the Gaia data on this computer. Nothing is downloaded.': '"ब्लाइंड सॉल्व इंडेक्स" टैब खोलता है और उन परतों को इस कंप्यूटर पर मौजूद Gaia डेटा से फिर से बनाता है। कुछ भी डाउनलोड नहीं होता।',
+        "Can't Use This File": 'यह फ़ाइल उपयोग नहीं की जा सकती',
+        'Proxy:': 'प्रॉक्सी:',
+        'This group needs {0} more file(s). Try Again downloads them, or get each one the same way: Show details lists the links.': 'इस समूह की बची हुई फ़ाइलें: {0}। "फिर से प्रयास करें" उन्हें डाउनलोड करता है, या हर फ़ाइल को इसी तरह प्राप्त करें: "विवरण दिखाएं" में लिंक दिए गए हैं।',
+        "{0} isn't one of the files {1} needs. It needs:\n\n{2}": '{0} उन फ़ाइलों में से नहीं है जो {1} के लिए चाहिए। आवश्यक फ़ाइलें:\n\n{2}',
+        'Opens {0} in your web browser. When it has finished, pick it with Use Files You Have…': 'आपके वेब ब्राउज़र में {0} खोलता है। डाउनलोड पूरा होने पर इसे इस बटन से चुनें: आपकी मौजूदा फ़ाइलें उपयोग करें…',
+        '{0} is from Gaia {1}, but {2} now needs Gaia {3}. Download the new file instead.': '{0} Gaia {1} की है, लेकिन {2} को अब Gaia {3} चाहिए। इसके बजाय नई फ़ाइल डाउनलोड करें।',
+        "{0} didn't download.": '{0} डाउनलोड नहीं हो सकी।',
+        "SASpro sends downloads through a proxy ({0}), set by an HTTPS_PROXY variable or the system's proxy settings. If that proxy isn't running, every download fails this way: remove the setting or start the proxy, then restart SASpro.": 'SASpro डाउनलोड एक प्रॉक्सी ({0}) के ज़रिए भेजता है, जो HTTPS_PROXY वेरिएबल या सिस्टम की प्रॉक्सी सेटिंग्स से सेट है। अगर वह प्रॉक्सी नहीं चल रहा है, तो हर डाउनलोड इसी तरह विफल होता है: सेटिंग हटाएँ या प्रॉक्सी चालू करें, फिर SASpro को दोबारा शुरू करें।',
+        '{0} of {1} files finished before this one failed; Try Again skips them.': 'इस फ़ाइल के विफल होने से पहले पूरी हुई फ़ाइलें: {1} में से {0}; "फिर से प्रयास करें" उन्हें छोड़ देता है।',
+        "{0} can't be used: {1}": '{0} का उपयोग नहीं किया जा सकता: {1}',
+    },
+    '_QuadRowWidget': {
+        '⚠  Rebuilt, but the old layer file is still in use, so blind solves keep using it for now. Close any other SASpro window, or restart SASpro, to switch to the new one.': '⚠  फिर से बन गई, लेकिन पुरानी परत फ़ाइल अभी भी उपयोग में है, इसलिए ब्लाइंड सॉल्व फ़िलहाल उसी का उपयोग करते रहेंगे। नई फ़ाइल पर जाने के लिए SASpro की कोई भी अन्य विंडो बंद करें, या SASpro को दोबारा शुरू करें।',
+        '⚠  Built from Gaia {0}; the installed catalog is now Gaia {1}. Rebuild this layer to use it.': '⚠  Gaia {0} से बनी; इंस्टॉल किया गया कैटलॉग अब Gaia {1} है। उसका उपयोग करने के लिए इस परत को फिर से बनाएँ।',
+    },
+    'BlindSolveIndexTab': {
+        'Rebuild These': 'इन्हें फिर से बनाएँ',
+        'Rebuilds the layers marked ⚠ from the Gaia catalog already on this computer. Nothing is downloaded.': '⚠ से चिह्नित परतों को इस कंप्यूटर पर पहले से मौजूद Gaia कैटलॉग से फिर से बनाता है। कुछ भी डाउनलोड नहीं होता।',
+        '⚠  {0} built layer(s) come from Gaia {1}, but the installed catalog is now Gaia {2}. Rebuild them so blind solves use it.': '⚠  Gaia {1} से बनी परतें: {0}। इंस्टॉल किया गया कैटलॉग अब Gaia {2} है। उन्हें फिर से बनाएँ ताकि ब्लाइंड सॉल्व उसका उपयोग करें।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_GAIA_DOWNLOAD_HELP.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-12: Surface Mosaic - Place tiles on the Moon (Lunar Solver placement).
+_ADDITIONS_2026_12_12_LUNAR_MOSAIC = {
+    'SurfaceMosaic': {
+        'Loading the Moon reference maps': 'चंद्रमा के संदर्भ मानचित्र लोड हो रहे हैं',
+        'Downloading the Moon reference maps': 'चंद्रमा के संदर्भ मानचित्र डाउनलोड हो रहे हैं',
+        'The Moon reference maps could not be loaded ({0}), so the tiles were matched by their overlaps alone.': 'चंद्रमा के संदर्भ मानचित्र लोड नहीं हो सके ({0}), इसलिए टाइलें केवल उनके ओवरलैप से मिलाई गईं।',
+        'The Lunar Solver could not solve any tile, so the tiles were matched by their overlaps alone.': 'Lunar Solver कोई भी टाइल सॉल्व नहीं कर सका, इसलिए टाइलें केवल उनके ओवरलैप से मिलाई गईं।',
+        "at the anchor's scale it would be too large, or it shows nothing": 'एंकर के पैमाने पर यह बहुत बड़ी होगी, या इसमें कुछ नहीं दिखता',
+        'Fitting unsolved tiles by their overlap': 'बिना सॉल्व हुई टाइलें ओवरलैप से फ़िट की जा रही हैं',
+        'Fewer than two tiles could be lunar-solved and fitted, so the tiles were matched by their overlaps alone.': 'दो से कम टाइलें लूनर सॉल्व करके फ़िट की जा सकीं, इसलिए टाइलें केवल उनके ओवरलैप से मिलाई गईं।',
+        'Measuring seams': 'सीम मापे जा रहे हैं',
+        'Reprojecting tiles': 'टाइलें पुनः प्रक्षेपित की जा रही हैं',
+        'no reliable overlap with a fitted tile': 'फ़िट की गई किसी टाइल के साथ कोई विश्वसनीय ओवरलैप नहीं',
+        'Solving tiles with the Lunar Solver': 'Lunar Solver से टाइलें सॉल्व की जा रही हैं',
+        'Solving tiles with the Lunar Solver (second try)': 'Lunar Solver से टाइलें सॉल्व की जा रही हैं (दूसरा प्रयास)',
+    },
+    'SurfaceMosaicDialog': {
+        'Lunar solve and fit (Lunar Solver)': 'लूनर सॉल्व और फ़िट (Lunar Solver)',
+        "Moon only. Works like plate solving in Mosaic Master: the Lunar Solver solves each tile against the Moon's own surface, the tiles are fitted together from their solutions, and the overlaps then fine-tune the seams. Tiles that are rotated, mirrored, at another scale, from another night, or that overlap no other tile still fit in the right place. A tile the Lunar Solver can't solve is fitted to a solved one by its overlap. Solving takes about 15 seconds per tile when the file has no capture time; with one, the Lunar Solver's observing site is used too. A lunar solution already saved with an image is reused.": 'केवल चंद्रमा के लिए। यह Mosaic Master के प्लेट सॉल्विंग की तरह काम करता है: Lunar Solver हर टाइल को चंद्रमा की अपनी सतह के आधार पर सॉल्व करता है, टाइलें अपने समाधानों से एक साथ फ़िट की जाती हैं, फिर ओवरलैप सीम को बारीकी से ठीक करते हैं। घुमाई गई, दर्पण-प्रतिबिंबित, दूसरे पैमाने की, दूसरी रात की, या किसी और टाइल से ओवरलैप न करने वाली टाइलें भी सही जगह पर फ़िट होती हैं। जिस टाइल को Lunar Solver सॉल्व नहीं कर पाता, उसे उसके ओवरलैप से किसी सॉल्व हुई टाइल पर फ़िट किया जाता है। फ़ाइल में कैप्चर समय न होने पर सॉल्व करने में प्रति टाइल लगभग 15 सेकंड लगते हैं; समय होने पर Lunar Solver का अवलोकन स्थल भी उपयोग होता है। किसी छवि के साथ पहले से सहेजा गया लूनर समाधान दोबारा उपयोग किया जाता है।',
+        'Mosaic opened. Lunar-solved: {0}; fitted by their overlap: {1}.': 'मोज़ेक खुल गया। लूनर सॉल्व हुईं: {0}; ओवरलैप से फ़िट हुईं: {1}।',
+        'Mosaic opened: all {0} tiles lunar-solved and fitted.': 'मोज़ेक खुल गया: सभी {0} टाइलें लूनर सॉल्व करके फ़िट की गईं।',
+        'Some tiles could not be fitted': 'कुछ टाइलें फ़िट नहीं की जा सकीं',
+        'These tiles could not be fitted by the lunar solve, and no overlap tied them to a fitted tile, so they were left out of the mosaic:\n\n{0}': 'ये टाइलें लूनर सॉल्व से फ़िट नहीं की जा सकीं, और कोई ओवरलैप इन्हें किसी फ़िट की गई टाइल से नहीं जोड़ता था, इसलिए इन्हें मोज़ेक से बाहर रखा गया:\n\n{0}',
+        'Built from the overlaps': 'ओवरलैप से बनाया गया',
+        'Some tiles are turned': 'कुछ टाइलें घूमी हुई हैं',
+        'Fewer than two tiles could be placed together, so no mosaic was produced.': 'दो से कम टाइलें एक साथ रखी जा सकीं, इसलिए कोई मोज़ेक नहीं बना।',
+        'These tiles are turned against the anchor (the first ticked tile). With Solve rotation off they could only be pasted unturned, which would be wrong, so they were left out:\n\n{0}': 'ये टाइलें एंकर (पहली टिक की गई टाइल) के सापेक्ष घूमी हुई हैं। “घूर्णन हल करें” बंद होने पर इन्हें बिना घुमाए ही चिपकाया जा सकता था, जो गलत होता, इसलिए इन्हें बाहर रखा गया:\n\n{0}',
+        'Turns on Solve rotation, which places turned tiles, then builds the mosaic again in a new view.': '“घूर्णन हल करें” चालू करता है, जो घूमी हुई टाइलों को रखता है, फिर एक नए व्यू में मोज़ेक फिर से बनाता है।',
+        'Turns on Solve rotation, which places turned tiles, then builds the mosaic again.': '“घूर्णन हल करें” चालू करता है, जो घूमी हुई टाइलों को रखता है, फिर मोज़ेक फिर से बनाता है।',
+        'Lunar solve and fit is turned off: it could not fit these tiles.': '“लूनर सॉल्व और फ़िट” बंद कर दिया जाता है: यह इन टाइलों को फ़िट नहीं कर सका।',
+        'Turn On Solve Rotation and Rebuild': 'घूर्णन हल करें चालू करें और फिर से बनाएं',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_LUNAR_MOSAIC.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-12: Watch it build (Mosaic Master Panels mode + Surface Mosaic).
+_ADDITIONS_2026_12_12_WATCH_BUILD = {
+    'MosaicMasterDialog': {
+        'Watch it build': 'बनते हुए देखें',
+        'Shows each panel going into the mosaic on the map at the right as it\nis placed and blended, so you can watch the mosaic come together.\nAdds about half a second per panel. Off: the map shows the mosaic\nwhen it is finished.': 'दाईं ओर के मानचित्र पर हर पैनल को मोज़ेक में जुड़ते हुए दिखाता है, जैसे-जैसे\nवह रखा और ब्लेंड किया जाता है, ताकि आप मोज़ेक को आकार लेते देख सकें।\nहर पैनल पर लगभग आधा सेकंड बढ़ता है। बंद: मोज़ेक पूरा होने पर\nमानचित्र उसे दिखाता है।',
+        'Building: panel {0} of {1} — {2}': 'बनाया जा रहा है: पैनल {0}/{1} — {2}',
+        '<b>Building…</b>': '<b>बनाया जा रहा है…</b>',
+    },
+    'SurfaceMosaicDialog': {
+        'Watch it build': 'बनते हुए देखें',
+        'Shows each tile going into the mosaic in the Tile layout panel as it is blended, so you can watch the mosaic come together. Adds about half a second per tile. Off: the panel shows the tile layout when the mosaic is finished.': 'हर टाइल को ब्लेंड किए जाते समय टाइल लेआउट पैनल में मोज़ेक में जुड़ते हुए दिखाता है, ताकि आप मोज़ेक को आकार लेते देख सकें। हर टाइल पर लगभग आधा सेकंड बढ़ता है। बंद: मोज़ेक पूरा होने पर पैनल टाइल लेआउट दिखाता है।',
+    },
+    'TileLayoutView': {
+        'Building — tile {0} of {1}: {2}': 'बनाया जा रहा है — टाइल {0}/{1}: {2}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_WATCH_BUILD.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+_ADDITIONS_2026_12_12_ACCEL_SWAP = {
+    'AccelInstaller': {
+        "Your NVIDIA card ({0}) was found, but its driver isn't running, so SASpro can't set up the GPU version of PyTorch. Nothing was changed.\n\nnvidia-smi says: {1}\n\nInstall or repair the NVIDIA driver (on Ubuntu: sudo ubuntu-drivers install), restart the computer, and check that nvidia-smi in a terminal lists your card. Then run Install/Repair again.\n\nTo run on the CPU instead, open Settings > Preferences, set Preference under Acceleration to CPU only, and run Install/Repair.": 'आपका NVIDIA कार्ड ({0}) मिल गया, लेकिन उसका ड्राइवर नहीं चल रहा, इसलिए SASpro PyTorch का GPU संस्करण सेट अप नहीं कर सकता। कुछ भी नहीं बदला गया।\n\nnvidia-smi कहता है: {1}\n\nNVIDIA ड्राइवर इंस्टॉल या रिपेयर करें (Ubuntu पर: sudo ubuntu-drivers install), कंप्यूटर रीस्टार्ट करें, और जाँचें कि टर्मिनल में nvidia-smi आपका कार्ड दिखाता है। फिर इंस्टॉल/रिपेयर दोबारा चलाएँ।\n\nइसके बजाय CPU पर चलाने के लिए, सेटिंग्स > वरीयताएँ खोलें, त्वरण के अंतर्गत वरीयता को केवल CPU पर सेट करें, और इंस्टॉल/रिपेयर चलाएँ।',
+        "SASpro already replaced its CPU version of PyTorch once to use your graphics card, but the {0} version couldn't be installed with this graphics driver, so the CPU version is still in place. Update the graphics driver, then run Install/Repair again.": 'आपके ग्राफ़िक्स कार्ड का उपयोग करने के लिए SASpro पहले ही एक बार PyTorch के अपने CPU संस्करण को बदल चुका है, लेकिन इस ग्राफ़िक्स ड्राइवर के साथ {0} संस्करण इंस्टॉल नहीं हो सका, इसलिए अभी भी CPU संस्करण ही लगा है। ग्राफ़िक्स ड्राइवर अपडेट करें, फिर इंस्टॉल/रिपेयर दोबारा चलाएँ।',
+    },
+    'SettingsDialog': {
+        "SASpro has the CPU version of PyTorch, which can't use your graphics card. It is replaced when SASpro restarts: the CPU version is removed as SASpro starts, then the GPU version (about 2.5 GB) installs in the background. Restart SASpro once more when that finishes.": 'SASpro में PyTorch का CPU संस्करण है, जो आपके ग्राफ़िक्स कार्ड का उपयोग नहीं कर सकता। SASpro रीस्टार्ट होने पर इसे बदला जाता है: SASpro शुरू होते समय CPU संस्करण हटाया जाता है, फिर GPU संस्करण (लगभग 2.5 GB) पृष्ठभूमि में इंस्टॉल होता है। यह पूरा होने पर SASpro एक बार और रीस्टार्ट करें।',
+    },
+    'Setup': {
+        'Ready to switch to your graphics card': 'आपके ग्राफ़िक्स कार्ड पर स्विच करने के लिए तैयार',
+        'Restart SASpro. The CPU version of PyTorch is removed as SASpro starts, then the GPU version (about 2.5 GB) installs in the background.': 'SASpro रीस्टार्ट करें। SASpro शुरू होते समय PyTorch का CPU संस्करण हटाया जाता है, फिर GPU संस्करण (लगभग 2.5 GB) पृष्ठभूमि में इंस्टॉल होता है।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_ACCEL_SWAP.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-12: Calibrate Lights, No Matching Master: Continue, not a file picker.
+_ADDITIONS_2026_12_12_CONTINUE_WITHOUT_MASTERS = {
+    'StackingSuiteDialog': {
+        "Each group's Dark and Flat rows on the Lights tab show why (size, or filter for flats), and can give a group a master by hand. Pick None there to calibrate a group without one and not be asked again.": 'लाइट्स टैब पर हर समूह की डार्क और फ्लैट पंक्तियाँ कारण दिखाती हैं (आकार, या फ्लैट के लिए फ़िल्टर), और वहाँ किसी समूह को हाथ से मास्टर दिया जा सकता है। किसी समूह को बिना मास्टर के कैलिब्रेट करने और दोबारा न पूछे जाने के लिए, वहाँ कोई नहीं चुनें।',
+        'Continue Without Them': 'उनके बिना जारी रखें',
+        "These groups are calibrated without the missing master; cosmetic correction and the other steps still run. The log lists each frame's masters.": 'ये समूह गायब मास्टर के बिना कैलिब्रेट होते हैं; कॉस्मेटिक सुधार और बाकी चरण फिर भी चलते हैं। लॉग हर फ़्रेम के मास्टर सूचीबद्ध करता है।',
+        '{0} light group(s) have no matching master: masters are loaded, but none fits them. They will be calibrated without one.': '{0} लाइट समूहों का कोई मेल खाता मास्टर नहीं है: मास्टर लोड हैं, लेकिन कोई भी उनसे मेल नहीं खाता। वे बिना मास्टर के कैलिब्रेट होंगे।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_CONTINUE_WITHOUT_MASTERS.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

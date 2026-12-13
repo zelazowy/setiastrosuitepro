@@ -26753,3 +26753,142 @@ _ADDITIONS_2026_12_12_IMAGE_COMPARE_FLYTHROUGH = {
 for _ctx, _msgs in _ADDITIONS_2026_12_12_IMAGE_COMPARE_FLYTHROUGH.items():
     TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-12: Gaia Local Library: download failures in plain words + Download in Browser + Use Files You Have… checks (GaiaDatabaseDialog), and the blind-index DR3->DR4 rebuild notices (GaiaDatabaseDialog, BlindSolveIndexTab, _QuadRowWidget).
+_ADDITIONS_2026_12_12_GAIA_DOWNLOAD_HELP = {
+    'GaiaDatabaseDialog': {
+        'Download in Browser': 'التنزيل في المتصفح',
+        'Links to the files still needed:': 'روابط الملفات التي لا تزال مطلوبة:',
+        'Try Again': 'إعادة المحاولة',
+        'Later': 'لاحقًا',
+        'Some layers were built from an older Gaia release than the catalog now installed. Open this tab to rebuild them.': 'بعض الطبقات مبنية من إصدار Gaia أقدم من الكتالوج المثبت الآن. افتح هذا التبويب لإعادة بنائها.',
+        'Not a File for This Group': 'ليس ملفًا لهذه المجموعة',
+        'SASpro couldn\'t look up the address of the download server ({0}). Your internet connection may be fine: something on this computer or network is blocking or failing that one lookup.\n\nThings to try:\n•  Download in Browser, below. Browsers often look addresses up their own way, so they can work when SASpro can\'t.\n•  Turn off a VPN, a Pi-hole or router filter, or an antivirus "web protection" feature, then click Try Again.\n•  Set this computer\'s DNS server to 1.1.1.1 or 8.8.8.8.': 'تعذّر على SASpro العثور على عنوان خادم التنزيل ({0}). قد يكون اتصالك بالإنترنت سليمًا: شيء ما على هذا الحاسوب أو الشبكة يحجب البحث عن هذا العنوان وحده أو يُفشله.\n\nأمور يمكن تجربتها:\n•  زر «التنزيل في المتصفح» أدناه. كثيرًا ما تبحث المتصفحات عن العناوين بطريقتها الخاصة، لذا قد تنجح حين يتعذّر ذلك على SASpro.\n•  أوقف VPN أو Pi-hole أو مرشّح الراوتر، أو ميزة «حماية الويب» في برنامج مكافحة الفيروسات، ثم انقر «إعادة المحاولة».\n•  اضبط خادم DNS لهذا الحاسوب على 1.1.1.1 أو 8.8.8.8.',
+        'The connection to the download server ({0}) was refused before it got there. The server itself is up: something on this computer or network turned the connection away.\n\nThings to try:\n•  Download in Browser, below. If your browser can download the file, the block is on SASpro only: allow SASpro through your firewall or antivirus.\n•  Turn off a VPN or proxy, then click Try Again.': 'رُفض الاتصال بخادم التنزيل ({0}) قبل أن يصل إليه. الخادم نفسه يعمل: شيء ما على هذا الحاسوب أو الشبكة ردّ الاتصال.\n\nأمور يمكن تجربتها:\n•  زر «التنزيل في المتصفح» أدناه. إذا استطاع متصفحك تنزيل الملف، فالحجب يقع على SASpro وحده: اسمح لـ SASpro بالمرور عبر جدار الحماية أو برنامج مكافحة الفيروسات.\n•  أوقف VPN أو الوكيل (البروكسي)، ثم انقر «إعادة المحاولة».',
+        'The download server ({0}) stopped answering. Either the internet connection dropped, or something between this computer and the server is quietly blocking it.\n\nThings to try:\n•  Check the internet connection, then click Try Again. A part-downloaded file carries on where it stopped.\n•  Download in Browser, below. If your browser can download the file, allow SASpro through your firewall or antivirus.\n•  Turn off a VPN, or try another network, such as a phone hotspot.': 'توقف خادم التنزيل ({0}) عن الرد. إما أن اتصال الإنترنت انقطع، أو أن شيئًا ما بين هذا الحاسوب والخادم يحجبه بصمت.\n\nأمور يمكن تجربتها:\n•  تحقق من اتصال الإنترنت، ثم انقر «إعادة المحاولة». يُستأنف الملف المنزَّل جزئيًا من حيث توقف.\n•  زر «التنزيل في المتصفح» أدناه. إذا استطاع متصفحك تنزيل الملف، فاسمح لـ SASpro بالمرور عبر جدار الحماية أو برنامج مكافحة الفيروسات.\n•  أوقف VPN، أو جرّب شبكة أخرى، مثل نقطة اتصال الهاتف.',
+        "This computer can't reach the internet right now ({0} is out of reach). Check the network connection, then click Try Again.": 'لا يستطيع هذا الحاسوب الوصول إلى الإنترنت الآن (لا يمكن الوصول إلى {0}). تحقق من اتصال الشبكة، ثم انقر «إعادة المحاولة».',
+        "The download server answered with an error (HTTP {0}). That is on the server's side, not yours, and usually passes. Try again in a while; if it keeps happening, let SetiAstro know at www.setiastro.com.": 'ردّ خادم التنزيل بخطأ (HTTP {0}). المشكلة من جهة الخادم لا من جهتك، وعادةً ما تزول. حاول مرة أخرى بعد قليل؛ وإذا تكرر ذلك، فأبلغ SetiAstro عبر www.setiastro.com.',
+        "There isn't enough free space for this file in the library folder ({0}). Free some space, or use Change Location to move the library to a drive with more room, then click Try Again.": 'لا توجد مساحة حرة كافية لهذا الملف في مجلد المكتبة ({0}). حرّر بعض المساحة، أو استخدم «تغيير الموقع» لنقل المكتبة إلى قرص به مساحة أكبر، ثم انقر «إعادة المحاولة».',
+        "SASpro can't write to the library folder ({0}). Check that the drive is connected, or use Change Location to pick a folder you can write to, then click Try Again.": 'لا يستطيع SASpro الكتابة في مجلد المكتبة ({0}). تحقق من أن القرص متصل، أو استخدم «تغيير الموقع» لاختيار مجلد يمكنك الكتابة فيه، ثم انقر «إعادة المحاولة».',
+        'Error:': 'خطأ:',
+        'Your browser is downloading {0}. When it has finished, click Use Files You Have… and pick the file: SASpro checks it and copies it into the library.': 'يقوم متصفحك بتنزيل {0}. عند انتهائه، انقر «استخدام ملفات لديك…» واختر الملف: سيتحقق منه SASpro وينسخه إلى المكتبة.',
+        "SASpro couldn't open a web browser, so the link is copied instead. Paste it into a browser to download {0}, then click Use Files You Have… and pick the file.": 'تعذّر على SASpro فتح متصفح ويب، لذا نُسخ الرابط بدلًا من ذلك. الصقه في متصفح لتنزيل {0}، ثم انقر «استخدام ملفات لديك…» واختر الملف.',
+        'Your blind-solve index ({0} layer(s)) was built from Gaia {1}. Rebuild it from the Gaia {2} catalog now installed?': 'فهرس الحل الأعمى لديك (عدد الطبقات: {0}) مبني من Gaia {1}. هل تريد إعادة بنائه من كتالوج Gaia {2} المثبت الآن؟',
+        'Rebuild Index': 'إعادة بناء الفهرس',
+        'Opens the Blind Solve Index tab and rebuilds those layers from the Gaia data on this computer. Nothing is downloaded.': 'يفتح تبويب «فهرس الحل الأعمى» ويعيد بناء تلك الطبقات من بيانات Gaia الموجودة على هذا الحاسوب. لا يُنزَّل شيء.',
+        "Can't Use This File": 'لا يمكن استخدام هذا الملف',
+        'Proxy:': 'الوكيل:',
+        'This group needs {0} more file(s). Try Again downloads them, or get each one the same way: Show details lists the links.': 'تحتاج هذه المجموعة إلى ملفات أخرى (العدد: {0}). يُنزّلها زر «إعادة المحاولة»، أو احصل على كل منها بالطريقة نفسها: يعرض «إظهار التفاصيل» الروابط.',
+        "{0} isn't one of the files {1} needs. It needs:\n\n{2}": '{0} ليس من الملفات التي تحتاج إليها المجموعة «{1}». الملفات المطلوبة:\n\n{2}',
+        'Opens {0} in your web browser. When it has finished, pick it with Use Files You Have…': 'يفتح {0} في متصفح الويب. عند انتهاء التنزيل، اختره عبر «استخدام ملفات لديك»…',
+        '{0} is from Gaia {1}, but {2} now needs Gaia {3}. Download the new file instead.': 'الملف {0} من Gaia {1}، لكن المجموعة «{2}» تحتاج الآن إلى Gaia {3}. نزّل الملف الجديد بدلًا منه.',
+        "{0} didn't download.": 'تعذّر تنزيل {0}.',
+        "SASpro sends downloads through a proxy ({0}), set by an HTTPS_PROXY variable or the system's proxy settings. If that proxy isn't running, every download fails this way: remove the setting or start the proxy, then restart SASpro.": 'يُجري SASpro التنزيلات عبر وكيل ({0})، مضبوط بمتغير HTTPS_PROXY أو بإعدادات الوكيل في النظام. إذا لم يكن هذا الوكيل يعمل، فسيفشل كل تنزيل بهذه الطريقة: أزل هذا الإعداد أو شغّل الوكيل، ثم أعد تشغيل SASpro.',
+        '{0} of {1} files finished before this one failed; Try Again skips them.': 'اكتمل {0} من أصل {1} من الملفات قبل فشل هذا الملف؛ وزر «إعادة المحاولة» يتخطاها.',
+        "{0} can't be used: {1}": 'لا يمكن استخدام {0}: {1}',
+    },
+    '_QuadRowWidget': {
+        '⚠  Rebuilt, but the old layer file is still in use, so blind solves keep using it for now. Close any other SASpro window, or restart SASpro, to switch to the new one.': '⚠  أُعيد البناء، لكن ملف الطبقة القديم لا يزال قيد الاستخدام، لذا يستمر الحل الأعمى في استخدامه حاليًا. أغلق أي نافذة SASpro أخرى، أو أعد تشغيل SASpro، للانتقال إلى الملف الجديد.',
+        '⚠  Built from Gaia {0}; the installed catalog is now Gaia {1}. Rebuild this layer to use it.': '⚠  مبنية من Gaia {0}؛ والكتالوج المثبت الآن هو Gaia {1}. أعد بناء هذه الطبقة لتستخدم الكتالوج الجديد.',
+    },
+    'BlindSolveIndexTab': {
+        'Rebuild These': 'إعادة بناء هذه',
+        'Rebuilds the layers marked ⚠ from the Gaia catalog already on this computer. Nothing is downloaded.': 'يعيد بناء الطبقات المعلَّمة بـ ⚠ من كتالوج Gaia الموجود بالفعل على هذا الحاسوب. لا يُنزَّل شيء.',
+        '⚠  {0} built layer(s) come from Gaia {1}, but the installed catalog is now Gaia {2}. Rebuild them so blind solves use it.': '⚠  عدد الطبقات المبنية من Gaia {1}: {0}، لكن الكتالوج المثبت الآن هو Gaia {2}. أعد بناءها ليستخدمه الحل الأعمى.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_GAIA_DOWNLOAD_HELP.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-12: Surface Mosaic - Place tiles on the Moon (Lunar Solver placement).
+_ADDITIONS_2026_12_12_LUNAR_MOSAIC = {
+    'SurfaceMosaic': {
+        'Loading the Moon reference maps': 'جارٍ قراءة خرائط القمر المرجعية',
+        'Downloading the Moon reference maps': 'جارٍ تنزيل خرائط القمر المرجعية',
+        'The Moon reference maps could not be loaded ({0}), so the tiles were matched by their overlaps alone.': 'تعذر الحصول على خرائط القمر المرجعية ({0})، لذا طوبقت البلاطات من تداخلاتها وحدها.',
+        'The Lunar Solver could not solve any tile, so the tiles were matched by their overlaps alone.': 'تعذر على Lunar Solver حل أي بلاطة، لذا طوبقت البلاطات من تداخلاتها وحدها.',
+        "at the anchor's scale it would be too large, or it shows nothing": 'ستكون كبيرة جدًا بمقياس المرساة، أو لا تُظهر شيئًا',
+        'Fitting unsolved tiles by their overlap': 'جارٍ مواءمة البلاطات غير المحلولة حسب تداخلها',
+        'Fewer than two tiles could be lunar-solved and fitted, so the tiles were matched by their overlaps alone.': 'أمكن حل ومواءمة أقل من بلاطتين بالحل القمري، لذا طوبقت البلاطات من تداخلاتها وحدها.',
+        'Measuring seams': 'جارٍ قياس الدروز',
+        'Reprojecting tiles': 'جارٍ إعادة إسقاط البلاطات',
+        'no reliable overlap with a fitted tile': 'لا يوجد تداخل موثوق مع بلاطة مُواءَمة',
+        'Solving tiles with the Lunar Solver': 'جارٍ حلّ البلاطات بـ Lunar Solver',
+        'Solving tiles with the Lunar Solver (second try)': 'جارٍ حلّ البلاطات بـ Lunar Solver (المحاولة الثانية)',
+    },
+    'SurfaceMosaicDialog': {
+        'Lunar solve and fit (Lunar Solver)': 'الحل القمري والمواءمة (Lunar Solver)',
+        "Moon only. Works like plate solving in Mosaic Master: the Lunar Solver solves each tile against the Moon's own surface, the tiles are fitted together from their solutions, and the overlaps then fine-tune the seams. Tiles that are rotated, mirrored, at another scale, from another night, or that overlap no other tile still fit in the right place. A tile the Lunar Solver can't solve is fitted to a solved one by its overlap. Solving takes about 15 seconds per tile when the file has no capture time; with one, the Lunar Solver's observing site is used too. A lunar solution already saved with an image is reused.": 'للقمر فقط. يعمل مثل حل اللوحات في Mosaic Master: يحل Lunar Solver كل بلاطة بالاستناد إلى سطح القمر نفسه، وتُواءَم البلاطات معًا من حلولها، ثم تضبط التداخلات الدروز بدقة. البلاطات المدوّرة أو المعكوسة أو ذات المقياس المختلف أو الملتقطة في ليلة أخرى أو التي لا تتداخل مع أي بلاطة أخرى تُواءَم مع ذلك في مكانها الصحيح. البلاطة التي يتعذر على Lunar Solver حلها تُواءَم مع بلاطة محلولة عبر تداخلها. يستغرق الحل نحو 15 ثانية لكل بلاطة عندما لا يحتوي الملف على وقت الالتقاط؛ وعند وجوده يُستخدم أيضًا موقع الرصد من Lunar Solver. يُعاد استخدام أي حل قمري سبق حفظه مع الصورة.',
+        'Mosaic opened. Lunar-solved: {0}; fitted by their overlap: {1}.': 'فُتحت الفسيفساء. حُلّت بالحل القمري: {0}؛ وُوئمت حسب تداخلها: {1}.',
+        'Mosaic opened: all {0} tiles lunar-solved and fitted.': 'فُتحت الفسيفساء: حُلّت كل البلاطات ({0}) ووُوئمت بالحل القمري.',
+        'Some tiles could not be fitted': 'تعذرت مواءمة بعض البلاطات',
+        'These tiles could not be fitted by the lunar solve, and no overlap tied them to a fitted tile, so they were left out of the mosaic:\n\n{0}': 'تعذرت مواءمة هذه البلاطات بالحل القمري، ولم يربطها أي تداخل ببلاطة مُواءَمة، لذا استُبعدت من الفسيفساء:\n\n{0}',
+        'Built from the overlaps': 'بُنيت من التداخلات',
+        'Some tiles are turned': 'بعض البلاطات مُدوَّرة',
+        'Fewer than two tiles could be placed together, so no mosaic was produced.': 'أمكن وضع أقل من بلاطتين معًا، لذا لم تُنتج فسيفساء.',
+        'These tiles are turned against the anchor (the first ticked tile). With Solve rotation off they could only be pasted unturned, which would be wrong, so they were left out:\n\n{0}': 'هذه البلاطات مُدوَّرة بالنسبة إلى المرساة (أول بلاطة محددة). عندما يكون «حل الدوران» متوقفًا لا يمكن لصقها إلا دون تدوير، وهذا سيكون خطأ، لذا استُبعدت:\n\n{0}',
+        'Turns on Solve rotation, which places turned tiles, then builds the mosaic again in a new view.': 'يفعّل «حل الدوران» الذي يضع البلاطات المُدوَّرة، ثم يبني الفسيفساء مجددًا في عرض جديد.',
+        'Turns on Solve rotation, which places turned tiles, then builds the mosaic again.': 'يفعّل «حل الدوران» الذي يضع البلاطات المُدوَّرة، ثم يبني الفسيفساء مجددًا.',
+        'Lunar solve and fit is turned off: it could not fit these tiles.': 'يُوقَف «الحل القمري والمواءمة»: لم يتمكن من مواءمة هذه البلاطات.',
+        'Turn On Solve Rotation and Rebuild': 'تفعيل حل الدوران وإعادة البناء',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_LUNAR_MOSAIC.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-12: Watch it build (Mosaic Master Panels mode + Surface Mosaic).
+_ADDITIONS_2026_12_12_WATCH_BUILD = {
+    'MosaicMasterDialog': {
+        'Watch it build': 'مشاهدة البناء',
+        'Shows each panel going into the mosaic on the map at the right as it\nis placed and blended, so you can watch the mosaic come together.\nAdds about half a second per panel. Off: the map shows the mosaic\nwhen it is finished.': 'يعرض على الخريطة في اليمين دخول كل لوح إلى الفسيفساء أثناء\nوضعه ومزجه، لتشاهد الفسيفساء وهي تتشكّل.\nيضيف نحو نصف ثانية لكل لوح. عند الإيقاف: تعرض الخريطة الفسيفساء\nعندما تكتمل.',
+        'Building: panel {0} of {1} — {2}': 'جارِ البناء: اللوح {0} من {1} — {2}',
+        '<b>Building…</b>': '<b>جارِ البناء…</b>',
+    },
+    'SurfaceMosaicDialog': {
+        'Watch it build': 'مشاهدة البناء',
+        'Shows each tile going into the mosaic in the Tile layout panel as it is blended, so you can watch the mosaic come together. Adds about half a second per tile. Off: the panel shows the tile layout when the mosaic is finished.': 'يعرض في لوحة «تخطيط البلاطات» دخول كل بلاطة إلى الفسيفساء أثناء مزجها، لتشاهد الفسيفساء وهي تتشكّل. يضيف نحو نصف ثانية لكل بلاطة. عند الإيقاف: تعرض اللوحة تخطيط البلاطات عندما تكتمل الفسيفساء.',
+    },
+    'TileLayoutView': {
+        'Building — tile {0} of {1}: {2}': 'جارِ البناء — البلاطة {0} من {1}: {2}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_WATCH_BUILD.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+_ADDITIONS_2026_12_12_ACCEL_SWAP = {
+    'AccelInstaller': {
+        "Your NVIDIA card ({0}) was found, but its driver isn't running, so SASpro can't set up the GPU version of PyTorch. Nothing was changed.\n\nnvidia-smi says: {1}\n\nInstall or repair the NVIDIA driver (on Ubuntu: sudo ubuntu-drivers install), restart the computer, and check that nvidia-smi in a terminal lists your card. Then run Install/Repair again.\n\nTo run on the CPU instead, open Settings > Preferences, set Preference under Acceleration to CPU only, and run Install/Repair.": 'تم العثور على بطاقة NVIDIA ({0})، لكن برنامج تشغيلها لا يعمل، لذا لا يستطيع SASpro إعداد إصدار GPU من PyTorch. لم يتم تغيير أي شيء.\n\nيقول nvidia-smi: {1}\n\nثبّت برنامج تشغيل NVIDIA أو أصلحه (على Ubuntu: sudo ubuntu-drivers install)، وأعد تشغيل الحاسوب، وتأكد من أن nvidia-smi في الطرفية يعرض بطاقتك. ثم شغّل تثبيت/إصلاح مرة أخرى.\n\nللعمل على CPU بدلاً من ذلك، افتح إعدادات > تفضيلات، واضبط التفضيل ضمن التسريع على CPU فقط، ثم شغّل تثبيت/إصلاح.',
+        "SASpro already replaced its CPU version of PyTorch once to use your graphics card, but the {0} version couldn't be installed with this graphics driver, so the CPU version is still in place. Update the graphics driver, then run Install/Repair again.": 'استبدل SASpro بالفعل مرة واحدة إصدار CPU من PyTorch لاستخدام بطاقة الرسومات، لكن تعذّر تثبيت إصدار {0} مع برنامج تشغيل الرسومات هذا، لذا لا يزال إصدار CPU مثبتًا. حدّث برنامج تشغيل الرسومات، ثم شغّل تثبيت/إصلاح مرة أخرى.',
+    },
+    'SettingsDialog': {
+        "SASpro has the CPU version of PyTorch, which can't use your graphics card. It is replaced when SASpro restarts: the CPU version is removed as SASpro starts, then the GPU version (about 2.5 GB) installs in the background. Restart SASpro once more when that finishes.": 'لدى SASpro إصدار CPU من PyTorch، وهو لا يستطيع استخدام بطاقة الرسومات. سيُستبدل عند إعادة تشغيل SASpro: يُزال إصدار CPU عند بدء SASpro، ثم يُثبَّت إصدار GPU (نحو 2.5 GB) في الخلفية. أعد تشغيل SASpro مرة أخرى عند انتهاء ذلك.',
+    },
+    'Setup': {
+        'Ready to switch to your graphics card': 'جاهز للانتقال إلى بطاقة الرسومات',
+        'Restart SASpro. The CPU version of PyTorch is removed as SASpro starts, then the GPU version (about 2.5 GB) installs in the background.': 'أعد تشغيل SASpro. يُزال إصدار CPU من PyTorch عند بدء SASpro، ثم يُثبَّت إصدار GPU (نحو 2.5 GB) في الخلفية.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_ACCEL_SWAP.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-12: Calibrate Lights, No Matching Master: Continue, not a file picker.
+_ADDITIONS_2026_12_12_CONTINUE_WITHOUT_MASTERS = {
+    'StackingSuiteDialog': {
+        "Each group's Dark and Flat rows on the Lights tab show why (size, or filter for flats), and can give a group a master by hand. Pick None there to calibrate a group without one and not be asked again.": 'يُظهر صفا Dark وFlat لكل مجموعة في تبويب Lights السبب (الحجم، أو المرشح لإطارات Flat)، ويمكن منهما إعطاء مجموعة ملف Master يدويًا. اختر «لا شيء» هناك لمعايرة مجموعة دون Master دون أن تُسأل مجددًا.',
+        'Continue Without Them': 'المتابعة من دونها',
+        "These groups are calibrated without the missing master; cosmetic correction and the other steps still run. The log lists each frame's masters.": 'تُعاير هذه المجموعات دون ملف Master المفقود؛ ويستمر التصحيح التجميلي والخطوات الأخرى مع ذلك. ويسرد السجل ملفات Master لكل إطار.',
+        '{0} light group(s) have no matching master: masters are loaded, but none fits them. They will be calibrated without one.': '{0} مجموعة Light ليس لها Master مطابق: ملفات Master محمّلة، لكن لا يناسبها أي منها. ستُعاير دون Master.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_CONTINUE_WITHOUT_MASTERS.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

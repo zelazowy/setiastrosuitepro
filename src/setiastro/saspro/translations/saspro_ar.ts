@@ -26184,6 +26184,10 @@ separator between them.</source>
 الإطارات المكدسة، التاريخ، الكاميرا، ...)، وبأي ترتيب،
 والفاصل بينها.</translation>
     </message>
+    <message>
+      <source>SASpro has the CPU version of PyTorch, which can't use your graphics card. It is replaced when SASpro restarts: the CPU version is removed as SASpro starts, then the GPU version (about 2.5 GB) installs in the background. Restart SASpro once more when that finishes.</source>
+      <translation>لدى SASpro إصدار CPU من PyTorch، وهو لا يستطيع استخدام بطاقة الرسومات. سيُستبدل عند إعادة تشغيل SASpro: يُزال إصدار CPU عند بدء SASpro، ثم يُثبَّت إصدار GPU (نحو 2.5 GB) في الخلفية. أعد تشغيل SASpro مرة أخرى عند انتهاء ذلك.</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutButton</name>
@@ -37699,6 +37703,22 @@ Off: runs start straight away. The Pipeline page still lists them.</source>
       <source>The red subs are flagged. Flag (F) or remove the subs you don't want, then click here: with nothing selected every unflagged sub goes back, or select the ones to send. For each filter you send, the subs sent are the ones stacked and the rest leave the Stacking Suite's lists (files untouched). Sending only red subs just adds them. Then run the stack again.</source>
       <translation>الإطارات الفرعية الحمراء مُعلَّمة. علّم (F) أو أزل الإطارات التي لا تريدها، ثم انقر هنا: دون تحديد يعود كل إطار غير مُعلَّم، أو حدد ما تريد إرساله. لكل مرشح ترسله، الإطارات المرسلة هي التي تُكدَّس والباقي يخرج من قوائم Stacking Suite (الملفات لا تُمس). إرسال الإطارات الحمراء وحدها يضيفها فقط. ثم شغّل التكديس مرة أخرى.</translation>
     </message>
+    <message>
+      <source>Each group's Dark and Flat rows on the Lights tab show why (size, or filter for flats), and can give a group a master by hand. Pick None there to calibrate a group without one and not be asked again.</source>
+      <translation>يُظهر صفا Dark وFlat لكل مجموعة في تبويب Lights السبب (الحجم، أو المرشح لإطارات Flat)، ويمكن منهما إعطاء مجموعة ملف Master يدويًا. اختر «لا شيء» هناك لمعايرة مجموعة دون Master دون أن تُسأل مجددًا.</translation>
+    </message>
+    <message>
+      <source>Continue Without Them</source>
+      <translation>المتابعة من دونها</translation>
+    </message>
+    <message>
+      <source>These groups are calibrated without the missing master; cosmetic correction and the other steps still run. The log lists each frame's masters.</source>
+      <translation>تُعاير هذه المجموعات دون ملف Master المفقود؛ ويستمر التصحيح التجميلي والخطوات الأخرى مع ذلك. ويسرد السجل ملفات Master لكل إطار.</translation>
+    </message>
+    <message>
+      <source>{0} light group(s) have no matching master: masters are loaded, but none fits them. They will be calibrated without one.</source>
+      <translation>{0} مجموعة Light ليس لها Master مطابق: ملفات Master محمّلة، لكن لا يناسبها أي منها. ستُعاير دون Master.</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -47152,6 +47172,18 @@ Continue?</source>
       <source>Points SASpro at the new folder and leaves the files in the old one, unused. Blind solving needs layers built in the new folder.</source>
       <translation>يوجّه SASpro إلى المجلد الجديد ويترك الملفات في القديم دون استخدام. يتطلب الحل الأعمى طبقات مبنية في المجلد الجديد.</translation>
     </message>
+    <message>
+      <source>Rebuild These</source>
+      <translation>إعادة بناء هذه</translation>
+    </message>
+    <message>
+      <source>Rebuilds the layers marked ⚠ from the Gaia catalog already on this computer. Nothing is downloaded.</source>
+      <translation>يعيد بناء الطبقات المعلَّمة بـ ⚠ من كتالوج Gaia الموجود بالفعل على هذا الحاسوب. لا يُنزَّل شيء.</translation>
+    </message>
+    <message>
+      <source>⚠  {0} built layer(s) come from Gaia {1}, but the installed catalog is now Gaia {2}. Rebuild them so blind solves use it.</source>
+      <translation>⚠  عدد الطبقات المبنية من Gaia {1}: {0}، لكن الكتالوج المثبت الآن هو Gaia {2}. أعد بناءها ليستخدمه الحل الأعمى.</translation>
+    </message>
   </context>
   <context>
     <name>BlinkKeepersDialog</name>
@@ -55514,6 +55546,154 @@ Useful for keeping large files off your system drive.</source>
       <source>No spectrum found within {0:.0f}" of {1}. Try RA/Dec mode or source_id directly. Note: stars brighter than G 4 are not in the Gaia DR4 XP library.</source>
       <translation>لم يُعثر على طيف ضمن {0:.0f}" من {1}. جرّب وضع RA/Dec أو source_id مباشرة. ملاحظة: النجوم الأسطع من G 4 ليست في مكتبة Gaia DR4 XP.</translation>
     </message>
+    <message>
+      <source>Download in Browser</source>
+      <translation>التنزيل في المتصفح</translation>
+    </message>
+    <message>
+      <source>Links to the files still needed:</source>
+      <translation>روابط الملفات التي لا تزال مطلوبة:</translation>
+    </message>
+    <message>
+      <source>Try Again</source>
+      <translation>إعادة المحاولة</translation>
+    </message>
+    <message>
+      <source>Later</source>
+      <translation>لاحقًا</translation>
+    </message>
+    <message>
+      <source>Some layers were built from an older Gaia release than the catalog now installed. Open this tab to rebuild them.</source>
+      <translation>بعض الطبقات مبنية من إصدار Gaia أقدم من الكتالوج المثبت الآن. افتح هذا التبويب لإعادة بنائها.</translation>
+    </message>
+    <message>
+      <source>Not a File for This Group</source>
+      <translation>ليس ملفًا لهذه المجموعة</translation>
+    </message>
+    <message>
+      <source>SASpro couldn't look up the address of the download server ({0}). Your internet connection may be fine: something on this computer or network is blocking or failing that one lookup.
+
+Things to try:
+•  Download in Browser, below. Browsers often look addresses up their own way, so they can work when SASpro can't.
+•  Turn off a VPN, a Pi-hole or router filter, or an antivirus "web protection" feature, then click Try Again.
+•  Set this computer's DNS server to 1.1.1.1 or 8.8.8.8.</source>
+      <translation>تعذّر على SASpro العثور على عنوان خادم التنزيل ({0}). قد يكون اتصالك بالإنترنت سليمًا: شيء ما على هذا الحاسوب أو الشبكة يحجب البحث عن هذا العنوان وحده أو يُفشله.
+
+أمور يمكن تجربتها:
+•  زر «التنزيل في المتصفح» أدناه. كثيرًا ما تبحث المتصفحات عن العناوين بطريقتها الخاصة، لذا قد تنجح حين يتعذّر ذلك على SASpro.
+•  أوقف VPN أو Pi-hole أو مرشّح الراوتر، أو ميزة «حماية الويب» في برنامج مكافحة الفيروسات، ثم انقر «إعادة المحاولة».
+•  اضبط خادم DNS لهذا الحاسوب على 1.1.1.1 أو 8.8.8.8.</translation>
+    </message>
+    <message>
+      <source>The connection to the download server ({0}) was refused before it got there. The server itself is up: something on this computer or network turned the connection away.
+
+Things to try:
+•  Download in Browser, below. If your browser can download the file, the block is on SASpro only: allow SASpro through your firewall or antivirus.
+•  Turn off a VPN or proxy, then click Try Again.</source>
+      <translation>رُفض الاتصال بخادم التنزيل ({0}) قبل أن يصل إليه. الخادم نفسه يعمل: شيء ما على هذا الحاسوب أو الشبكة ردّ الاتصال.
+
+أمور يمكن تجربتها:
+•  زر «التنزيل في المتصفح» أدناه. إذا استطاع متصفحك تنزيل الملف، فالحجب يقع على SASpro وحده: اسمح لـ SASpro بالمرور عبر جدار الحماية أو برنامج مكافحة الفيروسات.
+•  أوقف VPN أو الوكيل (البروكسي)، ثم انقر «إعادة المحاولة».</translation>
+    </message>
+    <message>
+      <source>The download server ({0}) stopped answering. Either the internet connection dropped, or something between this computer and the server is quietly blocking it.
+
+Things to try:
+•  Check the internet connection, then click Try Again. A part-downloaded file carries on where it stopped.
+•  Download in Browser, below. If your browser can download the file, allow SASpro through your firewall or antivirus.
+•  Turn off a VPN, or try another network, such as a phone hotspot.</source>
+      <translation>توقف خادم التنزيل ({0}) عن الرد. إما أن اتصال الإنترنت انقطع، أو أن شيئًا ما بين هذا الحاسوب والخادم يحجبه بصمت.
+
+أمور يمكن تجربتها:
+•  تحقق من اتصال الإنترنت، ثم انقر «إعادة المحاولة». يُستأنف الملف المنزَّل جزئيًا من حيث توقف.
+•  زر «التنزيل في المتصفح» أدناه. إذا استطاع متصفحك تنزيل الملف، فاسمح لـ SASpro بالمرور عبر جدار الحماية أو برنامج مكافحة الفيروسات.
+•  أوقف VPN، أو جرّب شبكة أخرى، مثل نقطة اتصال الهاتف.</translation>
+    </message>
+    <message>
+      <source>This computer can't reach the internet right now ({0} is out of reach). Check the network connection, then click Try Again.</source>
+      <translation>لا يستطيع هذا الحاسوب الوصول إلى الإنترنت الآن (لا يمكن الوصول إلى {0}). تحقق من اتصال الشبكة، ثم انقر «إعادة المحاولة».</translation>
+    </message>
+    <message>
+      <source>The download server answered with an error (HTTP {0}). That is on the server's side, not yours, and usually passes. Try again in a while; if it keeps happening, let SetiAstro know at www.setiastro.com.</source>
+      <translation>ردّ خادم التنزيل بخطأ (HTTP {0}). المشكلة من جهة الخادم لا من جهتك، وعادةً ما تزول. حاول مرة أخرى بعد قليل؛ وإذا تكرر ذلك، فأبلغ SetiAstro عبر www.setiastro.com.</translation>
+    </message>
+    <message>
+      <source>There isn't enough free space for this file in the library folder ({0}). Free some space, or use Change Location to move the library to a drive with more room, then click Try Again.</source>
+      <translation>لا توجد مساحة حرة كافية لهذا الملف في مجلد المكتبة ({0}). حرّر بعض المساحة، أو استخدم «تغيير الموقع» لنقل المكتبة إلى قرص به مساحة أكبر، ثم انقر «إعادة المحاولة».</translation>
+    </message>
+    <message>
+      <source>SASpro can't write to the library folder ({0}). Check that the drive is connected, or use Change Location to pick a folder you can write to, then click Try Again.</source>
+      <translation>لا يستطيع SASpro الكتابة في مجلد المكتبة ({0}). تحقق من أن القرص متصل، أو استخدم «تغيير الموقع» لاختيار مجلد يمكنك الكتابة فيه، ثم انقر «إعادة المحاولة».</translation>
+    </message>
+    <message>
+      <source>Error:</source>
+      <translation>خطأ:</translation>
+    </message>
+    <message>
+      <source>Your browser is downloading {0}. When it has finished, click Use Files You Have… and pick the file: SASpro checks it and copies it into the library.</source>
+      <translation>يقوم متصفحك بتنزيل {0}. عند انتهائه، انقر «استخدام ملفات لديك…» واختر الملف: سيتحقق منه SASpro وينسخه إلى المكتبة.</translation>
+    </message>
+    <message>
+      <source>SASpro couldn't open a web browser, so the link is copied instead. Paste it into a browser to download {0}, then click Use Files You Have… and pick the file.</source>
+      <translation>تعذّر على SASpro فتح متصفح ويب، لذا نُسخ الرابط بدلًا من ذلك. الصقه في متصفح لتنزيل {0}، ثم انقر «استخدام ملفات لديك…» واختر الملف.</translation>
+    </message>
+    <message>
+      <source>Your blind-solve index ({0} layer(s)) was built from Gaia {1}. Rebuild it from the Gaia {2} catalog now installed?</source>
+      <translation>فهرس الحل الأعمى لديك (عدد الطبقات: {0}) مبني من Gaia {1}. هل تريد إعادة بنائه من كتالوج Gaia {2} المثبت الآن؟</translation>
+    </message>
+    <message>
+      <source>Rebuild Index</source>
+      <translation>إعادة بناء الفهرس</translation>
+    </message>
+    <message>
+      <source>Opens the Blind Solve Index tab and rebuilds those layers from the Gaia data on this computer. Nothing is downloaded.</source>
+      <translation>يفتح تبويب «فهرس الحل الأعمى» ويعيد بناء تلك الطبقات من بيانات Gaia الموجودة على هذا الحاسوب. لا يُنزَّل شيء.</translation>
+    </message>
+    <message>
+      <source>Can't Use This File</source>
+      <translation>لا يمكن استخدام هذا الملف</translation>
+    </message>
+    <message>
+      <source>Proxy:</source>
+      <translation>الوكيل:</translation>
+    </message>
+    <message>
+      <source>This group needs {0} more file(s). Try Again downloads them, or get each one the same way: Show details lists the links.</source>
+      <translation>تحتاج هذه المجموعة إلى ملفات أخرى (العدد: {0}). يُنزّلها زر «إعادة المحاولة»، أو احصل على كل منها بالطريقة نفسها: يعرض «إظهار التفاصيل» الروابط.</translation>
+    </message>
+    <message>
+      <source>{0} isn't one of the files {1} needs. It needs:
+
+{2}</source>
+      <translation>{0} ليس من الملفات التي تحتاج إليها المجموعة «{1}». الملفات المطلوبة:
+
+{2}</translation>
+    </message>
+    <message>
+      <source>Opens {0} in your web browser. When it has finished, pick it with Use Files You Have…</source>
+      <translation>يفتح {0} في متصفح الويب. عند انتهاء التنزيل، اختره عبر «استخدام ملفات لديك»…</translation>
+    </message>
+    <message>
+      <source>{0} is from Gaia {1}, but {2} now needs Gaia {3}. Download the new file instead.</source>
+      <translation>الملف {0} من Gaia {1}، لكن المجموعة «{2}» تحتاج الآن إلى Gaia {3}. نزّل الملف الجديد بدلًا منه.</translation>
+    </message>
+    <message>
+      <source>{0} didn't download.</source>
+      <translation>تعذّر تنزيل {0}.</translation>
+    </message>
+    <message>
+      <source>SASpro sends downloads through a proxy ({0}), set by an HTTPS_PROXY variable or the system's proxy settings. If that proxy isn't running, every download fails this way: remove the setting or start the proxy, then restart SASpro.</source>
+      <translation>يُجري SASpro التنزيلات عبر وكيل ({0})، مضبوط بمتغير HTTPS_PROXY أو بإعدادات الوكيل في النظام. إذا لم يكن هذا الوكيل يعمل، فسيفشل كل تنزيل بهذه الطريقة: أزل هذا الإعداد أو شغّل الوكيل، ثم أعد تشغيل SASpro.</translation>
+    </message>
+    <message>
+      <source>{0} of {1} files finished before this one failed; Try Again skips them.</source>
+      <translation>اكتمل {0} من أصل {1} من الملفات قبل فشل هذا الملف؛ وزر «إعادة المحاولة» يتخطاها.</translation>
+    </message>
+    <message>
+      <source>{0} can't be used: {1}</source>
+      <translation>لا يمكن استخدام {0}: {1}</translation>
+    </message>
   </context>
   <context>
     <name>GraXpert</name>
@@ -63592,6 +63772,28 @@ Leave it empty for no filter.</source>
     <message>
       <source>{0} mosaics ready, one per filter ({1}) — {2}×{3}, all on one canvas</source>
       <translation>{0} فسيفساء جاهزة، واحدة لكل مرشح ({1}) — {2}×{3}، وجميعها على مساحة واحدة</translation>
+    </message>
+    <message>
+      <source>Watch it build</source>
+      <translation>مشاهدة البناء</translation>
+    </message>
+    <message>
+      <source>Shows each panel going into the mosaic on the map at the right as it
+is placed and blended, so you can watch the mosaic come together.
+Adds about half a second per panel. Off: the map shows the mosaic
+when it is finished.</source>
+      <translation>يعرض على الخريطة في اليمين دخول كل لوح إلى الفسيفساء أثناء
+وضعه ومزجه، لتشاهد الفسيفساء وهي تتشكّل.
+يضيف نحو نصف ثانية لكل لوح. عند الإيقاف: تعرض الخريطة الفسيفساء
+عندما تكتمل.</translation>
+    </message>
+    <message>
+      <source>Building: panel {0} of {1} — {2}</source>
+      <translation>جارِ البناء: اللوح {0} من {1} — {2}</translation>
+    </message>
+    <message>
+      <source>&lt;b&gt;Building…&lt;/b&gt;</source>
+      <translation>&lt;b&gt;جارِ البناء…&lt;/b&gt;</translation>
     </message>
   </context>
   <context>
@@ -79261,6 +79463,14 @@ Thank you for being part of this journey. Clear skies.</source>
       <source>Stop this reminder for good. Help &gt; Welcome and Setup still has every step.</source>
       <translation>إيقاف هذا التذكير نهائياً. يظل «المساعدة &gt; الترحيب والإعداد» يحتوي كل خطوة.</translation>
     </message>
+    <message>
+      <source>Ready to switch to your graphics card</source>
+      <translation>جاهز للانتقال إلى بطاقة الرسومات</translation>
+    </message>
+    <message>
+      <source>Restart SASpro. The CPU version of PyTorch is removed as SASpro starts, then the GPU version (about 2.5 GB) installs in the background.</source>
+      <translation>أعد تشغيل SASpro. يُزال إصدار CPU من PyTorch عند بدء SASpro، ثم يُثبَّت إصدار GPU (نحو 2.5 GB) في الخلفية.</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutCanvas</name>
@@ -86072,6 +86282,54 @@ The original light files go, and SASpro's calibrated copies of them. There is no
       <source>These files could not be read:</source>
       <translation>تعذرت قراءة هذه الملفات:</translation>
     </message>
+    <message>
+      <source>Loading the Moon reference maps</source>
+      <translation>جارٍ قراءة خرائط القمر المرجعية</translation>
+    </message>
+    <message>
+      <source>Downloading the Moon reference maps</source>
+      <translation>جارٍ تنزيل خرائط القمر المرجعية</translation>
+    </message>
+    <message>
+      <source>The Moon reference maps could not be loaded ({0}), so the tiles were matched by their overlaps alone.</source>
+      <translation>تعذر الحصول على خرائط القمر المرجعية ({0})، لذا طوبقت البلاطات من تداخلاتها وحدها.</translation>
+    </message>
+    <message>
+      <source>at the anchor's scale it would be too large, or it shows nothing</source>
+      <translation>ستكون كبيرة جدًا بمقياس المرساة، أو لا تُظهر شيئًا</translation>
+    </message>
+    <message>
+      <source>Measuring seams</source>
+      <translation>جارٍ قياس الدروز</translation>
+    </message>
+    <message>
+      <source>Reprojecting tiles</source>
+      <translation>جارٍ إعادة إسقاط البلاطات</translation>
+    </message>
+    <message>
+      <source>Solving tiles with the Lunar Solver</source>
+      <translation>جارٍ حلّ البلاطات بـ Lunar Solver</translation>
+    </message>
+    <message>
+      <source>Solving tiles with the Lunar Solver (second try)</source>
+      <translation>جارٍ حلّ البلاطات بـ Lunar Solver (المحاولة الثانية)</translation>
+    </message>
+    <message>
+      <source>The Lunar Solver could not solve any tile, so the tiles were matched by their overlaps alone.</source>
+      <translation>تعذر على Lunar Solver حل أي بلاطة، لذا طوبقت البلاطات من تداخلاتها وحدها.</translation>
+    </message>
+    <message>
+      <source>Fitting unsolved tiles by their overlap</source>
+      <translation>جارٍ مواءمة البلاطات غير المحلولة حسب تداخلها</translation>
+    </message>
+    <message>
+      <source>Fewer than two tiles could be lunar-solved and fitted, so the tiles were matched by their overlaps alone.</source>
+      <translation>أمكن حل ومواءمة أقل من بلاطتين بالحل القمري، لذا طوبقت البلاطات من تداخلاتها وحدها.</translation>
+    </message>
+    <message>
+      <source>no reliable overlap with a fitted tile</source>
+      <translation>لا يوجد تداخل موثوق مع بلاطة مُواءَمة</translation>
+    </message>
   </context>
   <context>
     <name>SurfaceMosaicDialog</name>
@@ -86526,6 +86784,78 @@ This usually means too little overlap or too little structure (poor seeing). Mor
     <message>
       <source>Keep This Mosaic</source>
       <translation>الإبقاء على هذه الفسيفساء</translation>
+    </message>
+    <message>
+      <source>Built from the overlaps</source>
+      <translation>بُنيت من التداخلات</translation>
+    </message>
+    <message>
+      <source>Some tiles are turned</source>
+      <translation>بعض البلاطات مُدوَّرة</translation>
+    </message>
+    <message>
+      <source>Fewer than two tiles could be placed together, so no mosaic was produced.</source>
+      <translation>أمكن وضع أقل من بلاطتين معًا، لذا لم تُنتج فسيفساء.</translation>
+    </message>
+    <message>
+      <source>These tiles are turned against the anchor (the first ticked tile). With Solve rotation off they could only be pasted unturned, which would be wrong, so they were left out:
+
+{0}</source>
+      <translation>هذه البلاطات مُدوَّرة بالنسبة إلى المرساة (أول بلاطة محددة). عندما يكون «حل الدوران» متوقفًا لا يمكن لصقها إلا دون تدوير، وهذا سيكون خطأ، لذا استُبعدت:
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Turns on Solve rotation, which places turned tiles, then builds the mosaic again in a new view.</source>
+      <translation>يفعّل «حل الدوران» الذي يضع البلاطات المُدوَّرة، ثم يبني الفسيفساء مجددًا في عرض جديد.</translation>
+    </message>
+    <message>
+      <source>Turns on Solve rotation, which places turned tiles, then builds the mosaic again.</source>
+      <translation>يفعّل «حل الدوران» الذي يضع البلاطات المُدوَّرة، ثم يبني الفسيفساء مجددًا.</translation>
+    </message>
+    <message>
+      <source>Turn On Solve Rotation and Rebuild</source>
+      <translation>تفعيل حل الدوران وإعادة البناء</translation>
+    </message>
+    <message>
+      <source>Watch it build</source>
+      <translation>مشاهدة البناء</translation>
+    </message>
+    <message>
+      <source>Shows each tile going into the mosaic in the Tile layout panel as it is blended, so you can watch the mosaic come together. Adds about half a second per tile. Off: the panel shows the tile layout when the mosaic is finished.</source>
+      <translation>يعرض في لوحة «تخطيط البلاطات» دخول كل بلاطة إلى الفسيفساء أثناء مزجها، لتشاهد الفسيفساء وهي تتشكّل. يضيف نحو نصف ثانية لكل بلاطة. عند الإيقاف: تعرض اللوحة تخطيط البلاطات عندما تكتمل الفسيفساء.</translation>
+    </message>
+    <message>
+      <source>Lunar solve and fit (Lunar Solver)</source>
+      <translation>الحل القمري والمواءمة (Lunar Solver)</translation>
+    </message>
+    <message>
+      <source>Moon only. Works like plate solving in Mosaic Master: the Lunar Solver solves each tile against the Moon's own surface, the tiles are fitted together from their solutions, and the overlaps then fine-tune the seams. Tiles that are rotated, mirrored, at another scale, from another night, or that overlap no other tile still fit in the right place. A tile the Lunar Solver can't solve is fitted to a solved one by its overlap. Solving takes about 15 seconds per tile when the file has no capture time; with one, the Lunar Solver's observing site is used too. A lunar solution already saved with an image is reused.</source>
+      <translation>للقمر فقط. يعمل مثل حل اللوحات في Mosaic Master: يحل Lunar Solver كل بلاطة بالاستناد إلى سطح القمر نفسه، وتُواءَم البلاطات معًا من حلولها، ثم تضبط التداخلات الدروز بدقة. البلاطات المدوّرة أو المعكوسة أو ذات المقياس المختلف أو الملتقطة في ليلة أخرى أو التي لا تتداخل مع أي بلاطة أخرى تُواءَم مع ذلك في مكانها الصحيح. البلاطة التي يتعذر على Lunar Solver حلها تُواءَم مع بلاطة محلولة عبر تداخلها. يستغرق الحل نحو 15 ثانية لكل بلاطة عندما لا يحتوي الملف على وقت الالتقاط؛ وعند وجوده يُستخدم أيضًا موقع الرصد من Lunar Solver. يُعاد استخدام أي حل قمري سبق حفظه مع الصورة.</translation>
+    </message>
+    <message>
+      <source>Mosaic opened. Lunar-solved: {0}; fitted by their overlap: {1}.</source>
+      <translation>فُتحت الفسيفساء. حُلّت بالحل القمري: {0}؛ وُوئمت حسب تداخلها: {1}.</translation>
+    </message>
+    <message>
+      <source>Mosaic opened: all {0} tiles lunar-solved and fitted.</source>
+      <translation>فُتحت الفسيفساء: حُلّت كل البلاطات ({0}) ووُوئمت بالحل القمري.</translation>
+    </message>
+    <message>
+      <source>Some tiles could not be fitted</source>
+      <translation>تعذرت مواءمة بعض البلاطات</translation>
+    </message>
+    <message>
+      <source>These tiles could not be fitted by the lunar solve, and no overlap tied them to a fitted tile, so they were left out of the mosaic:
+
+{0}</source>
+      <translation>تعذرت مواءمة هذه البلاطات بالحل القمري، ولم يربطها أي تداخل ببلاطة مُواءَمة، لذا استُبعدت من الفسيفساء:
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Lunar solve and fit is turned off: it could not fit these tiles.</source>
+      <translation>يُوقَف «الحل القمري والمواءمة»: لم يتمكن من مواءمة هذه البلاطات.</translation>
     </message>
   </context>
   <context>
@@ -88966,6 +89296,10 @@ Nothing is clipped; white stays white.</source>
     <message>
       <source>tile {0}</source>
       <translation>البلاطة {0}</translation>
+    </message>
+    <message>
+      <source>Building — tile {0} of {1}: {2}</source>
+      <translation>جارِ البناء — البلاطة {0} من {1}: {2}</translation>
     </message>
   </context>
   <context>
@@ -95575,6 +95909,14 @@ RC-Astro takes one set or the other, not both.</source>
     <message>
       <source>Delete this layer's file to free disk space. You can rebuild it at any time.</source>
       <translation>حذف ملف هذه الطبقة لتحرير مساحة على القرص. يمكنك إعادة بنائها في أي وقت.</translation>
+    </message>
+    <message>
+      <source>⚠  Rebuilt, but the old layer file is still in use, so blind solves keep using it for now. Close any other SASpro window, or restart SASpro, to switch to the new one.</source>
+      <translation>⚠  أُعيد البناء، لكن ملف الطبقة القديم لا يزال قيد الاستخدام، لذا يستمر الحل الأعمى في استخدامه حاليًا. أغلق أي نافذة SASpro أخرى، أو أعد تشغيل SASpro، للانتقال إلى الملف الجديد.</translation>
+    </message>
+    <message>
+      <source>⚠  Built from Gaia {0}; the installed catalog is now Gaia {1}. Rebuild this layer to use it.</source>
+      <translation>⚠  مبنية من Gaia {0}؛ والكتالوج المثبت الآن هو Gaia {1}. أعد بناء هذه الطبقة لتستخدم الكتالوج الجديد.</translation>
     </message>
   </context>
   <context>
@@ -105164,6 +105506,29 @@ Mark a halo, let the radial profile settle, and move the midtones slider.</sourc
     <message>
       <source>Comparing {0} (left) with {1} (right).</source>
       <translation>مقارنة {0} (يسارًا) مع {1} (يمينًا).</translation>
+    </message>
+  </context>
+  <context>
+    <name>AccelInstaller</name>
+    <message>
+      <source>Your NVIDIA card ({0}) was found, but its driver isn't running, so SASpro can't set up the GPU version of PyTorch. Nothing was changed.
+
+nvidia-smi says: {1}
+
+Install or repair the NVIDIA driver (on Ubuntu: sudo ubuntu-drivers install), restart the computer, and check that nvidia-smi in a terminal lists your card. Then run Install/Repair again.
+
+To run on the CPU instead, open Settings &gt; Preferences, set Preference under Acceleration to CPU only, and run Install/Repair.</source>
+      <translation>تم العثور على بطاقة NVIDIA ({0})، لكن برنامج تشغيلها لا يعمل، لذا لا يستطيع SASpro إعداد إصدار GPU من PyTorch. لم يتم تغيير أي شيء.
+
+يقول nvidia-smi: {1}
+
+ثبّت برنامج تشغيل NVIDIA أو أصلحه (على Ubuntu: sudo ubuntu-drivers install)، وأعد تشغيل الحاسوب، وتأكد من أن nvidia-smi في الطرفية يعرض بطاقتك. ثم شغّل تثبيت/إصلاح مرة أخرى.
+
+للعمل على CPU بدلاً من ذلك، افتح إعدادات &gt; تفضيلات، واضبط التفضيل ضمن التسريع على CPU فقط، ثم شغّل تثبيت/إصلاح.</translation>
+    </message>
+    <message>
+      <source>SASpro already replaced its CPU version of PyTorch once to use your graphics card, but the {0} version couldn't be installed with this graphics driver, so the CPU version is still in place. Update the graphics driver, then run Install/Repair again.</source>
+      <translation>استبدل SASpro بالفعل مرة واحدة إصدار CPU من PyTorch لاستخدام بطاقة الرسومات، لكن تعذّر تثبيت إصدار {0} مع برنامج تشغيل الرسومات هذا، لذا لا يزال إصدار CPU مثبتًا. حدّث برنامج تشغيل الرسومات، ثم شغّل تثبيت/إصلاح مرة أخرى.</translation>
     </message>
   </context>
 </TS>
