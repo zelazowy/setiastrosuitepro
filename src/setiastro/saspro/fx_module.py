@@ -1,6 +1,7 @@
 #saspro/fx_module.py
 from __future__ import annotations
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, preview_ratio
+from setiastro.saspro.widgets.preview_gestures import is_image_zoom_wheel
 import colorsys
 from dataclasses import dataclass, field
 from typing import Callable, List, Optional
@@ -1247,8 +1248,7 @@ class FXDialog(QDialog):
     def eventFilter(self, obj, ev):
         if obj is self.scroll.viewport():
             t = ev.type()
-            if (t == QEvent.Type.Wheel
-                    and ev.modifiers() & Qt.KeyboardModifier.ControlModifier):
+            if t == QEvent.Type.Wheel and is_image_zoom_wheel(ev):
                 factor = 1.25 if ev.angleDelta().y() > 0 else 0.8
                 self._set_zoom(self._zoom * factor,
                                anchor=ev.position())

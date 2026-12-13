@@ -1,6 +1,7 @@
 #saspro/halobgon.py
 from __future__ import annotations
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
+from setiastro.saspro.widgets.preview_gestures import is_image_zoom_wheel
 import numpy as np
 import cv2
 from typing import Optional
@@ -134,7 +135,7 @@ class _PreviewView(QGraphicsView):
         self._zoom = 1.0
 
     def wheelEvent(self, e):
-        if e.modifiers() & Qt.KeyboardModifier.ControlModifier:
+        if is_image_zoom_wheel(e):
             step = 1.15 if e.angleDelta().y() > 0 else 1/1.15
             self.set_zoom(self._zoom * step)
             e.accept(); return

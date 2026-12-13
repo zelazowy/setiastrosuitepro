@@ -647,6 +647,8 @@ class _PreviewPane(QGraphicsView):
     """
     def __init__(self, parent=None):
         super().__init__(parent)
+        from setiastro.saspro.widgets.preview_gestures import MiddleButtonPan
+        self._middle_pan = MiddleButtonPan(self.viewport())
         self.setDragMode(QGraphicsView.DragMode.ScrollHandDrag)
         self.setRenderHints(self.renderHints())
         self.setAlignment(Qt.AlignmentFlag.AlignCenter)

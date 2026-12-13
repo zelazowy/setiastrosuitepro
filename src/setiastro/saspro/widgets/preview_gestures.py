@@ -2,9 +2,18 @@
 import math
 import sys
 
-from PyQt6.QtCore import QEvent, Qt
+from PyQt6.QtCore import QEvent, QObject, QPoint, Qt
 from PyQt6.QtGui import QInputDevice
-from PyQt6.QtWidgets import QAbstractScrollArea, QGraphicsView
+from PyQt6.QtWidgets import QAbstractScrollArea, QGraphicsView, QWidget
+
+
+def is_image_zoom_wheel(event):
+    """Match bare vertical wheel and the existing Primary-wheel gesture."""
+    modifiers = event.modifiers()
+    return bool(event.angleDelta().y()) and (
+        modifiers == Qt.KeyboardModifier.NoModifier
+        or bool(modifiers & Qt.KeyboardModifier.ControlModifier)
+    )
 
 
 def _scroll_area(widget):
@@ -13,6 +22,85 @@ def _scroll_area(widget):
             return widget
         widget = widget.parentWidget()
     return None
+
+
+def _pan_target(widget):
+    while widget is not None:
+        pan = getattr(widget, 'pan_by', None)
+        if callable(pan):
+            return pan
+        if isinstance(widget, QAbstractScrollArea):
+            def scroll(delta):
+                horizontal = widget.horizontalScrollBar()
+                vertical = widget.verticalScrollBar()
+                horizontal.setValue(horizontal.value() - delta.x())
+                vertical.setValue(vertical.value() - delta.y())
+            return scroll
+        widget = widget.parentWidget()
+    return None
+
+
+class MiddleButtonPan(QObject):
+    """Route middle drags to the preview's pan operation."""
+
+    def __init__(self, viewport):
+        super().__init__(viewport)
+        self._viewport = viewport
+        self._position = None
+        self._pan = None
+        self._previous_cursor = None
+        viewport.installEventFilter(self)
+
+    def finish(self):
+        if self._position is not None:
+            self._position = self._pan = None
+            if self._previous_cursor is None:
+                self._viewport.unsetCursor()
+            else:
+                self._viewport.setCursor(self._previous_cursor)
+            self._previous_cursor = None
+
+    def eventFilter(self, obj, event):
+        kind = event.type()
+        viewport = self._viewport
+        if kind in (QEvent.Type.Hide, QEvent.Type.WindowDeactivate,
+                    QEvent.Type.UngrabMouse):
+            self.finish()
+        if obj is not viewport and not (
+                isinstance(obj, QWidget) and viewport.isAncestorOf(obj)):
+            return False
+        return self.handle(event)
+
+    def handle(self, event):
+        kind = event.type()
+        viewport = self._viewport
+        middle = Qt.MouseButton.MiddleButton
+        if kind in (QEvent.Type.MouseButtonPress, QEvent.Type.MouseButtonDblClick):
+            if event.button() != middle or event.buttons() != middle:
+                return False
+            pan = _pan_target(viewport)
+            if pan is None:
+                return False
+            if self._position is None and viewport.testAttribute(Qt.WidgetAttribute.WA_SetCursor):
+                self._previous_cursor = viewport.cursor()
+            self._pan = pan
+            self._position = event.globalPosition().toPoint()
+            viewport.setCursor(Qt.CursorShape.ClosedHandCursor)
+        elif kind == QEvent.Type.MouseButtonRelease and event.button() == middle:
+            if self._position is None:
+                return False
+            self.finish()
+        elif kind == QEvent.Type.MouseMove and self._position is not None:
+            if not event.buttons() & middle:
+                self.finish()
+                return False
+            position = event.globalPosition().toPoint()
+            self._pan(position - self._position)
+            self._position = position
+        else:
+            return False
+        event.accept()
+        return True
 
 
 def pan_touchpad(widget, event):
@@ -29,26 +117,21 @@ def pan_touchpad(widget, event):
                     and device.type() == QInputDevice.DeviceType.TouchPad))
     if not touchpad:
         return False
-    delta = event.pixelDelta()
-    canvas = widget
-    while canvas is not None and not isinstance(canvas, QAbstractScrollArea):
-        if callable(getattr(canvas, 'pan_by', None)):
-            if delta.isNull():
-                delta = event.angleDelta() / 8
-            if not delta.isNull():
-                canvas.pan_by(delta)
-            event.accept()
-            return True
-        canvas = canvas.parentWidget()
-    area = _scroll_area(widget)
-    if area is not None:
-        for axis, scrollbar in (('x', area.horizontalScrollBar()),
-                                ('y', area.verticalScrollBar())):
-            amount = getattr(delta, axis)()
-            if delta.isNull():
-                amount = (getattr(event.angleDelta(), axis)() / 120
-                          * scrollbar.singleStep() * 3)
-            scrollbar.setValue(scrollbar.value() - round(amount))
+    pan = _pan_target(widget)
+    if pan is not None:
+        delta = event.pixelDelta()
+        if delta.isNull():
+            area = _scroll_area(widget)
+            angle = event.angleDelta()
+            if area is None:
+                delta = angle / 8
+            else:
+                delta = QPoint(
+                    round(angle.x() / 120 * area.horizontalScrollBar().singleStep() * 3),
+                    round(angle.y() / 120 * area.verticalScrollBar().singleStep() * 3),
+                )
+        if not delta.isNull():
+            pan(delta)
     event.accept()
     return True
 
@@ -91,16 +174,23 @@ def handle_preview_gesture(bar, obj, event):
             bar._activate()
             if callable(getattr(obj, 'pan_by', None)) and not event.pixelDelta().isNull():
                 bar._fit_mode = False
-        else:
-            delta = event.angleDelta().y()
-            if delta:
-                bar.refresh()
-                action = bar.actions_by_name['in' if delta > 0 else 'out']
-                if action.isEnabled():
-                    if len(bar._viewports) == 1:
-                        _zoom_at_pointer(obj, event, action.trigger)
-                    else:
-                        action.trigger()
+            return True
+
+        delta = event.angleDelta().y()
+        if not delta and event.angleDelta().isNull() and event.pixelDelta().isNull():
+            event.accept()
+            return True
+        if delta and not bar._wheel_buttons:
+            # Let the renderer keep its wheel steps, anchors and modifiers.
+            bar._fit_mode = False
+            bar._activate()
+            return False
+        if not bar._wheel_buttons or not delta:
+            return False
+        bar.refresh()
+        action = bar.actions_by_name['in' if delta > 0 else 'out']
+        if action.isEnabled():
+            _zoom_at_pointer(obj, event, action.trigger)
         event.accept()
         return True
     if event.type() != QEvent.Type.NativeGesture:

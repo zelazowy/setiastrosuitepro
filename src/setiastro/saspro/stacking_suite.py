@@ -1,6 +1,7 @@
 #saspro.stacking_suite.py
 from __future__ import annotations
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
+from setiastro.saspro.widgets.preview_gestures import is_image_zoom_wheel
 import os
 import glob
 import shutil
@@ -4369,7 +4370,7 @@ class _SimplePickDialog(QDialog):
 
 class _ZoomableGraphicsView(QGraphicsView):
     """
-    Small helper view: Ctrl+wheel to zoom centered on cursor.
+    Small helper view: mouse wheel zoom centered on the cursor.
     Right or middle mouse drag pans (ScrollHandDrag is enabled).
     We call back to owner for clicks in scene coords.
     """
@@ -4381,7 +4382,7 @@ class _ZoomableGraphicsView(QGraphicsView):
         self.setMouseTracking(True)
 
     def wheelEvent(self, e):
-        if e.modifiers() & Qt.KeyboardModifier.ControlModifier:
+        if is_image_zoom_wheel(e):
             factor = 1.15 if e.angleDelta().y() > 0 else 1/1.15
             # zoom around cursor
             pos = e.position()

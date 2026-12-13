@@ -1,6 +1,7 @@
 #saspro/pixelmath.py
 from __future__ import annotations
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
+from setiastro.saspro.widgets.preview_gestures import is_image_zoom_wheel
 import os
 import re
 import json
@@ -1076,7 +1077,7 @@ class _Evaluator:
         return out
 
 class _PreviewView(QGraphicsView):
-    """QGraphicsView with left-drag panning and Ctrl+wheel zoom."""
+    """QGraphicsView with left-drag panning and mouse wheel zoom."""
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setDragMode(QGraphicsView.DragMode.ScrollHandDrag)  # click & drag to pan
@@ -1087,8 +1088,8 @@ class _PreviewView(QGraphicsView):
         self._max_zoom = 20.0
 
     def wheelEvent(self, ev):
-        # Ctrl + wheel → zoom; otherwise, default scroll behavior
-        if ev.modifiers() & Qt.KeyboardModifier.ControlModifier:
+        # Use the view’s existing zoom step for bare wheel and Primary-wheel.
+        if is_image_zoom_wheel(ev):
             angle = ev.angleDelta().y()
             step = 1.25 if angle > 0 else 1/1.25
             self._zoom = abs(self.transform().m11())

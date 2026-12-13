@@ -1133,6 +1133,10 @@ class FrequencySeperationTab(QWidget):
             fit=self._fit_to_preview,
             scale=lambda: self.zoom_factor,
         )
+        self.scrollLF.viewport().pan_by = lambda delta: self._move_scrolls(
+            self.scrollLF, self.scrollHF, delta)
+        self.scrollHF.viewport().pan_by = lambda delta: self._move_scrolls(
+            self.scrollHF, self.scrollLF, delta)
         self.zoom_bar.watch_viewport(self.scrollHF.viewport())
 
     def _try_autoload_active(self) -> bool:

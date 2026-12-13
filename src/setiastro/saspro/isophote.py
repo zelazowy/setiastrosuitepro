@@ -88,6 +88,8 @@ class _SyncedView(QGraphicsView):
 
     def __init__(self):
         super().__init__()
+        from setiastro.saspro.widgets.preview_gestures import MiddleButtonPan
+        self._middle_pan = MiddleButtonPan(self.viewport())
         self.setRenderHints(self.renderHints())
         self.setDragMode(QGraphicsView.DragMode.ScrollHandDrag)
         self.setTransformationAnchor(QGraphicsView.ViewportAnchor.AnchorUnderMouse)

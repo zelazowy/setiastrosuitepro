@@ -1106,7 +1106,7 @@ class BlemishBlasterDialogPro(QDialog):
                 elif et == QEvent.Type.MouseButtonRelease and ev.button() == Qt.MouseButton.LeftButton:
                     self._lin_drag = None; return True
                 elif et == QEvent.Type.Wheel:
-                    self._wheel_zoom(ev); return True
+                    self._wheel_zoom(ev); self._lin_refresh(); return True
                 return super().eventFilter(src, ev)
 
             # ── Banding Blaster mode ─ # === SASpro Blaster speedup v1 ===
@@ -1795,8 +1795,6 @@ class BlemishBlasterDialogPro(QDialog):
         self.view.resetTransform()
         self.view.scale(self._zoom, self._zoom)
         self._halo_overlay_changed()
-        if self._mode == 1:
-            self._lin_refresh()
 
     def _fit_view(self):
         """Fit the image nicely into the view without drifting."""

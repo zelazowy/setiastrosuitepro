@@ -1057,6 +1057,7 @@ class ReferenceOverlayDialog(QDialog):
             actual=self._fit_to_100pct,
             fit=self._fit_to_window,
             scale=lambda: abs(self.view.transform().m11()),
+            wheel_buttons=True,
         )
 
     def _update_stretch_button_text(self):

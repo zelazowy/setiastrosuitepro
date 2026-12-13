@@ -1,5 +1,6 @@
 from __future__ import annotations
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
+from setiastro.saspro.widgets.preview_gestures import is_image_zoom_wheel
 from PyQt6.QtCore import Qt, QSize, QPointF, QEvent, QMimeData
 from PyQt6.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QListWidget, QPushButton, QLabel,
@@ -1041,6 +1042,7 @@ class HistoryImagePreview(QWidget):
             fit=self.slider_widget.fit_to_view,
             scale=lambda: slider_widget.zoom,
             pinch_zoom=lambda f: slider_widget.set_zoom(slider_widget.zoom * f),
+            native_middle=True,
         )
 
     def _restore(self):
@@ -1070,7 +1072,7 @@ class HistoryImagePreview(QWidget):
     def eventFilter(self, obj, ev):
         if obj is self.scroll.viewport():
             if ev.type() == QEvent.Type.Wheel:
-                if ev.modifiers() & Qt.KeyboardModifier.ControlModifier:
+                if is_image_zoom_wheel(ev):
                     if self._qimg_src is None or self.label.pixmap() is None:
                         return True
                     factor = 1.25 if ev.angleDelta().y() > 0 else 1/1.25
@@ -1110,7 +1112,7 @@ class HistoryImagePreview(QWidget):
         return super().eventFilter(obj, ev)
 
 class ComparisonSlider(QWidget):
-    """Before/after slider with Ctrl+wheel zoom, Fit, 1:1, optional display autostretch.
+    """Before/after slider with mouse wheel zoom, Fit, 1:1, optional display autostretch.
 
     Panning:
       - Middle-click drag pans the image.
@@ -1241,7 +1243,7 @@ class ComparisonSlider(QWidget):
         self.slider_pos = min(max(x / max(1, self.width()), 0.0), 1.0); self.update()
 
     def wheelEvent(self, ev):
-        if ev.modifiers() & Qt.KeyboardModifier.ControlModifier:
+        if is_image_zoom_wheel(ev):
             self.set_zoom(self.zoom * (1.25 if ev.angleDelta().y() > 0 else 0.8))
             ev.accept()
         else:
