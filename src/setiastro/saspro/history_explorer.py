@@ -1,7 +1,7 @@
 from __future__ import annotations
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 from setiastro.saspro.widgets.preview_gestures import is_image_zoom_wheel
-from PyQt6.QtCore import Qt, QSize, QPointF, QEvent, QMimeData
+from PyQt6.QtCore import Qt, QSize, QEvent, QMimeData
 from PyQt6.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QListWidget, QPushButton, QLabel,
     QScrollArea, QWidget, QMessageBox, QSlider, QListWidgetItem, QApplication,
@@ -871,7 +871,7 @@ class HistoryImagePreview(QWidget):
 
         self.zoom = 1.0
         self._panning = False
-        self._pan_start = QPointF()
+        self._pan_start = None
         self._autostretch_on = False
 
         self._qimg_src = None
@@ -1093,16 +1093,17 @@ class HistoryImagePreview(QWidget):
         if obj is self.scroll.viewport() or obj is self.label:
             if ev.type() == QEvent.Type.MouseButtonPress and ev.button() == Qt.MouseButton.LeftButton:
                 self._panning = True
-                self._pan_start = ev.position()
+                self._pan_start = ev.globalPosition().toPoint()
                 self.scroll.viewport().setCursor(Qt.CursorShape.ClosedHandCursor)
                 return True
             if ev.type() == QEvent.Type.MouseMove and self._panning:
-                d = ev.position() - self._pan_start
+                pos = ev.globalPosition().toPoint()
+                d = pos - self._pan_start
                 hbar = self.scroll.horizontalScrollBar()
                 vbar = self.scroll.verticalScrollBar()
-                hbar.setValue(hbar.value() - int(d.x()))
-                vbar.setValue(vbar.value() - int(d.y()))
-                self._pan_start = ev.position()
+                hbar.setValue(hbar.value() - d.x())
+                vbar.setValue(vbar.value() - d.y())
+                self._pan_start = pos
                 return True
             if ev.type() == QEvent.Type.MouseButtonRelease and ev.button() == Qt.MouseButton.LeftButton:
                 self._panning = False

@@ -98,6 +98,7 @@ class BackgroundNeutralizationDialog(QDialog):
         self.zoom_factor = 1.0
         self._user_zoomed = False
         self._pan_pos = None
+        self._pan_button = Qt.MouseButton.NoButton
 
         # --- scene / view ---
         self.scene = QGraphicsScene(self)
@@ -115,7 +116,9 @@ class BackgroundNeutralizationDialog(QDialog):
         instruction = QLabel(self.tr(
             "Left-click and drag on the preview below to draw a box over empty sky "
             "(no stars or nebula), or click Find Background to pick one automatically. "
-            "Middle-drag to pan and use the mouse wheel to zoom. Then click Apply Neutralization."))
+            "Middle-drag or hold %1 while dragging to pan. Use the mouse wheel to zoom. "
+            "Then click Apply Neutralization."
+        ).replace("%1", "⌘" if platform.system() == "Darwin" else self.tr("Ctrl")))
         instruction.setWordWrap(True)
         soft_text(instruction)
         layout.addWidget(instruction)
@@ -291,10 +294,6 @@ class BackgroundNeutralizationDialog(QDialog):
     def eventFilter(self, source, event):
         if source is self.graphics_view.viewport():
             et = event.type()
-            if et == QEvent.Type.MouseButtonPress and event.button() == Qt.MouseButton.MiddleButton:
-                self._pan_pos = event.position().toPoint()
-                source.setCursor(Qt.CursorShape.ClosedHandCursor)
-                return True
             if self._pan_pos is not None:
                 if et == QEvent.Type.MouseMove:
                     pos = event.position().toPoint()
@@ -305,9 +304,22 @@ class BackgroundNeutralizationDialog(QDialog):
                     horizontal.setValue(horizontal.value() - delta.x())
                     vertical.setValue(vertical.value() - delta.y())
                     return True
-                if et == QEvent.Type.MouseButtonRelease and event.button() == Qt.MouseButton.MiddleButton:
+                if et == QEvent.Type.MouseButtonRelease and event.button() == self._pan_button:
                     self._pan_pos = None
+                    self._pan_button = Qt.MouseButton.NoButton
                     source.unsetCursor()
+                    return True
+                if et in (QEvent.Type.MouseButtonPress, QEvent.Type.MouseButtonRelease):
+                    return True
+            if et == QEvent.Type.MouseButtonPress and not self.drawing:
+                button = event.button()
+                if button == Qt.MouseButton.MiddleButton or (
+                    button == Qt.MouseButton.LeftButton
+                    and event.modifiers() & Qt.KeyboardModifier.ControlModifier
+                ):
+                    self._pan_button = button
+                    self._pan_pos = event.position().toPoint()
+                    source.setCursor(Qt.CursorShape.ClosedHandCursor)
                     return True
             if et == QEvent.Type.MouseButtonPress and event.button() == Qt.MouseButton.LeftButton:
                 self.drawing = True

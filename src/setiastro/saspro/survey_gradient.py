@@ -4425,7 +4425,7 @@ class _PreviewPane(QScrollArea):
                     self.label.setFocus()
                     return True
                 self._panning = True
-                self._pan_from = ev.position()
+                self._pan_from = ev.globalPosition().toPoint()
                 self.setCursor(Qt.CursorShape.ClosedHandCursor)
                 return True
 
@@ -4436,12 +4436,13 @@ class _PreviewPane(QScrollArea):
                     self.label.update()
                     return True
                 if self._panning and self._pan_from is not None:
-                    d = ev.position() - self._pan_from
-                    self._pan_from = ev.position()
+                    pos = ev.globalPosition().toPoint()
+                    d = pos - self._pan_from
+                    self._pan_from = pos
                     hb = self.horizontalScrollBar()
                     vb = self.verticalScrollBar()
-                    hb.setValue(hb.value() - int(d.x()))
-                    vb.setValue(vb.value() - int(d.y()))
+                    hb.setValue(hb.value() - d.x())
+                    vb.setValue(vb.value() - d.y())
                     return True
 
             if et == ev.Type.MouseButtonRelease:
