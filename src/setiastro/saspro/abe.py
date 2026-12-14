@@ -1361,10 +1361,7 @@ class ABEDialog(QDialog):
                 "it does not change what is processed."))
 
         self._base_pixmap = None  # clean, scaled image with no overlays
-        self.preview_scroll.viewport().installEventFilter(self)
-        self.preview_label.installEventFilter(self)
         self._install_zoom_filters()
-        self.preview_scroll.viewport().installEventFilter(self.zoom_bar)
         self._populate_initial_preview()
         self.sp_degree.valueChanged.connect(self._degree_changed) 
         self.sp_degree.valueChanged.connect(self._save_settings)

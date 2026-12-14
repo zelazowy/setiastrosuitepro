@@ -15,7 +15,6 @@ from setiastro.saspro.imageops.stretch import stretch_color_image
 from setiastro.saspro.widgets.image_utils import extract_mask_from_document as _active_mask_array_from_doc
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
 from setiastro.saspro.widgets.image_utils import run_row_blocks, rgb_mean_f32
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.widgets.theme_colors import soft_text
 from setiastro.saspro.widgets.guide_hint import point_at
 

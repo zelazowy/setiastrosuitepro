@@ -188,8 +188,11 @@ def handle_preview_gesture(bar, obj, event):
             return False
         if delta and not bar._wheel_buttons:
             # Let the renderer keep its wheel steps, anchors and modifiers.
-            bar._fit_mode = False
-            bar._activate()
+            area = _scroll_area(obj)
+            wheel_zooms = getattr(area, 'wheel_zooms', None)
+            if wheel_zooms is None or wheel_zooms(event):
+                bar._fit_mode = False
+                bar._activate()
             return False
         if not bar._wheel_buttons or not is_image_zoom_wheel(event):
             return False

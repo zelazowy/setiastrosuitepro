@@ -20,7 +20,6 @@ from PyQt6.QtGui import (
     QIcon, QKeyEvent, QCursor, QFont, QLinearGradient
 )
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.widgets.factory_reset import snapshot_controls, restore_controls
 from setiastro.saspro.widgets.theme_colors import soft_text
 from setiastro.saspro.widgets.guide_hint import point_at

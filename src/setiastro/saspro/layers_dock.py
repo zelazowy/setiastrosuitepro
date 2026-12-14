@@ -783,6 +783,7 @@ class LayersPreviewWindow(QDialog):
             fit=self.canvas.reset_view,
             scale=lambda: self.canvas._zoom,
             native_middle=True,
+            auto_refit=False,
         )
 
         # Enter must not "click" whichever button has focus.

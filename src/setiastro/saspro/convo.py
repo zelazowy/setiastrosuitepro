@@ -30,7 +30,7 @@ from PyQt6.QtGui import QDoubleValidator, QImage, QPainter, QPen, QColor, QIcon,
 from PyQt6.QtWidgets import (
     QApplication, QMessageBox,
     QDialog, QHBoxLayout, QVBoxLayout, QFrame, QLabel, QSlider, QLineEdit,
-    QFormLayout, QTabWidget, QComboBox, QCheckBox, QPushButton, QToolButton,
+    QFormLayout, QTabWidget, QComboBox, QCheckBox, QPushButton,
     QGraphicsView, QGraphicsScene, QGraphicsPixmapItem, QFileDialog, QWidget,
     QSpinBox, QDoubleSpinBox
 )

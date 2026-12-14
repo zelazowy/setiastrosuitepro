@@ -13,7 +13,7 @@ from PyQt6.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QGroupBox, QFormLayout,
     QPushButton, QComboBox, QSpinBox, QDoubleSpinBox, QCheckBox,
     QTableWidget, QTableWidgetItem, QWidget, QLabel, QGraphicsView,
-    QGraphicsScene, QGraphicsPixmapItem, QMessageBox, QToolButton, QSlider, QSplitter,
+    QGraphicsScene, QGraphicsPixmapItem, QMessageBox, QSlider, QSplitter,
     QProgressDialog, QApplication
 )
 from contextlib import contextmanager

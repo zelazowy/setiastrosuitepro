@@ -9,6 +9,7 @@ from __future__ import annotations
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QWheelEvent, QPainter
 from PyQt6.QtWidgets import QGraphicsView
+from .preview_gestures import is_image_zoom_wheel, pan_touchpad, view_native_gesture
 from .preview_zoom import zoom_step
 
 
@@ -52,11 +53,10 @@ class ZoomableGraphicsView(QGraphicsView):
     
     def wheelEvent(self, event: QWheelEvent):
         """Zoom with the mouse wheel and pan with the touchpad."""
-        from .preview_gestures import is_image_zoom_wheel, pan_touchpad
         if pan_touchpad(self, event):
             return
         delta = event.angleDelta().y()
-        if is_image_zoom_wheel(event):
+        if self.wheel_zooms(event):
             self._apply_zoom(
                 up=(delta > 0),
                 anchor=QGraphicsView.ViewportAnchor.AnchorUnderMouse,
@@ -64,6 +64,8 @@ class ZoomableGraphicsView(QGraphicsView):
             event.accept()
         else:
             super().wheelEvent(event)
+
+    wheel_zooms = staticmethod(is_image_zoom_wheel)
 
     def _apply_zoom(self, up: bool, anchor: QGraphicsView.ViewportAnchor | None = None):
         """Apply zoom in/out with optional anchor point."""
@@ -137,7 +139,6 @@ class ZoomableGraphicsView(QGraphicsView):
         self._zoom = abs(self.transform().m11())
 
     def event(self, event):
-        from .preview_gestures import view_native_gesture
         if view_native_gesture(event, self.zoom_by):
             return True
         return super().event(event)

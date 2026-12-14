@@ -60,6 +60,7 @@
 # fetch fast and keeps the fit well conditioned.
 # -----------------------------------------------------------------------------
 from __future__ import annotations
+from setiastro.saspro.widgets.preview_gestures import pan_touchpad, view_native_gesture
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 
 import functools
@@ -4306,15 +4307,15 @@ class _PreviewPane(QScrollArea):
         self.label.update()
 
     def zoom_in(self):
-        self.fit_mode = False
-        ratio = self._render_to_image()
-        self.scale = zoom_step(self.scale, 1.25, 0.02 * ratio, 8.0 * ratio)
-        self._apply_scale()
+        self.zoom_by(1.25)
 
     def zoom_out(self):
+        self.zoom_by(1 / 1.25)
+
+    def zoom_by(self, factor):
         self.fit_mode = False
         ratio = self._render_to_image()
-        self.scale = zoom_step(self.scale, 1 / 1.25, 0.02 * ratio, 8.0 * ratio)
+        self.scale = zoom_step(self.scale, factor, 0.02 * ratio, 8.0 * ratio)
         self._apply_scale()
 
     def zoom_fit(self):
@@ -4397,14 +4398,17 @@ class _PreviewPane(QScrollArea):
         if getattr(self, "label", None) is None:
             return False
         et = ev.type()
-        if et == ev.Type.Wheel:
-            # Plain wheel zooms, as in ADBE -- the preview is the thing you
-            # want to scale, not scroll.
-            if self._pm is not None:
-                (self.zoom_in if ev.angleDelta().y() > 0 else self.zoom_out)()
-                ev.accept()
+        if self._pm is not None:
+            if et == ev.Type.Wheel:
+                if pan_touchpad(self, ev):
+                    return True
+                delta = ev.angleDelta().y()
+                if delta:
+                    (self.zoom_in if delta > 0 else self.zoom_out)()
+                    ev.accept()
+                    return True
+            elif view_native_gesture(ev, self.zoom_by):
                 return True
-            return False
 
         if obj is self.label and self._pm is not None:
             if et == ev.Type.MouseButtonPress:
@@ -5061,6 +5065,7 @@ class SurveyGradientDialog(QDialog):
                 self.pane_target.scale / self.pane_target._render_to_image()
             ),
             reduced=lambda: self.pane_target._render_to_image() > 1.001,
+            pinch_zoom=self.pane_target.zoom_by,
             native_middle=True,
         )
         _bar.addWidget(self.zoom_bar)
