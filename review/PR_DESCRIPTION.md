@@ -42,6 +42,6 @@ def _show_before(self, before):
     self.item.setPixmap(self._before_pm if before else self._after_pm)
 ```
 
-Call `self._comparison.release()` before replacing the source image, and check `self._comparison.held` in the renderer's normal redraw path so zoom changes while Space is held keep showing the original.
+Call `self._comparison.release()` before replacing the source image, and check `self._comparison.held` in the renderer's normal redraw path so zoom changes while Space is held keep showing the original. Wrap the preview's tooltip in `compare_hint(...)` so it ends with a translated "Hold Space to compare."; the existing tooltip strings, and their translations, stay unchanged.
 
 Implemented with OpenAI Codex; reviewed and completed with Claude Code.
