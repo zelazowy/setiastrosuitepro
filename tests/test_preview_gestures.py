@@ -2,8 +2,8 @@
 import numpy as np
 import importlib
 import pytest
-from PyQt6.QtCore import QPoint, QPointF, Qt
-from PyQt6.QtGui import QNativeGestureEvent, QPointingDevice, QWheelEvent
+from PyQt6.QtCore import QEvent, QPoint, QPointF, Qt
+from PyQt6.QtGui import QMouseEvent, QNativeGestureEvent, QPointingDevice, QWheelEvent
 from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import QApplication, QDialog, QLabel, QScrollArea, QVBoxLayout
 
@@ -318,9 +318,6 @@ def test_cocoa_mouse_pixel_delta_does_not_preempt_wheel_zoom(qapp, monkeypatch):
 
 
 def middle_drag(widget, start, end):
-    from PyQt6.QtCore import QEvent
-    from PyQt6.QtGui import QMouseEvent
-
     middle = Qt.MouseButton.MiddleButton
     for kind, position, button, buttons in (
         (QEvent.Type.MouseButtonPress, start, middle, middle),
@@ -333,14 +330,39 @@ def middle_drag(widget, start, end):
         ))
 
 
+def send_drag_event(widget, kind, screen_position, button, buttons, modifiers):
+    QApplication.sendEvent(widget, QMouseEvent(
+        kind, QPointF(widget.mapFromGlobal(screen_position)), QPointF(screen_position),
+        button, buttons, modifiers,
+    ))
+
+
+def assert_pan_tracks_pointer(area, receiver, button, modifiers):
+    horizontal, vertical = area.horizontalScrollBar(), area.verticalScrollBar()
+    horizontal.setValue(horizontal.maximum() // 2)
+    vertical.setValue(vertical.maximum() // 2)
+    initial = QPoint(horizontal.value(), vertical.value())
+    assert initial.x() > 40 and initial.y() > 40
+    start = area.viewport().mapToGlobal(area.viewport().rect().center())
+    no_button = Qt.MouseButton.NoButton
+    send_drag_event(receiver, QEvent.Type.MouseButtonPress, start, button, button, modifiers)
+    for offset in (QPoint(15, 11), QPoint(30, 22), QPoint(30, 22), QPoint(8, -9)):
+        send_drag_event(receiver, QEvent.Type.MouseMove, start + offset, no_button, button,
+                        modifiers)
+        assert QPoint(horizontal.value(), vertical.value()) == initial - offset
+    # Releasing the keyboard modifier before the mouse must also end the drag.
+    send_drag_event(receiver, QEvent.Type.MouseButtonRelease, start + offset, button, no_button,
+                    Qt.KeyboardModifier.NoModifier)
+    send_drag_event(receiver, QEvent.Type.MouseMove, start, no_button, no_button,
+                    Qt.KeyboardModifier.NoModifier)
+    assert QPoint(horizontal.value(), vertical.value()) == initial - offset
+
+
 @pytest.mark.parametrize('button,modifiers', [
     (Qt.MouseButton.MiddleButton, Qt.KeyboardModifier.NoModifier),
     (Qt.MouseButton.LeftButton, Qt.KeyboardModifier.ControlModifier),
 ], ids=['middle', 'primary-left'])
 def test_adbe_drag_tracks_the_pointer_after_the_label_scrolls(qapp, button, modifiers):
-    from PyQt6.QtCore import QEvent
-    from PyQt6.QtGui import QMouseEvent
-
     from setiastro.saspro.abe import ABEDialog
     from setiastro.saspro.doc_manager import ImageDocument
     from conftest import wait_until
@@ -351,35 +373,79 @@ def test_adbe_drag_tracks_the_pointer_after_the_label_scrolls(qapp, button, modi
     try:
         wait_until(lambda: dialog._preview_qimg is not None)
         dialog.zoom_bar.actions_by_name['actual'].trigger()
-        area = dialog.preview_scroll
-        horizontal, vertical = area.horizontalScrollBar(), area.verticalScrollBar()
-        horizontal.setValue(horizontal.maximum() // 2)
-        vertical.setValue(vertical.maximum() // 2)
-        initial = QPoint(horizontal.value(), vertical.value())
-        assert initial.x() > 40 and initial.y() > 40
-        label = dialog.preview_label
-        start = area.viewport().mapToGlobal(area.viewport().rect().center())
-
-        def send(kind, offset, changed, held):
-            position = start + offset
-            QApplication.sendEvent(label, QMouseEvent(
-                kind, QPointF(label.mapFromGlobal(position)), QPointF(position),
-                changed, held, modifiers,
-            ))
-
-        no_button = Qt.MouseButton.NoButton
-        send(QEvent.Type.MouseButtonPress, QPoint(), button, button)
-        for offset in (QPoint(15, 11), QPoint(30, 22), QPoint(30, 22), QPoint(8, -9)):
-            send(QEvent.Type.MouseMove, offset, no_button, button)
-            assert QPoint(horizontal.value(), vertical.value()) == initial - offset
-        send(QEvent.Type.MouseButtonRelease, offset, button, no_button)
-        send(QEvent.Type.MouseMove, QPoint(), no_button, no_button)
-        assert QPoint(horizontal.value(), vertical.value()) == initial - offset
+        assert_pan_tracks_pointer(dialog.preview_scroll, dialog.preview_label, button, modifiers)
         assert dialog.zoom_bar._scale() == pytest.approx(1)
         assert dialog._drawing_poly is None
         assert not dialog._polygons and not dialog._manual_points
     finally:
         dialog.close()
+
+
+def test_background_neutralization_pan_preserves_the_drawn_box(qapp):
+    from setiastro.saspro.backgroundneutral import BackgroundNeutralizationDialog
+    from setiastro.saspro.doc_manager import ImageDocument
+
+    image = np.full((1000, 1600, 3), .3, dtype=np.float32)
+    dialog = BackgroundNeutralizationDialog(None, ImageDocument(image))
+    dialog.show()
+    try:
+        dialog.zoom_bar.actions_by_name['actual'].trigger()
+        view = dialog.graphics_view
+        viewport = view.viewport()
+        start = viewport.mapToGlobal(viewport.rect().center())
+        end = start + QPoint(40, 35)
+        left, no_button = Qt.MouseButton.LeftButton, Qt.MouseButton.NoButton
+        plain, primary = Qt.KeyboardModifier.NoModifier, Qt.KeyboardModifier.ControlModifier
+
+        assert_pan_tracks_pointer(view, viewport, left, primary)
+        assert dialog.selection_item is None
+        send_drag_event(viewport, QEvent.Type.MouseButtonPress, start, left, left, plain)
+        send_drag_event(viewport, QEvent.Type.MouseMove, end, no_button, left, plain)
+        send_drag_event(viewport, QEvent.Type.MouseButtonRelease, end, left, no_button, plain)
+        selection = dialog.selection_item
+        assert selection is not None
+        expected = dialog.current_rect_scene
+        assert (expected.width(), expected.height()) == (40, 35)
+        assert_pan_tracks_pointer(view, viewport, left, primary)
+        assert_pan_tracks_pointer(view, viewport, Qt.MouseButton.MiddleButton, plain)
+        assert dialog.selection_item is selection
+        assert dialog.current_rect_scene == expected
+        assert not dialog.drawing
+    finally:
+        dialog.close()
+
+
+def test_survey_gradient_pan_tracks_the_pointer_without_drawing(qapp):
+    from setiastro.saspro.survey_gradient import _PreviewPane
+
+    pane = _PreviewPane(drawable=True)
+    pane.resize(850, 600)
+    pane.show()
+    try:
+        pane.fit_mode = False
+        pane.set_image(np.full((1000, 1600, 3), 77, dtype=np.uint8))
+        assert_pan_tracks_pointer(pane, pane.label, Qt.MouseButton.MiddleButton,
+                                  Qt.KeyboardModifier.NoModifier)
+        assert_pan_tracks_pointer(pane, pane.label, Qt.MouseButton.LeftButton,
+                                  Qt.KeyboardModifier.ControlModifier)
+        assert not pane.polygons and pane.pending is None
+    finally:
+        pane.close()
+
+
+def test_history_image_preview_left_drag_tracks_the_pointer(qapp):
+    from setiastro.saspro.history_explorer import HistoryImagePreview
+
+    image = np.full((1000, 1600, 3), .3, dtype=np.float32)
+    preview = HistoryImagePreview(image, {}, None)
+    preview.resize(850, 600)
+    preview.show()
+    try:
+        preview.zoom_bar.actions_by_name['actual'].trigger()
+        assert_pan_tracks_pointer(preview.scroll, preview.label, Qt.MouseButton.LeftButton,
+                                  Qt.KeyboardModifier.NoModifier)
+    finally:
+        preview.close()
 
 
 def test_frequency_middle_drag_keeps_both_previews_linked(qapp):
