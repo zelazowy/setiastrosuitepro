@@ -116,7 +116,7 @@ class CachedComparison(HoldPreview):
     def invalidate(self):
         """Drop the cached original, e.g. after the source image changed."""
         self.release()
-        self._original = self._scaled = self._key = None
+        self._original = self._scaled = self._key = self.result = None
 
     def image(self, result):
         self.result = result
