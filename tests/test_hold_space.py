@@ -1,0 +1,324 @@
+"""Send Qt events to the actual tool previews without injecting OS input."""
+import numpy as np
+import pytest
+from PyQt6.QtCore import QEvent, QPoint, QPointF, QSettings, Qt, pyqtSignal
+from PyQt6.QtGui import QKeyEvent, QMouseEvent, QWheelEvent
+from PyQt6.QtTest import QTest
+from PyQt6.QtWidgets import QApplication, QCheckBox, QLineEdit, QMainWindow
+
+from conftest import wait_until
+from setiastro.saspro.abe import ABEDialog
+from setiastro.saspro.banding_blaster import BandingBlasterDialog
+from setiastro.saspro.clahe import CLAHEDialogPro
+from setiastro.saspro.convo import ConvoDeconvoDialog
+from setiastro.saspro.curve_editor_pro import CurvesDialogPro
+from setiastro.saspro.doc_manager import ImageDocument
+from setiastro.saspro.luminancerecombine_dialog import RecombineLuminanceDialog
+from setiastro.saspro.multiscale_decomp import MultiscaleDecompDialog
+from setiastro.saspro.stat_stretch import StatisticalStretchDialog
+
+KEY = Qt.Key.Key_Space
+NO_MOD = Qt.KeyboardModifier.NoModifier
+PRESS = QEvent.Type.KeyPress
+RELEASE = QEvent.Type.KeyRelease
+
+
+class MainWindow(QMainWindow):
+    currentDocumentChanged = pyqtSignal(object)
+
+
+@pytest.fixture
+def setup_tool(tmp_path, qt_session):
+    main = MainWindow()
+    main.settings = QSettings(str(tmp_path / 'main.ini'), QSettings.Format.IniFormat)
+    main.resize(900, 600)
+    main.show()
+    dialogs = []
+
+    def make(cls):
+        x, y = np.meshgrid(np.linspace(0, 1, 960), np.linspace(0, 1, 256))
+        image = np.stack([.12 + .45 * x, .14 + .3 * x + .08 * y,
+                          .11 + .35 * x], axis=-1).astype(np.float32)
+        image[100:135, 250:290] += .2
+        doc = ImageDocument(image)
+        if cls is ConvoDeconvoDialog:
+            dialog = cls(None, main, doc)
+        else:
+            dialog = cls(main, doc)
+        dialogs.append(dialog)
+        dialog.resize(1080, 700)
+        dialog.show()
+        QTest.qWait(20)
+        return dialog, doc, main
+
+    yield make
+    from PyQt6 import sip
+    for dialog in reversed(dialogs):
+        if not sip.isdeleted(dialog):
+            dialog.close()
+    main.close()
+
+
+def focus(dialog, view):
+    dialog.activateWindow()
+    view.setFocus()
+    QTest.qWait(20)
+    assert dialog.isActiveWindow()
+    assert view.hasFocus()
+
+
+def space(obj, kind=PRESS, modifier=NO_MOD, repeat=False):
+    QApplication.sendEvent(obj, QKeyEvent(kind, KEY, modifier, ' ', repeat))
+
+
+def camera(view):
+    scroll = (view.horizontalScrollBar().value(), view.verticalScrollBar().value())
+    return (view.transform(), view.scene().sceneRect(), scroll) if hasattr(view, 'scene') else scroll
+
+
+def test_curves_scope_and_processing(setup_tool):
+    dialog, doc, _ = setup_tool(CurvesDialogPro)
+    dialog._apply_all_curves_once = lambda src, _luts: np.sqrt(src)
+    dialog._quick_preview()
+    focus(dialog, dialog.scroll)
+    expected = dialog.label.pixmap().toImage()
+    state = camera(dialog.scroll)
+
+    space(dialog.scroll, modifier=Qt.KeyboardModifier.ShiftModifier)
+    assert dialog.label.pixmap().toImage() == expected
+    space(dialog.scroll)
+    before = dialog.label.pixmap().toImage()
+    assert before != expected
+    for _ in range(3):
+        space(dialog.scroll, RELEASE, repeat=True)
+        space(dialog.scroll, repeat=True)
+        assert dialog.label.pixmap().toImage() == before
+    assert camera(dialog.scroll) == state
+    space(dialog.scroll, RELEASE, modifier=Qt.KeyboardModifier.ShiftModifier)
+    assert dialog.label.pixmap().toImage() == expected
+
+    space(dialog.scroll)
+    edit = QLineEdit('A', dialog)
+    edit.show()
+    edit.setFocus()
+    edit.setCursorPosition(1)
+    QTest.keyClick(edit, KEY)
+    assert edit.text() == 'A '
+    assert dialog.label.pixmap().toImage() == expected
+
+    checkbox = QCheckBox('Control', dialog)
+    checkbox.show()
+    checkbox.setFocus()
+    QTest.keyClick(checkbox, KEY)
+    assert checkbox.isChecked()
+    assert not dialog._comparison.held
+    np.testing.assert_array_equal(dialog._preview_proc, np.sqrt(dialog._preview_orig))
+    np.testing.assert_array_equal(dialog._preview_orig, doc.image)
+    original = doc.image.copy()
+    focus(dialog, dialog.scroll)
+    space(dialog.scroll)
+    dialog._apply()
+    np.testing.assert_array_equal(doc.image, np.sqrt(original))
+    assert not dialog._comparison.held
+
+
+def test_zoomed_stat_stretch_result_and_stale_document(setup_tool):
+    dialog, doc, main = setup_tool(StatisticalStretchDialog)
+    view = dialog.preview_scroll
+    # Deliver worker results deterministically through the real Qt slot.
+    dialog.chk_auto_refresh.setChecked(False)
+    dialog._full_timer.stop()
+    dialog._set_preview_pixmap(np.sqrt(doc.image))
+    dialog._zoom_at(2.5, view.viewport().rect().center())
+    view.horizontalScrollBar().setValue(120)
+    view.verticalScrollBar().setValue(90)
+    focus(dialog, view)
+    after = dialog.preview_label.pixmap().toImage()
+    state = camera(view)
+    space(view)
+    before = dialog.preview_label.pixmap().toImage()
+    assert before != after
+    assert camera(view) == state
+
+    def complete(old_doc, old_image, result):
+        dialog._job_doc, dialog._job_image = old_doc, old_image
+        dialog._job_mode = 'preview'
+        dialog._on_stretch_done(result, '')
+
+    fresh = np.clip(doc.image * 1.4, 0, 1)
+    complete(doc, doc.image, fresh)
+    assert dialog.preview_label.pixmap().toImage() == before
+    assert camera(view) == state
+    assert dialog._preview_qimg.pixelColor(10, 10).red() == int(fresh[10, 10, 0] * 255)
+    space(view, RELEASE)
+    assert dialog.preview_label.pixmap().toImage() not in (before, after)
+    assert camera(view) == state
+
+    space(view)
+    new_doc = ImageDocument(doc.image * .5)
+    main.currentDocumentChanged.emit(new_doc)
+    new_before = dialog.preview_label.pixmap().toImage()
+    assert new_before != before
+    assert not dialog._comparison.held
+    complete(doc, doc.image, fresh)
+    assert dialog.preview_label.pixmap().toImage() == new_before
+    assert dialog._preview_source is new_doc.image
+
+
+def test_switch_hide_close_and_reactivation(setup_tool):
+    first, doc, _ = setup_tool(CurvesDialogPro)
+    second, _, _ = setup_tool(StatisticalStretchDialog)
+    after = first.label.pixmap().toImage()
+    focus(first, first.scroll)
+    space(first.scroll)
+    assert first._comparison.held
+    focus(second, second.preview_scroll)
+    assert not first._comparison.held
+    assert first.label.pixmap().toImage() == after
+    assert not second._comparison.held
+
+    focus(first, first.scroll)
+    space(first.scroll, repeat=True)
+    assert not first._comparison.held
+    space(first.scroll)
+    assert first._comparison.held
+    first.hide()
+    assert not first._comparison.held
+
+    third, _, _ = setup_tool(CurvesDialogPro)
+    focus(third, third.scroll)
+    space(third.scroll)
+    assert third._comparison.held
+    third.close()
+    assert not third._comparison.held
+
+
+@pytest.mark.parametrize('mode', [0, 2, 3])
+def test_clahe_cached_modes_and_worker_refresh(setup_tool, mode):
+    dialog, doc, _ = setup_tool(CLAHEDialogPro)
+    wait_until(lambda: dialog._pm_after is not None)
+    dialog.grp_mode.button(mode).click()
+    focus(dialog, dialog.view)
+    dialog.view.scale(1.7, 1.7)
+    state = camera(dialog.view)
+    old_after = dialog._pm_after.toImage()
+    old_base = dialog.pix.pixmap().toImage()
+    space(dialog.view)
+    assert dialog.pix.pixmap().toImage() == dialog._pm_before.toImage()
+    assert not dialog._clip.isVisible()
+    assert camera(dialog.view) == state
+    dialog._on_preview_ready(dialog._gen_box[0], np.clip(1.4 * doc.image, 0, 1), .01)
+    assert dialog._pm_after.toImage() != old_after
+    assert dialog.pix.pixmap().toImage() == dialog._pm_before.toImage()
+    assert camera(dialog.view) == state
+    space(dialog.view, RELEASE)
+    assert dialog._clip.isVisible() == (mode == 2)
+    assert camera(dialog.view) == state
+    if mode != 2:
+        assert dialog.pix.pixmap().toImage() != old_base
+
+
+@pytest.mark.parametrize('cls', [ConvoDeconvoDialog, MultiscaleDecompDialog,
+                                  BandingBlasterDialog, RecombineLuminanceDialog])
+def test_shared_comparison_surface_and_overlay(setup_tool, cls):
+    from PyQt6.QtGui import QColor, QPixmap
+    from conftest import wait_for_preview_workers
+    dialog, _, _ = setup_tool(cls)
+    wait_for_preview_workers()
+    cmp = dialog._cmp
+    before = QPixmap(960, 256)
+    before.fill(QColor('navy'))
+    cmp.set_image_size(960, 256)
+    cmp.set_before(before)
+    cmp._grp.button(0).click()
+    focus(dialog, dialog.view)
+    state = camera(dialog.view)
+    space(dialog.view)
+    assert cmp._before.isVisible()
+    assert cmp._before.pixmap().toImage() == before.toImage()
+    assert not cmp._clip.isVisible()
+    assert state == camera(dialog.view)
+    QApplication.sendEvent(dialog, QEvent(QEvent.Type.WindowDeactivate))
+    assert cmp._clip.isVisible()
+    assert not cmp._before.isVisible()
+
+
+def test_adbe_preview_overlay_and_apply_cache(setup_tool, monkeypatch):
+    from setiastro.saspro import abe
+
+    dialog, doc, main = setup_tool(ABEDialog)
+    wait_until(lambda: dialog._preview_qimg is not None)
+    view = dialog.preview_scroll
+    dialog._autostretch_on = False
+    expected = np.sqrt(doc.image)
+    monkeypatch.setattr(abe, '_abe_dialog_compute',
+                        lambda src, *_: (expected, src * .3, None, None))
+    dialog._start_compute('preview')
+    wait_until(lambda: dialog._job_thr is None and dialog._before_preview is not None)
+    dialog._polygons.append([QPointF(100, 40), QPointF(300, 75), QPointF(200, 180)])
+    dialog._redraw_overlay()
+    after = dialog.preview_label.pixmap().toImage()
+    assert after != dialog._base_pixmap.toImage()
+
+    focus(dialog, view)
+    state = camera(view)
+    space(view)
+    before = dialog.preview_label.pixmap().toImage()
+    assert before != after
+    assert camera(view) == state
+    assert dialog._abe_cache['corrected'] is expected
+    space(view, RELEASE)
+    assert dialog.preview_label.pixmap().toImage() == after
+    assert len(dialog._polygons) == 1
+    assert camera(view) == state
+
+    space(view)
+    main.currentDocumentChanged.emit(ImageDocument(doc.image * .6))
+    assert not dialog._comparison.held
+    wait_until(lambda: dialog._disp_thr is None)
+    assert dialog._before_preview is None
+
+
+def test_adbe_same_display_stretch():
+    from setiastro.saspro.abe import _display_u8, _render_comparison, _render_display_u8
+    from setiastro.saspro.autostretch import apply_autostretch_lut, autostretch_with_lut
+    source = np.linspace(.07, .24, 21 * 23, dtype=np.float32).reshape(21, 23)
+    after = source - .035
+    (after_buf, _), (before_buf, _) = _render_comparison(after, source, True)
+    np.testing.assert_array_equal(after_buf, _render_display_u8(after, True)[0])
+    _, lut = autostretch_with_lut(after, target_median=.5, sigma=2, use_24bit=True)
+    np.testing.assert_array_equal(before_buf, _display_u8(apply_autostretch_lut(source, lut))[0])
+
+
+def test_multiscale_roi_to_full_while_held(setup_tool):
+    from PyQt6.QtGui import QColor, QImage
+    from conftest import wait_for_preview_workers
+
+    dialog, _, _ = setup_tool(MultiscaleDecompDialog)
+    wait_for_preview_workers()
+    cmp = dialog._cmp
+    cmp._grp.button(0).click()
+    focus(dialog, dialog.view)
+    dialog.view.scale(1.3, 1.3)
+    state = camera(dialog.view)
+    original = cmp._before.pixmap().toImage()
+
+    roi = QImage(100, 70, QImage.Format.Format_RGB32)
+    roi.fill(QColor('green'))
+    dialog._on_preview_result({'kind': 'roi', 'qimage': roi, 'rect': (40, 30, 140, 100)})
+    assert dialog.pix_roi.isVisible()
+    assert dialog.pix_roi.offset() == QPointF(40, 30)
+
+    space(dialog.view)
+    assert not dialog.pix_roi.isVisible()
+    full = QImage(original.size(), QImage.Format.Format_RGB32)
+    full.fill(QColor('orange'))
+    dialog._on_preview_result({'kind': 'full', 'qimage': full})
+    assert cmp._before.isVisible()
+    assert cmp._before.pixmap().toImage() == original
+    assert camera(dialog.view) == state
+    space(dialog.view, RELEASE)
+    assert dialog.pix_base.isVisible()
+    assert dialog.pix_base.pixmap().toImage() == full
+    assert dialog.pix_roi.pixmap().isNull()
+    assert camera(dialog.view) == state
