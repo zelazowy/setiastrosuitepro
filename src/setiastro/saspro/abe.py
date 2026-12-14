@@ -3439,7 +3439,7 @@ class ABEDialog(QDialog):
                     ev.buttons() & Qt.MouseButton.LeftButton and (ev.modifiers() & Qt.KeyboardModifier.ControlModifier)
                 ):
                     self._panning = True
-                    self._pan_last = ev.position().toPoint()
+                    self._pan_last = ev.globalPosition().toPoint()
                     self.preview_label.setCursor(Qt.CursorShape.ClosedHandCursor)
                     return True
 
@@ -3503,8 +3503,9 @@ class ABEDialog(QDialog):
 
             elif ev.type() == QEvent.Type.MouseMove:
                 if getattr(self, "_panning", False):
-                    pos = ev.position().toPoint()
-                    delta = pos - (self._pan_last or pos)
+                    # The label moves under the pointer as the scroll bars change.
+                    pos = ev.globalPosition().toPoint()
+                    delta = pos - self._pan_last
                     self._pan_last = pos
                     hsb = self.preview_scroll.horizontalScrollBar()
                     vsb = self.preview_scroll.verticalScrollBar()
