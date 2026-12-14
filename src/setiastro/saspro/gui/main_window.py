@@ -677,6 +677,17 @@ class AstroSuiteProMainWindow(
                      label=QT_TRANSLATE_NOOP("CheatSheet", "Switch back to the previously active view"), context="Global")
         add_shortcut(self, "Ctrl+PgUp", self._toggle_last_active_view,
                      label=QT_TRANSLATE_NOOP("CheatSheet", "Switch back to the previously active view"), context="Global")
+        # Tab / Shift+Tab step through the open views. They are live only while
+        # keyboard focus is on a view or the empty workspace, so Tab still
+        # moves between fields in the docks (_update_view_cycle_keys).
+        self._sc_next_view = add_shortcut(
+            self, "Tab", lambda: self._cycle_views(+1),
+            label=QT_TRANSLATE_NOOP("CheatSheet", "Next open view (not minimized)"), context="Global")
+        self._sc_prev_view = add_shortcut(
+            self, "Shift+Tab", lambda: self._cycle_views(-1),
+            label=QT_TRANSLATE_NOOP("CheatSheet", "Previous open view (not minimized)"), context="Global")
+        QApplication.instance().focusChanged.connect(self._update_view_cycle_keys)
+        self._update_view_cycle_keys(None, QApplication.focusWidget())
         self.setCentralWidget(self.mdi)
 
         # Pannable workspace. The chip overlay does not exist yet (the
@@ -4028,6 +4039,24 @@ class AstroSuiteProMainWindow(
             except Exception:
                 vw = None
 
+        self._copy_view_to_clipboard(vw)
+
+    def _copy_view_to_clipboard(self, vw):
+        """Copy one view: Ctrl+C on the active view, and Copy Image on a
+        view's right-click menu. An image view copies what is on screen; a
+        table view copies its rows as tab-separated text, which a spreadsheet
+        or Ctrl+V here reads back as cells."""
+        _tbl = getattr(vw, "clipboard_text", None)
+        if callable(_tbl):
+            try:
+                txt = _tbl()
+            except Exception as e:
+                QMessageBox.warning(self, self.tr("Copy"), self.tr("Failed to copy the table:\n\n{0}").format(e))
+                return
+            if txt:
+                QApplication.clipboard().setText(txt)
+            return
+
         # Preferred: copy what the user is actually seeing (viewport crop)
         if vw is not None and hasattr(vw, "copy_viewport_to_clipboard_image"):
             try:
@@ -4040,7 +4069,7 @@ class AstroSuiteProMainWindow(
                 return
 
         # Fallback: old behavior (raw doc -> full image)
-        doc = self.docman.get_active_document()
+        doc = getattr(vw, "document", None) if vw is not None else self.docman.get_active_document()
         if doc is None or getattr(doc, "image", None) is None:
             QMessageBox.information(self, self.tr("Copy"), self.tr("No active image to copy."))
             return
@@ -4068,13 +4097,52 @@ class AstroSuiteProMainWindow(
             except Exception:
                 pass
 
+        self._paste_clipboard_to_workspace()
+
+    @staticmethod
+    def _clipboard_is_spreadsheet_cells(md, text: str) -> bool:
+        """Cells copied in Excel or LibreOffice come with a PICTURE of the
+        cells as well as their text. The text is what was meant, so it wins
+        over the picture. Tabs mark several cells; the spreadsheet's own
+        formats mark a single one."""
+        if text and "\t" in text:
+            return True
+        try:
+            fmts = [str(f).lower() for f in md.formats()]
+        except Exception:
+            return False
+        keys = ("csv", "biff", "spreadsheet", "tab-separated")
+        return bool(text) and any(k in f for f in fmts for k in keys)
+
+    def _clipboard_can_paste(self) -> bool:
+        """True when Paste would open something: an image, a file or text."""
+        try:
+            md = QApplication.clipboard().mimeData()
+        except Exception:
+            return False
+        if md is None:
+            return False
+        if md.hasImage():
+            return True
+        if md.hasUrls() and any(u.isLocalFile() for u in md.urls()):
+            return True
+        return md.hasText() and bool(md.text().strip())
+
+    def _paste_clipboard_to_workspace(self):
+        """Open what is on the clipboard as a new document: an image, the
+        files copied in Explorer / Finder, or text as a table. Ctrl+V lands
+        here when no text box takes the paste; Paste from Clipboard on the
+        canvas comes straight here."""
         cb = QApplication.clipboard()
         md = cb.mimeData()
         if md is None:          # an empty clipboard can come back as None
             return
 
+        text = md.text() if md.hasText() else ""
+        cells = self._clipboard_is_spreadsheet_cells(md, text)
+
         # 1) If clipboard contains an image, paste as new document
-        if md.hasImage():
+        if md.hasImage() and not cells:
             try:
                 qimg = cb.image()
                 arr = qimage_to_float01_rgb(qimg)
@@ -4114,7 +4182,40 @@ class AstroSuiteProMainWindow(
                 if opened:
                     return
 
-        QMessageBox.information(self, self.tr("Paste"), self.tr("Clipboard does not contain an image (or valid file paths)."))
+        # 3) Text: a table document (spreadsheet cells, CSV, or one line per row)
+        if text.strip() and self._paste_text_as_table(text):
+            return
+
+        QMessageBox.information(self, self.tr("Paste"), self.tr(
+            "The clipboard holds no image, text or file to paste."))
+
+    def _paste_text_as_table(self, text: str) -> bool:
+        """Open clipboard text as an editable table document. False when the
+        text holds no cells."""
+        from setiastro.saspro.clipboard_table import parse_table_text
+        parsed = parse_table_text(text, column_name=self.tr("Column {0}"))
+        if not parsed:
+            return False
+        headers, rows, kinds = parsed
+        name = f"Pasted {time.strftime('%H-%M-%S')}"
+        meta = {
+            "doc_type": "table",
+            "editable": True,
+            "column_kinds": kinds,
+            "display_name": name,
+            "original_format": "clipboard",
+        }
+        try:
+            self.docman.create_table_document(headers=headers, rows=rows, metadata=meta, title=name)
+        except Exception as e:
+            QMessageBox.warning(self, self.tr("Paste"), self.tr(
+                "Failed to paste the text as a table:\n\n{0}").format(e))
+            return True
+        try:
+            self._log(f"Pasted a table from the clipboard: {len(rows)} rows, {len(headers)} columns.")
+        except Exception:
+            pass
+        return True
 
 
 
@@ -10151,6 +10252,53 @@ class AstroSuiteProMainWindow(
         if not last or last not in self.mdi.subWindowList() or not last.isVisible():
             return  # nothing to bounce to
         self.mdi.setActiveSubWindow(last)
+
+    def _cycle_views(self, step: int):
+        """Tab / Shift+Tab: activate the next / previous open view, in the
+        order the views were opened, wrapping around. Minimized views sit on
+        the shelf hidden, and are skipped."""
+        mdi = getattr(self, "mdi", None)
+        if mdi is None:
+            return
+        subs = [sw for sw in mdi.subWindowList(QMdiArea.WindowOrder.CreationOrder)
+                if sw.isVisible() and not (sw.windowState() & Qt.WindowState.WindowMinimized)]
+        if not subs:
+            return
+        cur = mdi.activeSubWindow()
+        if cur in subs:
+            nxt = subs[(subs.index(cur) + step) % len(subs)]
+        else:
+            nxt = subs[0] if step > 0 else subs[-1]
+        if nxt is cur:
+            return
+        mdi.setActiveSubWindow(nxt)
+        nxt.raise_()
+        # Keep keyboard focus on the views, so the next Tab steps on again.
+        w = nxt.widget()
+        if w is not None:
+            w.setFocus(Qt.FocusReason.TabFocusReason)
+
+    def _update_view_cycle_keys(self, _old=None, new=None):
+        """Tab / Shift+Tab cycle views only while focus is on a view, the
+        workspace or nothing in particular. Anywhere else (a dock, a text box,
+        a spin box) Tab keeps its usual job of moving between fields."""
+        mdi = getattr(self, "mdi", None)
+        on = False
+        try:
+            from PyQt6.QtWidgets import QAbstractSpinBox, QComboBox, QPlainTextEdit, QTextEdit
+            if new is None or new is self:
+                on = True
+            elif isinstance(new, (QLineEdit, QAbstractSpinBox, QTextEdit, QPlainTextEdit)):
+                on = False
+            elif isinstance(new, QComboBox) and new.isEditable():
+                on = False
+            elif mdi is not None and (new is mdi or mdi.isAncestorOf(new)):
+                on = True
+        except RuntimeError:        # a widget deleted while focus moved off it
+            on = False
+        for sc in (getattr(self, "_sc_next_view", None), getattr(self, "_sc_prev_view", None)):
+            if sc is not None and sc.isEnabled() != on:
+                sc.setEnabled(on)
 
     # In AstroSuiteProMainWindow
     def _on_image_region_updated_global(self, doc, roi_tuple_or_none):
