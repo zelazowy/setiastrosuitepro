@@ -283,8 +283,10 @@ def _abe_dialog_job(job: dict, progress, status, log, cancelled) -> dict:
             show = _blend_mask_float(show, imgf, job["mask"])
         progress(_tr("Rendering preview…"))
         res["show"] = show
-        (res["buf"], res["qimg"]), res["before"] = _render_comparison(show, imgf, job["stretch"])
-        res["original"] = imgf
+        # The background model is a diagnostic view, not a result to compare.
+        res["original"] = None if job["preview_bg"] else imgf
+        (res["buf"], res["qimg"]), res["before"] = _render_comparison(
+            show, res["original"], job["stretch"])
         res["pre"] = _prescale_qimage(res["qimg"], job.get("view_scale"))
     else:
         out = corrected
@@ -2347,8 +2349,8 @@ class ABEDialog(QDialog):
         if job["kind"] == "apply":
             self._finish_apply(res)
             return
-        if job["doc"] is not self.doc or job["src"] is not self.doc.image:
-            return          # the source changed during the run
+        if job["doc"] is not self.doc:
+            return          # the user switched documents during the run
         self._last_structure_map = res["structure"]
         self._last_mad_mask = res["mad"]
         self._abe_cache = {
