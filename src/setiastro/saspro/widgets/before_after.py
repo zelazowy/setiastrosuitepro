@@ -12,7 +12,7 @@ replacing it:
   * a clip rect the after items are reparented into, for the split wipe,
   * a divider you can drag in the preview, and
   * a toolbar: After / Before / Split / Side by side, Hold to compare (or hold
-    Space), divider position and axis.
+    Space while the preview has focus), divider position and axis.
 
 Mode, divider position and axis persist under the host's settings key.
 CLAHE (clahe.py) predates this module and keeps its own built-in copy.

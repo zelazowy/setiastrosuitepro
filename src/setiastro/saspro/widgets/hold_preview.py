@@ -7,6 +7,15 @@ from PyQt6.QtWidgets import QApplication
 class HoldPreview(QObject):
     """Call show_before(bool) while Space is held in an image preview.
 
+    tool         the window that owns the preview; deactivating, hiding or
+                 closing it releases the hold.
+    preview      the scroll area or graphics view that takes keyboard focus.
+    show_before  redraws the preview: True for the cached original, False
+                 for the current result, at the same zoom, pan and stretch.
+    can_compare  returns True once a processed result and its matching
+                 original are available.
+    surfaces     extra child widgets that receive clicks (e.g. a QLabel).
+
     The renderer owns the displayed pair and calls release() before replacing
     its source. Other controls in the tool keep their normal key handling.
     """
