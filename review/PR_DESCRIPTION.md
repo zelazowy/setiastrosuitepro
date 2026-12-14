@@ -14,6 +14,10 @@ Click the image preview (or Tab to it) and hold **Space** to see the original. R
 - Space with a modifier, Space in text and numeric fields, and Space on focused buttons and checkboxes keep their normal behavior.
 - The Hold to compare buttons are unchanged.
 
+**Possible follow-up (needs a maintainer decision)**
+
+Space could compare from anywhere in the tool window, not only from the focused preview, and skip only text and numeric fields and combo boxes. Before this PR, the tools with a comparison toolbar did something similar when a slider had focus. It is not included because it would stop Space from pressing a focused button or toggling a focused checkbox, which is a behavior change.
+
 **Using it in another renderer**
 
 Renderers that draw one result image use `CachedComparison`:
