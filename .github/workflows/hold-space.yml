@@ -25,6 +25,7 @@ jobs:
     env:
       PYTHONPATH: src
       QT_QPA_PLATFORM: offscreen
+      NUMBA_NUM_THREADS: '1'
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6

@@ -4,9 +4,9 @@ Click the image preview (or Tab to it) and hold **Space** to see the original. R
 
 **Tools**
 
-- New: Curves, Statistical Stretch, Automatic (Dynamic) Background Extraction (ADBE). ADBE compares the corrected preview with the original through the same autostretch LUT; the background-model preview is not compared.
+- New: Curves, Statistical Stretch, Star Stretch, Histogram Transform, GHS, Pedestal Removal, Automatic (Dynamic) Background Extraction (ADBE), Selective Color, Selective Luminance, Halo-B-Gon, Morphology, WaveScale HDR, WaveScale Dark Enhancer, Texture and Clarity, FX, Perfect Palette Picker (Adjust Palette), Star Spikes, AstroSpike, Pixel Math and SatChroma. Each shows the original the shown result was computed from, through the same display stretch setting; ADBE shares the autostretch LUT, AstroSpike hides the spikes, SatChroma shows Before across the whole split view, and mask overlays and region outlines are hidden while Space is held.
 - Scoped to the preview: CLAHE, Convolution / Deconvolution, Multiscale Decomposition, Banding Blaster and Recombine Luminance already had Space comparison. It now goes through the same helper.
-- Not changed: Background Neutralization (no processed preview before Apply), Clone Stamp and Blemish Blaster (keep Space + drag panning).
+- Not changed: Background Neutralization (no processed preview before Apply); Clone Stamp and Blemish Blaster (Space + drag pans); Cosmetic Correction (already shows Before and After side by side); Continuum Subtraction, Narrowband Normalization, Narrowband Integration, NB to RGB Stars, Add Stars and Image Combine (the result combines several source images, so there is no single original); Frequency Separation (shows the LF and HF layers, not a result); Signature Insert and Crop (placement tools).
 
 **Compatibility**
 
@@ -15,6 +15,19 @@ Click the image preview (or Tab to it) and hold **Space** to see the original. R
 - The Hold to compare buttons are unchanged.
 
 **Using it in another renderer**
+
+Renderers that draw one result image use `CachedComparison`:
+
+```python
+from setiastro.saspro.widgets.hold_preview import CachedComparison
+
+self._comparison = CachedComparison(
+    self, self.view, lambda: to_qimage(self._source), item=self.pix,
+    source_key=lambda: (self._source,))
+self._comparison.show(result_pixmap)   # instead of self.pix.setPixmap(...)
+```
+
+Renderers that redraw themselves use `HoldPreview` directly:
 
 ```python
 from setiastro.saspro.widgets.hold_preview import HoldPreview
