@@ -1455,8 +1455,7 @@ class PixelMathDialogPro(QDialog):
         self._preview_src = None   # document image the shown preview was computed from
         self._comparison = CachedComparison(
             self, self.preview_view, self._comparison_before_image,
-            lambda: (self._preview_item is not None and self._preview_item.setPixmap(
-                self._comparison.image(self._comparison.result))),
+            self._redraw_comparison,
             source_key=lambda: (self._preview_src, getattr(self, "_as_enabled", False)),
             can_compare=lambda: self._preview_item is not None and self._preview_src is not None)
         self._preview_zoom = 1.0  # keep if you like; the view tracks its own zoom too
@@ -1701,6 +1700,10 @@ class PixelMathDialogPro(QDialog):
             QMessageBox.critical(self, self.tr("Pixel Math Preview"), self.tr("Failed:\n{0}").format(msg))
         finally:
             QApplication.restoreOverrideCursor()
+
+    def _redraw_comparison(self):
+        if self._preview_item is not None:
+            self._preview_item.setPixmap(self._comparison.image(self._comparison.result))
 
     def _comparison_before_image(self):
         src = self._preview_src

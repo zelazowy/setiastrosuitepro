@@ -8,11 +8,10 @@ from PyQt6.QtWidgets import (
 from PyQt6.QtGui import QImage, QPixmap, QMouseEvent, QCursor, QIcon, QDrag
 import numpy as np
 from PyQt6 import sip
-
-from setiastro.saspro.widgets.hold_preview import HoldPreview
 from PyQt6.QtCore import QObject, QThread, pyqtSignal, pyqtSlot, Qt, QSize, QEvent, QTimer, QSettings, QByteArray, QMimeData, QPoint
 from PyQt6.QtWidgets import QProgressDialog, QApplication
 from .doc_manager import ImageDocument
+from setiastro.saspro.widgets.hold_preview import HoldPreview
 # use your existing stretch code
 from setiastro.saspro.imageops.stretch import (
     stretch_mono_image,

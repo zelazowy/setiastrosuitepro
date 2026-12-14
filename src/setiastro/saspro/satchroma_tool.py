@@ -556,10 +556,6 @@ class SatChromaTool(QDialog):
     touched until Apply is clicked.
     """
 
-    def _show_before(self, before):
-        self.preview.hold_before = bool(before)
-        self.preview.update()
-
     def __init__(self, doc_manager=None, document=None, parent=None):
         super().__init__(parent)
         self.docman   = doc_manager
@@ -596,6 +592,10 @@ class SatChromaTool(QDialog):
             self._load_source(np.asarray(document.image, dtype=np.float32).copy())
 
     # ── source setup ─────────────────────────────────────────
+
+    def _show_before(self, before):
+        self.preview.hold_before = bool(before)
+        self.preview.update()
 
     def _load_source(self, img: np.ndarray):
         """Store full-res source and build the downsampled preview buffer."""
