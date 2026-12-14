@@ -49,6 +49,7 @@ class PreviewZoomBar(QWidget):
         self._fit_mode = True
         self._fit_pending = False
         self._auto_refit = auto_refit
+        self._initial_fit_pending = True
         self.actions_by_name = {}
         self.buttons_by_name = {}
         row = QHBoxLayout(self)
@@ -165,7 +166,8 @@ class PreviewZoomBar(QWidget):
         self.label.setText(text)
 
     def _queue_refit(self, *_):
-        if self._auto_refit and self._fit_mode and not self._fit_pending:
+        if ((self._auto_refit or self._initial_fit_pending)
+                and self._fit_mode and not self._fit_pending):
             self._fit_pending = True
             QTimer.singleShot(0, self._refit)
 
@@ -173,6 +175,7 @@ class PreviewZoomBar(QWidget):
         self._fit_pending = False
         if (not sip.isdeleted(self) and not sip.isdeleted(self._host)
                 and self._fit_mode and self._has_visible_viewport()):
+            self._initial_fit_pending = False
             self._fit()
             self.refresh()
 
