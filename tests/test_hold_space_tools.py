@@ -8,7 +8,7 @@ from PyQt6.QtGui import QPixmap
 from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import QAbstractScrollArea, QMessageBox
 
-from conftest import wait_until
+from conftest import wait_for_preview_workers, wait_until
 from setiastro.saspro.doc_manager import ImageDocument
 from setiastro.saspro.widgets.image_utils import float_to_qimage_rgb8
 from test_hold_space import MainWindow, RELEASE, focus, space
@@ -108,6 +108,10 @@ def test_tool_hold_space(case, tmp_path, qt_session, no_message_boxes):
         dialog.show()
         QTest.qWait(20)
         if prepare is not None:
+            # A default-settings render still running must not replace the
+            # result the case installs.
+            QTest.qWait(300)
+            wait_for_preview_workers()
             prepare(dialog)
         cmp = dialog._comparison
         wait_until(cmp._can_compare)
