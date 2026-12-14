@@ -429,3 +429,42 @@ def test_wheel_zoom_while_held_keeps_before_aligned(setup_tool, cls):
     assert after_zoomed.size() == held_zoomed.size()
     assert after_zoomed != held_zoomed
     assert camera(view) == state
+
+
+def test_layers_preview_hold_and_transform_pan(qt_session):
+    from PyQt6.QtGui import QColor, QPixmap
+    from setiastro.saspro.layers_dock import LayersPreviewWindow
+
+    def solid(color):
+        pm = QPixmap(64, 48)
+        pm.fill(QColor(color))
+        return pm
+
+    win = LayersPreviewWindow()
+    try:
+        win.resize(500, 400)
+        win.show()
+        canvas = win.canvas
+        canvas.set_images(solid('red'), solid('blue'))
+        focus(win, canvas)
+        def at_right():
+            image = canvas.grab().toImage()
+            dpr = image.devicePixelRatio()
+            return image.pixelColor(int(canvas.width() * .9 * dpr), int(canvas.height() / 2 * dpr))
+        assert at_right() == QColor('blue')   # split: After right
+
+        space(canvas)
+        assert canvas.hold_before
+        assert at_right() == QColor('red')    # whole frame Before
+        space(canvas, RELEASE)
+        assert not canvas.hold_before
+        assert at_right() == QColor('blue')   # split restored
+
+        win._tf_t = object()          # transforming: Space+drag pans, no comparison
+        space(canvas)
+        assert not canvas.hold_before and canvas._space_down
+        space(canvas, RELEASE)
+        assert not canvas._space_down
+    finally:
+        win._tf_t = None
+        win.close()
