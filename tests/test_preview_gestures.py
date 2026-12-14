@@ -333,6 +333,55 @@ def middle_drag(widget, start, end):
         ))
 
 
+@pytest.mark.parametrize('button,modifiers', [
+    (Qt.MouseButton.MiddleButton, Qt.KeyboardModifier.NoModifier),
+    (Qt.MouseButton.LeftButton, Qt.KeyboardModifier.ControlModifier),
+], ids=['middle', 'primary-left'])
+def test_adbe_drag_tracks_the_pointer_after_the_label_scrolls(qapp, button, modifiers):
+    from PyQt6.QtCore import QEvent
+    from PyQt6.QtGui import QMouseEvent
+
+    from setiastro.saspro.abe import ABEDialog
+    from setiastro.saspro.doc_manager import ImageDocument
+    from conftest import wait_until
+
+    dialog = ABEDialog(None, ImageDocument(np.full((1000, 1600), .3, dtype=np.float32)))
+    dialog.resize(1000, 650)
+    dialog.show()
+    try:
+        wait_until(lambda: dialog._preview_qimg is not None)
+        dialog.zoom_bar.actions_by_name['actual'].trigger()
+        area = dialog.preview_scroll
+        horizontal, vertical = area.horizontalScrollBar(), area.verticalScrollBar()
+        horizontal.setValue(horizontal.maximum() // 2)
+        vertical.setValue(vertical.maximum() // 2)
+        initial = QPoint(horizontal.value(), vertical.value())
+        assert initial.x() > 40 and initial.y() > 40
+        label = dialog.preview_label
+        start = area.viewport().mapToGlobal(area.viewport().rect().center())
+
+        def send(kind, offset, changed, held):
+            position = start + offset
+            QApplication.sendEvent(label, QMouseEvent(
+                kind, QPointF(label.mapFromGlobal(position)), QPointF(position),
+                changed, held, modifiers,
+            ))
+
+        no_button = Qt.MouseButton.NoButton
+        send(QEvent.Type.MouseButtonPress, QPoint(), button, button)
+        for offset in (QPoint(15, 11), QPoint(30, 22), QPoint(30, 22), QPoint(8, -9)):
+            send(QEvent.Type.MouseMove, offset, no_button, button)
+            assert QPoint(horizontal.value(), vertical.value()) == initial - offset
+        send(QEvent.Type.MouseButtonRelease, offset, button, no_button)
+        send(QEvent.Type.MouseMove, QPoint(), no_button, no_button)
+        assert QPoint(horizontal.value(), vertical.value()) == initial - offset
+        assert dialog.zoom_bar._scale() == pytest.approx(1)
+        assert dialog._drawing_poly is None
+        assert not dialog._polygons and not dialog._manual_points
+    finally:
+        dialog.close()
+
+
 def test_frequency_middle_drag_keeps_both_previews_linked(qapp):
     from setiastro.saspro.frequency_separation import FrequencySeperationTab
 
