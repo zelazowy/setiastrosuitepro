@@ -322,3 +322,111 @@ def test_multiscale_roi_to_full_while_held(setup_tool):
     assert dialog.pix_base.pixmap().toImage() == full
     assert dialog.pix_roi.pixmap().isNull()
     assert camera(dialog.view) == state
+
+
+def test_adbe_background_model_preview_is_not_compared(setup_tool, monkeypatch):
+    from setiastro.saspro import abe
+
+    dialog, doc, _ = setup_tool(ABEDialog)
+    wait_until(lambda: dialog._preview_qimg is not None)
+    dialog._autostretch_on = False
+    dialog.chk_preview_bg.setChecked(True)
+    monkeypatch.setattr(abe, '_abe_dialog_compute',
+                        lambda src, *_: (np.sqrt(src), src * .3, None, None))
+    dialog._start_compute('preview')
+    wait_until(lambda: dialog._job_thr is None and dialog._abe_cache is not None)
+    assert dialog._before_preview is None
+    focus(dialog, dialog.preview_scroll)
+    shown = dialog.preview_label.pixmap().toImage()
+    space(dialog.preview_scroll)
+    assert not dialog._comparison.held
+    assert dialog.preview_label.pixmap().toImage() == shown
+    dialog.chk_preview_bg.setChecked(False)  # The setting persists.
+
+
+def test_adbe_result_for_replaced_image_still_installs(setup_tool, monkeypatch):
+    """A preview run whose source image was replaced in the same document keeps
+    upstream behaviour: its own result and matching original are shown."""
+    from setiastro.saspro import abe
+
+    dialog, doc, _ = setup_tool(ABEDialog)
+    wait_until(lambda: dialog._preview_qimg is not None)
+    dialog._autostretch_on = False
+    dialog.chk_preview_bg.setChecked(False)
+    old_image = doc.image
+    monkeypatch.setattr(abe, '_abe_dialog_compute',
+                        lambda src, *_: (np.sqrt(src), src * .3, None, None))
+    dialog._start_compute('preview')
+    doc.image = old_image * .5
+    wait_until(lambda: dialog._job_thr is None and dialog._before_preview is not None)
+    assert dialog._comparison_source is not None
+    np.testing.assert_allclose(dialog._comparison_source, old_image, atol=1e-6)
+    np.testing.assert_allclose(dialog._preview_source_f01, np.sqrt(old_image), atol=1e-6)
+
+
+@pytest.mark.parametrize('cls', [CLAHEDialogPro, ConvoDeconvoDialog, CurvesDialogPro,
+                                  StatisticalStretchDialog, ABEDialog])
+def test_space_in_spin_box_is_not_a_comparison(setup_tool, cls):
+    from PyQt6.QtWidgets import QAbstractSlider, QAbstractSpinBox
+    from conftest import wait_for_preview_workers
+
+    dialog, _, _ = setup_tool(cls)
+    wait_for_preview_workers()
+    if cls is CurvesDialogPro:
+        dialog._apply_all_curves_once = lambda src, _luts: np.sqrt(src)
+        dialog._quick_preview()
+        dialog.pt_x.setEnabled(True)  # Point editors are enabled with a selection.
+    spins = [s for kind in (QAbstractSpinBox, QLineEdit, QAbstractSlider)
+             for s in dialog.findChildren(kind)
+             if s.isVisible() and s.isEnabled()
+             and s.focusPolicy() != Qt.FocusPolicy.NoFocus
+             and not isinstance(s.parent(), (QAbstractSpinBox,))
+             and not s.objectName().startswith('qt_scrollarea')]
+    assert spins, cls.__name__
+    spin = spins[0]
+    dialog.activateWindow()
+    spin.setFocus()
+    QTest.qWait(20)
+    assert spin.hasFocus()
+    held = lambda: (dialog._cmp._hold if cls is ConvoDeconvoDialog
+                    else dialog._hold_before if cls is CLAHEDialogPro
+                    else dialog._comparison.held)
+    QTest.keyPress(spin, KEY)
+    assert not held()
+    QTest.keyRelease(spin, KEY)
+    assert not held()
+
+
+@pytest.mark.parametrize('cls', [CurvesDialogPro, StatisticalStretchDialog])
+def test_wheel_zoom_while_held_keeps_before_aligned(setup_tool, cls):
+    from PyQt6.QtCore import QPoint
+    dialog, doc, _ = setup_tool(cls)
+    if cls is CurvesDialogPro:
+        dialog._apply_all_curves_once = lambda src, _luts: np.sqrt(src)
+        dialog._quick_preview()
+        view, label = dialog.scroll, dialog.label
+        zoom = lambda: dialog._zoom
+    else:
+        dialog.chk_auto_refresh.setChecked(False)
+        dialog._full_timer.stop()
+        dialog._set_preview_pixmap(np.sqrt(doc.image))
+        view, label = dialog.preview_scroll, dialog.preview_label
+        zoom = lambda: dialog._preview_scale
+    focus(dialog, view)
+    space(view)
+    before_fit = label.pixmap().toImage()
+    start = zoom()
+    pos = view.viewport().rect().center()
+    for _ in range(3):
+        QApplication.sendEvent(view.viewport(), QWheelEvent(
+            QPointF(pos), QPointF(view.viewport().mapToGlobal(pos)), QPoint(), QPoint(0, 120),
+            Qt.MouseButton.NoButton, NO_MOD, Qt.ScrollPhase.NoScrollPhase, False))
+    assert zoom() > start
+    held_zoomed = label.pixmap().toImage()
+    assert held_zoomed.size() != before_fit.size()
+    state = camera(view)
+    space(view, RELEASE)
+    after_zoomed = label.pixmap().toImage()
+    assert after_zoomed.size() == held_zoomed.size()
+    assert after_zoomed != held_zoomed
+    assert camera(view) == state
