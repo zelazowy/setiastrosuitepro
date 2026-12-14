@@ -1,6 +1,7 @@
 """Focus-scoped hold-Space input for tool previews."""
 
 from PyQt6.QtCore import QEvent, QObject, Qt
+from PyQt6.QtGui import QImage, QPixmap
 from PyQt6.QtWidgets import QApplication
 
 
@@ -24,7 +25,8 @@ class HoldPreview(QObject):
         super().__init__(tool)
         self._tool = tool
         self._preview = preview
-        self._surfaces = (preview, preview.viewport(), *surfaces)
+        viewport = preview.viewport() if hasattr(preview, "viewport") else None
+        self._surfaces = tuple(w for w in (preview, viewport, *surfaces) if w is not None)
         self._show_before = show_before
         self._can_compare = can_compare
         self.held = False
@@ -70,3 +72,81 @@ class HoldPreview(QObject):
                 self._show_before(True)
         event.accept()
         return True
+
+
+class CachedComparison(HoldPreview):
+    """Hold Space for renderers that draw one result QImage or QPixmap.
+
+    The renderer passes the image it is about to draw through image(result)
+    and draws whatever comes back. While Space is held that is the original,
+    rendered once by before_image() and scaled to the result's size, so zoom
+    and pan stay the same. Results arriving during the hold are remembered and
+    appear on release. source_key() returns a tuple naming the original (for
+    example the source array and the display-stretch setting); arrays and
+    other objects are compared by identity, plain values by equality, and the
+    cached original is rebuilt when the key changes. redraw() draws the
+    remembered result again; with item (a QGraphicsPixmapItem) it defaults
+    to show(), which renderers then call instead of item.setPixmap().
+    """
+
+    def __init__(self, tool, preview, before_image, redraw=None, *, item=None,
+                 source_key=None, can_compare=None, surfaces=()):
+        self._before_image = before_image
+        self._item = item
+        self._redraw = redraw or (lambda: self.show(self.result))
+        self._source_key = source_key or (lambda: None)
+        self._extra_check = can_compare
+        self._original = self._scaled = self._key = None
+        self.result = None
+        super().__init__(tool, preview, self._changed, self._can_compare_result,
+                         surfaces=surfaces)
+
+    def _can_compare_result(self):
+        if self.result is None or self.result.isNull():
+            return False
+        return self._extra_check() if self._extra_check is not None else True
+
+    def _changed(self, _before):
+        self._redraw()
+
+    def show(self, result):
+        """Draw result on the QGraphicsPixmapItem given as item."""
+        self._item.setPixmap(self.image(result) if result is not None else QPixmap())
+
+    def invalidate(self):
+        """Drop the cached original, e.g. after the source image changed."""
+        self.release()
+        self._original = self._scaled = self._key = None
+
+    def image(self, result):
+        self.result = result
+        if not self.held or result is None or result.isNull():
+            return result
+        key = self._source_key()
+        if self._original is None or not _same_key(key, self._key):
+            self._original, self._scaled, self._key = self._before_image(), None, key
+        original = self._original
+        if original is None or original.isNull():
+            return result
+        if isinstance(result, QPixmap) and isinstance(original, QImage):
+            original = self._original = QPixmap.fromImage(original)
+        elif isinstance(result, QImage) and isinstance(original, QPixmap):
+            original = self._original = original.toImage()
+        if original.size() == result.size():
+            return original
+        if (self._scaled is None or self._scaled.size() != result.size()
+                or type(self._scaled) is not type(result)):
+            self._scaled = original.scaled(
+                result.size(), Qt.AspectRatioMode.IgnoreAspectRatio,
+                Qt.TransformationMode.SmoothTransformation)
+        return self._scaled
+
+
+def _same_key(a, b):
+    if a is b:
+        return True
+    if not isinstance(a, tuple) or not isinstance(b, tuple) or len(a) != len(b):
+        return False
+    return all(x is y or (isinstance(x, (bool, int, float, str, type(None)))
+                          and type(x) is type(y) and x == y)
+               for x, y in zip(a, b))
