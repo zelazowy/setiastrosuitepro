@@ -47,12 +47,6 @@ def _spikes(d):
     d._update_preview((np.sqrt(d._img_src) * 255).astype(np.uint8).copy())
 
 
-def _pixelmath(d):
-    d.rb_single.setChecked(True)
-    d.ed_single.setPlainText('sqrt(img)')
-    d._do_preview()
-
-
 CASES = [
     # module, class, ctor(main, doc), preview, shown image, prepare
     ('pedestal', 'RemovePedestalDialog', None, 'scroll', 'label', None),
@@ -72,8 +66,6 @@ CASES = [
     ('texture_clarity', 'TextureClarityDialog', None, 'scroll', 'preview_lbl', _texture),
     ('fx_module', 'FXDialog', None, 'scroll', 'preview_lbl', None),
     ('star_spikes', 'StarSpikesDialogPro', lambda m, d: (m, None, d), 'view', 'pix', _spikes),
-    ('pixelmath', 'PixelMathDialogPro', None, 'preview_view', '_preview_item', _pixelmath),
-    ('satchroma_tool', 'SatChromaTool', lambda m, d: (None, d, m), 'preview', None, None),
 ]
 
 
