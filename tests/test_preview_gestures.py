@@ -423,12 +423,19 @@ def test_survey_gradient_pan_tracks_the_pointer_without_drawing(qapp):
     pane.show()
     try:
         pane.fit_mode = False
-        pane.set_image(np.full((1000, 1600, 3), 77, dtype=np.uint8))
+        pane.set_image(np.full((1000, 1600, 3), 77, dtype=np.uint8), img_hw=(1000, 1600))
         assert_pan_tracks_pointer(pane, pane.label, Qt.MouseButton.MiddleButton,
                                   Qt.KeyboardModifier.NoModifier)
         assert_pan_tracks_pointer(pane, pane.label, Qt.MouseButton.LeftButton,
                                   Qt.KeyboardModifier.ControlModifier)
         assert not pane.polygons and pane.pending is None
+        h, v = pane.horizontalScrollBar(), pane.verticalScrollBar()
+        start = (h.value(), v.value())
+        scroll(pane.label, QPoint(-12, -19), angle=QPoint(0, -120))
+        assert pane.scale == pytest.approx(1)
+        assert (h.value(), v.value()) == (start[0] + 12, start[1] + 19)
+        pinch(pane.viewport(), .1)
+        assert pane.scale == pytest.approx(1.1)
     finally:
         pane.close()
 
@@ -499,6 +506,36 @@ def test_image_peeker_preserves_fine_wheel_steps(qapp):
         pane.close()
 
 
+def test_image_peeker_surface_toggle_preserves_exact_zoom(qapp, monkeypatch):
+    from PyQt6.QtGui import QPixmap
+    from setiastro.saspro import image_peeker_pro
+
+    heatmap = np.full((300, 700, 3), 0.3, dtype=np.float32)
+    tick_view = np.full_like(heatmap, 0.7)
+    monkeypatch.setattr(image_peeker_pro, '_axis_tick_overlay', lambda *args, **kw: tick_view)
+    monkeypatch.setattr(image_peeker_pro.SurfaceDialog, '_make_colorbar',
+                        lambda *args: QPixmap())
+    dialog = image_peeker_pro.SurfaceDialog('Surface', heatmap, 0, 1,
+                                            base_image=heatmap, ticks={})
+    dialog.show()
+    QTest.qWait(20)
+    try:
+        pane = dialog._view
+        pane.zoom_bar.actions_by_name['actual'].trigger()
+        scroll(pane.scroll_area.viewport(), QPoint(), Qt.ScrollPhase.NoScrollPhase,
+               angle=QPoint(0, 120))
+        scroll(pane.scroll_area.viewport(), QPoint(), Qt.ScrollPhase.NoScrollPhase,
+               Qt.KeyboardModifier.ShiftModifier, QPoint(0, 120))
+        expected = 1.18 * 1.05
+        for array in (tick_view, heatmap):
+            dialog._btn_toggle.click()
+            QTest.qWait(20)
+            assert pane.zoom_factor == pytest.approx(expected)
+            np.testing.assert_array_equal(pane._image_array, array)
+    finally:
+        dialog.close()
+
+
 def test_supernova_shift_wheel_does_not_zoom(qapp):
     from setiastro.saspro.supernovaasteroidhunter import ResultsDialog
 
@@ -555,5 +592,63 @@ def test_projection_wheel_keeps_original_step_per_event(qapp):
             scroll(bar._viewport, QPoint(), Qt.ScrollPhase.NoScrollPhase,
                    angle=QPoint(0, delta))
             assert bar._scale() == pytest.approx(expected)
+        dialog._set_image_zoom(15.5)
+        scroll(bar._viewport, QPoint(), Qt.ScrollPhase.NoScrollPhase,
+               angle=QPoint(0, 120))
+        assert dialog._content_zoom == pytest.approx(16)
+    finally:
+        dialog.close()
+
+
+def test_layers_preview_retains_native_pan_on_resize(qapp):
+    from PyQt6.QtGui import QPixmap
+    from setiastro.saspro.layers_dock import LayersPreviewWindow
+
+    dialog = LayersPreviewWindow()
+    image = QPixmap(1600, 850)
+    image.fill(Qt.GlobalColor.black)
+    dialog.canvas.set_images(image, image)
+    dialog.show()
+    QTest.qWait(20)
+    try:
+        canvas = dialog.canvas
+        initial = QPoint(canvas._offset)
+        start = canvas.rect().center()
+        middle_drag(canvas, start, start + QPoint(54, 25))
+        panned = QPoint(canvas._offset)
+        assert panned - initial == QPoint(54, 25)
+        dialog.resize(dialog.width() + 100, dialog.height() + 70)
+        QTest.qWait(20)
+        assert canvas._offset == panned
+    finally:
+        dialog.close()
+
+
+def test_graphics_view_shift_wheel_leaves_fit_tracking_active(qapp):
+    from PyQt6.QtWidgets import QGraphicsScene
+    from setiastro.saspro.widgets.graphics_views import ZoomableGraphicsView
+
+    dialog = QDialog()
+    layout = QVBoxLayout(dialog)
+    scene = QGraphicsScene(dialog)
+    item = scene.addRect(0, 0, 1500, 800)
+    view = ZoomableGraphicsView(scene, dialog)
+    layout.addWidget(view)
+    bar = PreviewZoomBar(dialog, view.viewport(),
+                         zoom_in=view.zoom_in, zoom_out=view.zoom_out,
+                         actual=view.reset_zoom, fit=lambda: view.fit_to_item(item),
+                         scale=lambda: view.zoom_level)
+    layout.addWidget(bar)
+    dialog.resize(640, 480)
+    dialog.show()
+    QTest.qWait(20)
+    try:
+        start = view.zoom_level
+        scroll(view.viewport(), QPoint(), Qt.ScrollPhase.NoScrollPhase,
+               Qt.KeyboardModifier.ShiftModifier, QPoint(0, 120))
+        assert view.zoom_level == pytest.approx(start)
+        dialog.resize(800, 600)
+        QTest.qWait(20)
+        assert view.zoom_level > start
     finally:
         dialog.close()
