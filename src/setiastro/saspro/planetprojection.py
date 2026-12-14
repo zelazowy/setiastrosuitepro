@@ -4586,7 +4586,9 @@ class PlanetProjectionPreviewDialog(QDialog):
                 if delta:
                     current = self._content_zoom
                     step = 2.0 ** ((6 if delta > 0 else -6) / 50)
-                    self._set_image_zoom(min(current * step, max(16.0, current)))
+                    target = min(current * step, max(16.0, current))
+                    if target != current:
+                        self._set_image_zoom(target)
                 return True
 
         return super().eventFilter(obj, ev)
