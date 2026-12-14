@@ -5,7 +5,7 @@ import pytest
 from PyQt6.QtCore import QEvent, QPoint, QPointF, Qt
 from PyQt6.QtGui import QMouseEvent, QNativeGestureEvent, QPointingDevice, QWheelEvent
 from PyQt6.QtTest import QTest
-from PyQt6.QtWidgets import QApplication, QDialog, QLabel, QScrollArea, QVBoxLayout
+from PyQt6.QtWidgets import QApplication, QDialog, QLabel, QScrollArea, QVBoxLayout, QWidget
 
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
 
@@ -652,3 +652,41 @@ def test_graphics_view_shift_wheel_leaves_fit_tracking_active(qapp):
         assert view.zoom_level > start
     finally:
         dialog.close()
+
+
+def test_image_compare_reuses_one_zoom_bar_when_changing_images(qapp):
+    from types import SimpleNamespace
+
+    from setiastro.saspro.doc_manager import ImageDocument
+    from setiastro.saspro.image_compare import ImageCompareWindow
+
+    parent = QWidget()
+    image = np.full((800, 1400), .3, dtype=np.float32)
+    docs = [ImageDocument(image), ImageDocument(image.copy())]
+    parent.docman = SimpleNamespace(all_documents=lambda: docs)
+    dialog = ImageCompareWindow(parent)
+    dialog.show()
+    QTest.qWait(20)
+    try:
+        bar = dialog.zoom_bar
+        slider = dialog._slider
+        assert 0 < slider.zoom < 1
+        bar.actions_by_name['actual'].trigger()
+        middle_drag(slider, slider.rect().center(), slider.rect().center() + QPoint(24, 13))
+        dialog.btn_swap.click()
+        assert dialog.zoom_bar is bar and dialog._slider is slider
+        assert slider.zoom == pytest.approx(1)
+        assert (slider.pan_x, slider.pan_y) == (24, 13)
+        assert dialog.findChildren(PreviewZoomBar) == [bar]
+        old_docs = docs[:]
+        docs.clear()
+        dialog._refresh_docs()
+        assert dialog.zoom_bar is None
+        docs.extend(old_docs)
+        dialog._refresh_docs()
+        QTest.qWait(20)
+        assert dialog.findChildren(PreviewZoomBar) == [dialog.zoom_bar]
+        assert 0 < dialog._slider.zoom < 1
+    finally:
+        dialog.close()
+        parent.close()
