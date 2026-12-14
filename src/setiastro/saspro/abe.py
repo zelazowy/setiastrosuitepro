@@ -45,7 +45,6 @@ from scipy.interpolate import RBFInterpolator
 from .doc_manager import ImageDocument
 from setiastro.saspro.legacy.numba_utils import build_poly_terms, evaluate_polynomial
 from .autostretch import autostretch as hard_autostretch
-from .autostretch import apply_autostretch_lut, autostretch_with_lut
 from .widgets.hold_preview import HoldPreview
 from setiastro.saspro.color_space_manager import tag_qimage_with_working_color_space
 from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
@@ -147,10 +146,7 @@ def _render_display_u8(src: np.ndarray, stretch: bool):
         disp = np.asarray(disp, dtype=np.float32)
     else:
         disp = src
-    return _display_u8(disp)
 
-
-def _display_u8(disp: np.ndarray):
     if disp.ndim == 2 or (disp.ndim == 3 and disp.shape[2] == 1):
         mono = disp if disp.ndim == 2 else disp[..., 0]
         buf = np.ascontiguousarray((np.clip(mono, 0.0, 1.0) * 255.0).astype(np.uint8))
@@ -165,24 +161,12 @@ def _display_u8(disp: np.ndarray):
 
 
 def _render_comparison(result, original, stretch):
+    """(After, Before) display renders. Before is the original with its own
+    display stretch, exactly as the preview showed it before processing."""
+    after = _render_display_u8(result, stretch)
     if original is None:
-        return _render_display_u8(result, stretch), None
-    if not stretch:
-        return _display_u8(result), _display_u8(original)
-    # Share the exact LUT used by After so autostretch cannot hide or amplify
-    # the effect of removing the background.
-    after, lut = autostretch_with_lut(
-        result, target_median=0.5, sigma=2, linked=False, use_24bit=True
-    )
-    if isinstance(lut, (tuple, list)):
-        if original.ndim == 2:
-            original = original[..., None]
-        if original.shape[2] == 1:
-            original = np.repeat(original, len(lut), axis=2)
-        before = apply_autostretch_lut(original, lut)
-    else:
-        before = apply_autostretch_lut(original, lut, linked=True)
-    return _display_u8(after), _display_u8(before)
+        return after, None
+    return after, _render_display_u8(np.clip(original, 0.0, 1.0), stretch)
 
 
 def _abe_dialog_compute(imgf: np.ndarray, job: dict, progress=None, status=None,

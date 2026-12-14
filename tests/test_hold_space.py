@@ -279,15 +279,14 @@ def test_adbe_preview_overlay_and_apply_cache(setup_tool, monkeypatch):
     assert dialog._before_preview is None
 
 
-def test_adbe_same_display_stretch():
-    from setiastro.saspro.abe import _display_u8, _render_comparison, _render_display_u8
-    from setiastro.saspro.autostretch import apply_autostretch_lut, autostretch_with_lut
+def test_adbe_before_keeps_original_display_stretch():
+    from setiastro.saspro.abe import _render_comparison, _render_display_u8
     source = np.linspace(.07, .24, 21 * 23, dtype=np.float32).reshape(21, 23)
     after = source - .035
     (after_buf, _), (before_buf, _) = _render_comparison(after, source, True)
     np.testing.assert_array_equal(after_buf, _render_display_u8(after, True)[0])
-    _, lut = autostretch_with_lut(after, target_median=.5, sigma=2, use_24bit=True)
-    np.testing.assert_array_equal(before_buf, _display_u8(apply_autostretch_lut(source, lut))[0])
+    # Before looks exactly like the preview did before processing.
+    np.testing.assert_array_equal(before_buf, _render_display_u8(source, True)[0])
 
 
 def test_multiscale_roi_to_full_while_held(setup_tool):
