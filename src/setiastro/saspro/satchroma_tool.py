@@ -852,6 +852,7 @@ class SatChromaTool(QDialog):
             fit=self._fit_preview_view,
             scale=lambda: self.preview._zoom * ratio(),
             reduced=lambda: ratio() < 0.999,
+            auto_refit=False,
         )
     # ── change / debounce ─────────────────────────────────────
 

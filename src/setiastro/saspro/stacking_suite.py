@@ -9141,6 +9141,7 @@ class FlatStrengthPreviewDialog(QDialog):
             actual=self._zoom_100,
             fit=self._fit,
             scale=lambda: self.split_view._zoom,
+            auto_refit=False,
         )
 
     # ------------------------------------------------------------------

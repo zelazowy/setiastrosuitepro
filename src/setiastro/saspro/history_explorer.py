@@ -4,7 +4,7 @@ from setiastro.saspro.widgets.preview_gestures import is_image_zoom_wheel
 from PyQt6.QtCore import Qt, QSize, QEvent, QMimeData
 from PyQt6.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QListWidget, QPushButton, QLabel,
-    QScrollArea, QWidget, QMessageBox, QSlider, QListWidgetItem, QApplication,
+    QScrollArea, QWidget, QMessageBox, QListWidgetItem, QApplication,
     QInputDialog, QAbstractItemView, QMenu
 )
 from PyQt6.QtGui import QImage, QPixmap, QPainter, QMouseEvent, QDrag
@@ -897,16 +897,9 @@ class HistoryImagePreview(QWidget):
         self.btn_restore = QPushButton(self.tr("Restore This Version"))
         self.btn_restore.clicked.connect(self._restore)
 
-        self.slider = QSlider(Qt.Orientation.Horizontal)
-        self.slider.setRange(10, 800)
-        self.slider.setValue(100)
-        self.slider.valueChanged.connect(lambda v: self._set_zoom(v/100.0))
-
         self.btn_stretch.setToolTip(self.tr(
             "Brighten the display of a dark (linear) image. Display only: "
             "Restore This Version uses the real pixels."))
-        self.slider.setToolTip(self.tr(
-            "Zoom, 10% to 800%. The mouse wheel over the image also zooms; drag the image to pan."))
         self.btn_compare.setToolTip(self.tr(
             "Open a before/after view of this version against the current image, "
             "with a divider you drag."))
@@ -918,7 +911,6 @@ class HistoryImagePreview(QWidget):
         ctrl.addWidget(self.btn_stretch)
         ctrl.addStretch(1)
         zoom_position = ctrl, ctrl.count()
-        ctrl.addWidget(self.slider)
         ctrl.addWidget(self.btn_compare)
         ctrl.addWidget(self.btn_restore)
 
@@ -963,9 +955,6 @@ class HistoryImagePreview(QWidget):
     # zoom/pan
     def _set_zoom(self, z: float, *, fitting=False):
         self.zoom = max(1e-6, float(z)) if fitting else zoom_step(self.zoom, z / self.zoom, 0.05, 8.0)
-        self.slider.blockSignals(True)
-        self.slider.setValue(int(self.zoom * 100))
-        self.slider.blockSignals(False)
         self._update_scaled()
 
     def _fit_to_view(self):

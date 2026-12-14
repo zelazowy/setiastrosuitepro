@@ -4572,43 +4572,8 @@ class PlanetProjectionPreviewDialog(QDialog):
 
             if ev.type() == ev.Type.MouseMove and self._dragging:
                 p = ev.position().toPoint()
-                d = p - self._last_pos
+                self._pan_preview(p - self._last_pos)
                 self._last_pos = p
-
-                # compute s_fit for current viewport
-                if self._last_left8 is not None:
-                    src = self._ensure_rgb8(self._last_left8)
-                    H, W = src.shape[:2]
-
-                    pw = max(8, self.preview.width())
-                    ph = max(8, self.preview.height())
-                    view_w = max(8, (pw - int(self._gap_px)) // 2)
-                    view_h = ph
-
-                    rx, ry, rw, rh = self._fit_rect(view_w, view_h, W, H)
-                    rw = max(8, rw); rh = max(8, rh)
-                    s_fit = min(rw / float(W), rh / float(H))
-                    s_fit = max(1e-9, float(s_fit))
-
-                    z = float(max(1e-6, self._content_zoom))
-                    scale = s_fit * z  # view_px per source_px
-
-                    # drag right should move content right (so we pan LEFT in source coords)
-                    self._pan_x -= float(d.x()) / scale
-                    self._pan_y -= float(d.y()) / scale
-
-                    self._clamp_pan()
-                    self._redraw()
-                elif self._last_rgb8 is not None:
-                    # single frame (anaglyph, wiggle, galaxy): same pan, one view
-                    H, W = self._last_rgb8.shape[:2]
-                    _, _, rw, rh = self._fit_rect(max(8, self.preview.width()),
-                                                  max(8, self.preview.height()), W, H)
-                    scale = max(1e-9, rw / float(W)) * float(max(1e-6, self._content_zoom))
-                    self._pan_x -= float(d.x()) / scale
-                    self._pan_y -= float(d.y()) / scale
-                    self._clamp_img_view()
-                    self._redraw()
                 return True
 
             if ev.type() == ev.Type.MouseButtonRelease and ev.button() == Qt.MouseButton.LeftButton:
@@ -4619,8 +4584,9 @@ class PlanetProjectionPreviewDialog(QDialog):
             if ev.type() == ev.Type.Wheel:
                 delta = ev.angleDelta().y()
                 if delta:
-                    # Keep the former slider step for each wheel event.
-                    self._zoom_image(2.0 ** ((6 if delta > 0 else -6) / 50))
+                    current = self._content_zoom
+                    step = 2.0 ** ((6 if delta > 0 else -6) / 50)
+                    self._set_image_zoom(min(current * step, max(16.0, current)))
                 return True
 
         return super().eventFilter(obj, ev)
@@ -4793,11 +4759,25 @@ class PlanetProjectionPreviewDialog(QDialog):
         self._set_image_zoom(self._content_zoom * factor)
 
     def _pan_preview(self, delta):
-        scale = max(1e-9, self._source_fit_scale() * self._content_zoom)
+        width = max(8, self.preview.width())
+        height = max(8, self.preview.height())
+        if self._last_left8 is not None:
+            h, w = self._last_left8.shape[:2]
+            width = max(8, (width - int(self._gap_px)) // 2)
+            _, _, rw, rh = self._fit_rect(width, height, w, h)
+            fit = min(max(8, rw) / w, max(8, rh) / h)
+            clamp = self._clamp_pan
+        elif self._last_rgb8 is not None:
+            h, w = self._last_rgb8.shape[:2]
+            _, _, rw, _ = self._fit_rect(width, height, w, h)
+            fit = rw / w
+            clamp = self._clamp_img_view
+        else:
+            return
+        scale = max(1e-9, fit) * max(1e-6, self._content_zoom)
         self._pan_x -= delta.x() / scale
         self._pan_y -= delta.y() / scale
-        self._clamp_pan()
-        self._clamp_img_view()
+        clamp()
         self._redraw()
 
     @staticmethod

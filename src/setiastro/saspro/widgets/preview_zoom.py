@@ -26,7 +26,8 @@ class PreviewZoomBar(QWidget):
 
     def __init__(self, host, viewport, *, zoom_in, zoom_out, actual, fit,
                  scale, reduced=None, pinch_zoom=None, wheel_buttons=False,
-                 native_middle=False, wheel_scroll_modifiers=Qt.KeyboardModifier.NoModifier):
+                 native_middle=False, auto_refit=True,
+                 wheel_scroll_modifiers=Qt.KeyboardModifier.NoModifier):
         super().__init__(host)
         self._instances.add(self)
         self._order = next(self._sequence)
@@ -47,6 +48,7 @@ class PreviewZoomBar(QWidget):
         self._pinch_pending = 1.0
         self._fit_mode = True
         self._fit_pending = False
+        self._auto_refit = auto_refit
         self.actions_by_name = {}
         self.buttons_by_name = {}
         row = QHBoxLayout(self)
@@ -94,7 +96,6 @@ class PreviewZoomBar(QWidget):
         row.addWidget(self.label)
         row.addStretch(1)
         self._ready = True
-        viewport.installEventFilter(self)
         QApplication.instance().installEventFilter(self)
         self._timer = QTimer(self)
         self._timer.setInterval(150)
@@ -132,7 +133,6 @@ class PreviewZoomBar(QWidget):
         self._viewports.append(viewport)
         if not self._native_middle:
             self._middle_pans[viewport] = MiddleButtonPan(viewport, owner=self)
-        viewport.installEventFilter(self)
 
     def watch_controls(self, widget):
         """Route shortcuts from an explicitly linked detached editor window."""
@@ -165,7 +165,7 @@ class PreviewZoomBar(QWidget):
         self.label.setText(text)
 
     def _queue_refit(self, *_):
-        if self._fit_mode and not self._fit_pending:
+        if self._auto_refit and self._fit_mode and not self._fit_pending:
             self._fit_pending = True
             QTimer.singleShot(0, self._refit)
 
