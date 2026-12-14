@@ -1088,10 +1088,6 @@ class StarDetectionThread(QThread):
 class AstroSpikeWindow(QDialog):
     """Main AstroSpike GUI window."""
     
-    def _show_before(self, before):
-        self.canvas.hold_before = bool(before)
-        self.canvas.update()
-
     def __init__(self, image_data_255: np.ndarray, image_data_float: np.ndarray, ctx):
         super().__init__()
         self.setWindowTitle(self.tr("AstroSpike - Star Diffraction Spikes"))
@@ -1141,6 +1137,10 @@ class AstroSpikeWindow(QDialog):
         # Auto-detect stars on open
         QTimer.singleShot(100, self.detect_stars)
         
+    def _show_before(self, before):
+        self.canvas.hold_before = bool(before)
+        self.canvas.update()
+
     def _apply_dark_theme(self):
         """Apply dark theme to window."""
         dark_palette = QPalette()

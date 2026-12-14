@@ -472,8 +472,8 @@ class TextureClarityDialog(QDialog):
             QTimer.singleShot(0, self._fit)
 
     def _show_pixmap(self, pix: QPixmap):
-        pix = self._comparison.image(pix)
         """Display pix at current zoom without adjusting scrollbars."""
+        pix = self._comparison.image(pix)
         scaled = pix.scaled(
             pix.size() * self._zoom,
             Qt.AspectRatioMode.KeepAspectRatio,
