@@ -36,7 +36,6 @@ from PyQt6.QtWidgets import (
     QHBoxLayout, QLabel, QMessageBox, QPushButton,
     QSizePolicy, QSlider, QSplitter, QVBoxLayout, QWidget,
 )
-from setiastro.saspro.widgets.hold_preview import HoldPreview
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
 from setiastro.saspro.widgets.theme_colors import soft_text
@@ -113,7 +112,6 @@ class _SplitPreviewWidget(QWidget):
         self._pan_start_mouse  = QPoint()
         self._pan_start_offset = QPoint()
         self._fit_mode = True   # True until the user manually zooms/pans
-        self.hold_before = False  # Space held: the whole frame shows before
 
     def set_images(self, before: QPixmap, after: QPixmap):
         """Load a new baseline image pair — resets to fit."""
@@ -172,10 +170,6 @@ class _SplitPreviewWidget(QWidget):
             return
 
         r = self._img_rect()
-        if self.hold_before:
-            p.drawPixmap(QRectF(r), self._before, QRectF(self._before.rect()))
-            p.end()
-            return
         split_x = r.left() + self._split * r.width()
 
         # Before (left)
@@ -593,10 +587,6 @@ class SatChromaTool(QDialog):
 
     # ── source setup ─────────────────────────────────────────
 
-    def _show_before(self, before):
-        self.preview.hold_before = bool(before)
-        self.preview.update()
-
     def _load_source(self, img: np.ndarray):
         """Store full-res source and build the downsampled preview buffer."""
         self._source = img
@@ -822,9 +812,6 @@ class SatChromaTool(QDialog):
         right_lay.addLayout(prev_hdr_row)
 
         self.preview = _SplitPreviewWidget(self)
-        self._comparison = HoldPreview(
-            self, self.preview, self._show_before,
-            lambda: self.preview._before is not None and self.preview._after is not None)
         self.preview.setToolTip(self.tr(
             "Left of the yellow line is before, right is after. Drag the yellow "
             "line to move the split; drag elsewhere to pan, wheel to zoom, "

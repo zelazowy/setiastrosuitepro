@@ -19,7 +19,6 @@ from setiastro.saspro.autostretch import autostretch
 from setiastro.saspro.widgets.image_utils import nearest_resize_2d as _nearest_resize_2d
 from setiastro.saspro.widgets.image_utils import float_to_qimage_rgb8 as _float_to_qimage_rgb8
 from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
-from setiastro.saspro.widgets.hold_preview import CachedComparison
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
@@ -1452,12 +1451,6 @@ class PixelMathDialogPro(QDialog):
         self.preview_scene = QGraphicsScene(self.preview_view)
         self.preview_view.setScene(self.preview_scene)
         self._preview_item: QGraphicsPixmapItem | None = None
-        self._preview_src = None   # document image the shown preview was computed from
-        self._comparison = CachedComparison(
-            self, self.preview_view, self._comparison_before_image,
-            self._redraw_comparison,
-            source_key=lambda: (self._preview_src, getattr(self, "_as_enabled", False)),
-            can_compare=lambda: self._preview_item is not None and self._preview_src is not None)
         self._preview_zoom = 1.0  # keep if you like; the view tracks its own zoom too
         pv_lay.addWidget(self.preview_view, 1)
 
@@ -1681,7 +1674,6 @@ class PixelMathDialogPro(QDialog):
                     use_24bit=bool(getattr(self, "_as_24bit", True)),
                 )
 
-            self._preview_src = self.doc.image
             self._set_preview_image(out)
             if self._preview_item is not None and abs(self._preview_zoom - 1.0) < 1e-6:
                 self._fit_to_view()
@@ -1701,32 +1693,10 @@ class PixelMathDialogPro(QDialog):
         finally:
             QApplication.restoreOverrideCursor()
 
-    def _redraw_comparison(self):
-        if self._preview_item is not None:
-            self._preview_item.setPixmap(self._comparison.image(self._comparison.result))
-
-    def _comparison_before_image(self):
-        src = self._preview_src
-        if src is None:
-            return None
-        src = np.asarray(src, dtype=np.float32)
-        if src.ndim == 3 and src.shape[2] == 1:
-            src = src[..., 0]
-        src = np.clip(src, 0.0, 1.0)
-        if getattr(self, "_as_enabled", False):
-            src = autostretch(
-                src,
-                target_median=float(getattr(self, "_as_target", 0.25)),
-                linked=bool(getattr(self, "_as_linked", True)),
-                sigma=float(getattr(self, "_as_sigma", 3.0)),
-                use_24bit=bool(getattr(self, "_as_24bit", True)),
-            )
-        return _float_to_qimage_rgb8(src)
-
     def _set_preview_image(self, img: np.ndarray):
         """Render numpy float image into the preview scene, preserving zoom/pan."""
         qim = _float_to_qimage_rgb8(img)
-        pm  = self._comparison.image(QPixmap.fromImage(qim))
+        pm  = QPixmap.fromImage(qim)
 
         # --- capture current view state (before we clear/replace) ---
         view = self.preview_view
