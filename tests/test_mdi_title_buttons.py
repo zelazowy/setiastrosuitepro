@@ -6,8 +6,8 @@ only synthetic events sent to the subwindow.
 import sys
 
 import pytest
-from PyQt6.QtCore import QEvent, QPoint, QPointF, QRect, Qt
-from PyQt6.QtGui import QMouseEvent
+from PyQt6.QtCore import QEvent, QPoint, QPointF, QRect, Qt, QTimer
+from PyQt6.QtGui import QContextMenuEvent, QMouseEvent
 from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import (QApplication, QLabel, QMdiArea, QProxyStyle, QStyle,
                              QStyleOptionTitleBar)
@@ -194,3 +194,65 @@ def test_title_drag_and_double_click(style, mdi):
     send(sw, QEvent.Type.MouseButtonDblClick, p, left, left)
     QTest.qWait(80)
     assert sw.isMaximized()
+
+
+def open_menu(sw, show):
+    """Run show(), report where the system menu appeared, then close it."""
+    menu = sw.systemMenu()
+    seen = {}
+
+    def grab():
+        if menu.isVisible():
+            seen["geometry"] = menu.geometry()
+            menu.close()
+        else:
+            QTimer.singleShot(20, grab)
+    QTimer.singleShot(20, grab)
+    show()
+    QTest.qWait(150)
+    assert "geometry" in seen, "system menu did not open"
+    return seen["geometry"]
+
+
+def click_icon(st, sw):
+    p = st.subControlRect(CC, title_option(sw), SC.SC_TitleBarSysMenu, sw).center()
+    send(sw, QEvent.Type.MouseMove, p)
+    send(sw, QEvent.Type.MouseButtonPress, p, Qt.MouseButton.LeftButton, Qt.MouseButton.LeftButton)
+
+
+@pytest.mark.parametrize("leading", [True, False])
+@pytest.mark.parametrize("minimized", [False, True])
+def test_icon_menu_opens_under_the_icon(style, mdi, leading, minimized):
+    st = style(leading)
+    sw = add_window(mdi)
+    if minimized:
+        sw.showMinimized()
+        QTest.qWait(50)
+    contents = sw.contentsRect()
+    geo = open_menu(sw, lambda: click_icon(st, sw))
+    # Vertical placement is Qt's (below the title, or flipped above near the
+    # screen bottom); only the horizontal anchor changes.
+    if leading:   # icon on the right: right-aligned under it
+        assert geo.right() == sw.mapToGlobal(contents.topRight()).x()
+    else:         # Fusion layout: unchanged, under the icon on the left
+        assert geo.left() == sw.mapToGlobal(contents.topLeft()).x()
+
+
+def test_title_right_click_menu_stays_at_cursor(style, mdi):
+    style(True)
+    sw = add_window(mdi)
+    p = QPoint(sw.width() // 2, 12)
+    g = sw.mapToGlobal(p)
+    geo = open_menu(sw, lambda: QApplication.sendEvent(
+        sw, QContextMenuEvent(QContextMenuEvent.Reason.Mouse, p, g)))
+    assert geo.topLeft() == g
+
+
+def test_icon_menu_after_theme_switch(style, mdi, app):
+    style(True)
+    sw = add_window(mdi)
+    st = _SinglePassTitleStyle()          # what apply_theme_from_settings does
+    app.setStyle(st)
+    QTest.qWait(50)
+    geo = open_menu(sw, lambda: click_icon(st, sw))
+    assert geo.right() == sw.mapToGlobal(sw.contentsRect().topRight()).x()
