@@ -1,0 +1,51 @@
+name: MDI title bar buttons QA
+
+on:
+  push:
+    branches: ['qa/macos-subwindow-buttons']
+    paths:
+      - 'src/setiastro/saspro/gui/mixins/theme_mixin.py'
+      - 'tests/test_mdi_title_buttons.py'
+      - '.github/workflows/mdi-title-buttons.yml'
+      - 'requirements.txt'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  title-buttons:
+    name: Title bar layout (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, windows-latest, ubuntu-latest]
+    env:
+      PYTHONPATH: src
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+          cache: pip
+      - name: Install Linux Qt libraries
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libopengl0
+      - name: Install application and QA dependencies
+        run: python -m pip install -r requirements.txt pytest
+      - name: Run title bar tests
+        run: python -m pytest -q tests/test_mdi_title_buttons.py --junitxml=title-buttons.xml
+      - name: Repeat at 200% display scaling
+        if: success() || failure()
+        env:
+          QT_SCALE_FACTOR: '2'
+        run: python -m pytest -q tests/test_mdi_title_buttons.py --junitxml=title-buttons-2x.xml
+      - name: Upload QA results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: title-buttons-${{ matrix.os }}
+          path: 'title-buttons*.xml'
