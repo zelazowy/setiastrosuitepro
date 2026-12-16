@@ -298,3 +298,32 @@ def test_badge_stays_in_view_and_ignores_the_mouse(setup_tool):
     space(dialog.scroll)
     assert hold._badge is badge and badge.isVisible()
     space(dialog.scroll, RELEASE)
+
+
+def test_badge_stays_in_corner_while_graphics_view_pans(qt_session):
+    # QGraphicsView scrolls its viewport with QWidget.scroll(), which also
+    # moves child widgets such as the badge.
+    from PyQt6.QtWidgets import QGraphicsScene, QGraphicsView
+    from setiastro.saspro.widgets.hold_preview import HoldPreview
+
+    tool = QDialog()
+    view = QGraphicsView(QGraphicsScene(0, 0, 4000, 3000), tool)
+    view.resize(400, 300)
+    hold = HoldPreview(tool, view, lambda _before: None, lambda: True)
+    tool.resize(420, 320)
+    tool.show()
+    try:
+        focus(tool, view)
+        space(view)
+        badge = hold._badge
+        assert badge.parentWidget() is view.viewport()
+        hbar, vbar = view.horizontalScrollBar(), view.verticalScrollBar()
+        for h, v in ((500, 300), (120, 900), (hbar.maximum(), 0)):
+            hbar.setValue(h)
+            vbar.setValue(v)
+            assert badge.pos() == QPoint(8, 8)
+        view.resize(250, 200)
+        assert badge.pos() == QPoint(8, 8)
+        space(view, RELEASE)
+    finally:
+        tool.close()
