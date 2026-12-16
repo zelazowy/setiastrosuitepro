@@ -19,7 +19,7 @@ pass windows that the tool detaches from itself to watch_controls().
 """
 
 from PyQt6 import sip
-from PyQt6.QtCore import QCoreApplication, QEvent, QObject, Qt
+from PyQt6.QtCore import QCoreApplication, QEvent, QObject, QPoint, Qt
 from PyQt6.QtGui import QDoubleValidator, QImage, QIntValidator, QPixmap
 from PyQt6.QtWidgets import (QAbstractScrollArea, QAbstractSpinBox, QApplication, QComboBox,
                              QLabel, QLineEdit, QPlainTextEdit, QScrollArea, QTextEdit)
@@ -29,7 +29,7 @@ _END_EVENTS = (QEvent.Type.WindowDeactivate, QEvent.Type.Hide, QEvent.Type.Close
 # Readable over any image and in both themes, like the Layers split labels.
 _BADGE_STYLE = ("background-color: rgba(0, 0, 0, 160); color: white; font-weight: bold;"
                 " padding: 3px 8px; border-radius: 4px;")
-_BADGE_MARGIN = 8
+_BADGE_POS = QPoint(8, 8)
 
 
 def compare_hint(tooltip=""):
@@ -146,7 +146,10 @@ class HoldPreview(QObject):
             badge.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
             badge.setFocusPolicy(Qt.FocusPolicy.NoFocus)
             badge.adjustSize()
-        badge.move(_BADGE_MARGIN, _BADGE_MARGIN)
+            # A QGraphicsView pans with QWidget.scroll(), which moves the
+            # viewport's children too; the Move event puts it back.
+            badge.installEventFilter(self)
+        badge.move(_BADGE_POS)
         badge.raise_()
         badge.show()
 
@@ -172,6 +175,9 @@ class HoldPreview(QObject):
 
     def eventFilter(self, obj, event):
         kind = event.type()
+        if kind == QEvent.Type.Move and obj is self._badge and obj.pos() != _BADGE_POS:
+            obj.move(_BADGE_POS)
+            return False
         if kind in _KEY_EVENTS:
             return event.key() == Qt.Key.Key_Space and self._space(kind, event)
         if kind in _END_EVENTS and (obj in self._scopes or obj in self._surfaces):
