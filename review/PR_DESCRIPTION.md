@@ -19,7 +19,7 @@ As in Mask Creation's Space+drag, the key is filtered at the application level, 
 
 **Compatibility (needs a maintainer decision)**
 
-Keyboard-only users can no longer press a focused button with Space in these tools; the mouse, shortcuts and Enter on auto-default buttons still work. In Multiscale Decomposition, Space no longer toggles the focused layer's check box; clicking it still does.
+Keyboard-only users can no longer press a focused button with Space in these tools; the mouse, shortcuts and Enter on auto-default buttons still work. In Multiscale Decomposition, Space no longer toggles the focused layer's check box; clicking it still does. Space is taken in the tool's controls even while there is nothing to compare (e.g. GHS with Preview off), so holding Space never clicks a focused button such as Apply by surprise.
 
 Tested locally on macOS with Qt event tests at 100% and 200% scaling (all comparison tools, every focusable button in Curves, combo, numeric and text fields, child dialog, second tool, detached panel, hide/show, main-window Space shortcuts, translated badge) and a packaged-app check.
 
