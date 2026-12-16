@@ -27498,3 +27498,14 @@ _ADDITIONS_2026_12_15_DATA_UPDATES = {
 for _ctx, _msgs in _ADDITIONS_2026_12_15_DATA_UPDATES.items():
     TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-16: "Original" badge on a tool preview while Space shows the original (HoldPreview).
+_ADDITIONS_2026_12_16_HOLD_PREVIEW_BADGE = {
+    'HoldPreview': {
+        'Original': 'Original',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_16_HOLD_PREVIEW_BADGE.items():
+    TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
