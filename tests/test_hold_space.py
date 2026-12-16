@@ -463,9 +463,14 @@ def test_layers_preview_hold_and_transform_pan(qt_session):
         canvas.set_images(solid('red'), solid('blue'))
         focus(win, canvas)
         def at_right():
+            # Inside the drawn image, right of the split: the zoom bar's
+            # height differs per platform, so the fitted image may not
+            # reach the canvas edges.
             image = canvas.grab().toImage()
             dpr = image.devicePixelRatio()
-            return image.pixelColor(int(canvas.width() * .9 * dpr), int(canvas.height() / 2 * dpr))
+            r = canvas._img_rect()
+            return image.pixelColor(int((r.left() + r.width() * .85) * dpr),
+                                    int(r.center().y() * dpr))
         assert at_right() == QColor('blue')   # split: After right
 
         space(canvas)
