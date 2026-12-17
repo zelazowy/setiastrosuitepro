@@ -1,0 +1,52 @@
+name: Zoom bar under preview QA
+
+on:
+  push:
+    branches: ['qa/zoom-bar-under-preview']
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - '.github/workflows/zoom-bar.yml'
+      - 'requirements.txt'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preview-tests:
+    name: Qt preview tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, windows-latest, ubuntu-latest]
+    env:
+      PYTHONPATH: src
+      QT_QPA_PLATFORM: offscreen
+      NUMBA_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+          cache: pip
+      - name: Install Linux Qt libraries
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libopengl0
+      - name: Install application and QA dependencies
+        run: python -m pip install -r requirements.txt pytest
+      - name: Run zoom bar placement tests
+        run: python -m pytest -q -rx tests --junitxml=zoom-bar.xml
+      - name: Repeat at 200% display scaling
+        if: success() || failure()
+        env:
+          QT_SCALE_FACTOR: '2'
+        run: python -m pytest -q -rx tests --junitxml=zoom-bar-2x.xml
+      - name: Upload QA results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zoom-bar-${{ matrix.os }}
+          path: 'zoom-bar*.xml'
