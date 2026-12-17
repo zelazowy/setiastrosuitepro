@@ -23,7 +23,8 @@ from PyQt6 import sip
 from PyQt6.QtCore import QCoreApplication, QEvent, QObject, QPoint, Qt
 from PyQt6.QtGui import QDoubleValidator, QImage, QIntValidator, QPixmap
 from PyQt6.QtWidgets import (QAbstractButton, QAbstractItemView, QAbstractScrollArea,
-                             QAbstractSpinBox, QApplication, QComboBox, QLabel, QLineEdit, QPlainTextEdit, QScrollArea, QTextEdit)
+                             QAbstractSpinBox, QApplication, QComboBox, QLabel, QLineEdit,
+                             QPlainTextEdit, QScrollArea, QTextEdit)
 
 _KEY_EVENTS = (QEvent.Type.ShortcutOverride, QEvent.Type.KeyPress, QEvent.Type.KeyRelease)
 _END_EVENTS = (QEvent.Type.WindowDeactivate, QEvent.Type.Hide, QEvent.Type.Close)
