@@ -1287,9 +1287,6 @@ class AstroSpikeWindow(QDialog):
         line3.setStyleSheet("background: #444;")
         top_layout.addWidget(line3)
         
-        # Zoom Controls (standardized)
-
-        
         top_layout.addStretch()
         
         self.status_label = QLabel(self.tr("Ready"))

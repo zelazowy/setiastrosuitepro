@@ -967,8 +967,6 @@ class NarrowbandIntegrationDialog(QDialog):
         right.setContentsMargins(0, 0, 0, 0)
         right.setSpacing(6)
 
-
-
         lbl_help = QLabel(self.tr("🖱️  <b>Drag</b>: pan  &nbsp;•&nbsp;  <b>Wheel</b>: zoom"))
         lbl_help.setTextFormat(Qt.TextFormat.RichText)
         lbl_help.setStyleSheet("color: #888; font-size: 11px;")

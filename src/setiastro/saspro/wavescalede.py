@@ -397,7 +397,6 @@ class WaveScaleDarkEnhancerDialogPro(QDialog):
         main = QVBoxLayout(self)
         main.addWidget(self.scroll)
 
-
         h = QHBoxLayout()
         h.addWidget(self.grp, 3)
         h.addWidget(self.prog_grp, 1)

@@ -989,8 +989,6 @@ class SelectiveLuminanceCorrection(QDialog):
         right.setContentsMargins(0, 0, 0, 0)
         right.setSpacing(8)
 
-        # Zoom toolbar
-
         # What the preview shows, next to the preview
         view_row = QHBoxLayout()
         view_row.setSpacing(16)

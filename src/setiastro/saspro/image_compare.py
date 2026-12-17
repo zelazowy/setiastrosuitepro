@@ -348,7 +348,7 @@ class ImageCompareWindow(QWidget):
 
     def _show_empty(self):
         if self._slider is not None:
-            self._controls.removeWidget(self.zoom_bar)
+            self._slider_host.removeWidget(self.zoom_bar)
             self.zoom_bar.hide()
             self.zoom_bar.deleteLater()
             self.zoom_bar = None

@@ -1056,10 +1056,6 @@ class SelectiveColorCorrection(QDialog):
         right.setContentsMargins(0, 0, 0, 0)
         right.setSpacing(8)
 
-        # Zoom toolbar (themed)
-
-
-
         # What the preview shows, next to the preview
         view_row = QHBoxLayout()
         view_row.setSpacing(16)

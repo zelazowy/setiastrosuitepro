@@ -3017,8 +3017,6 @@ class ReferenceFrameReviewDialog(QDialog):
         main_layout.addWidget(self.scrollArea)
         self.scrollArea.viewport().installEventFilter(self)
         
-        # Zoom control buttons
-        
         # Stats display
         stats_text = self.tr(
             "Star Count: {0}\n"
@@ -4244,9 +4242,6 @@ class _SimplePickDialog(QDialog):
 
         # ---- Controls ----
         row = QHBoxLayout()
-
-
-
 
         self.btn_st = QPushButton(self.tr("Enable Autostretch"))
         self.btn_st.setCheckable(True)
@@ -9083,8 +9078,6 @@ class FlatStrengthPreviewDialog(QDialog):
         top.addWidget(self.lbl_strength)
 
         top.addSpacing(16)
-
-        # zoom buttons
 
         root.addLayout(top)
 

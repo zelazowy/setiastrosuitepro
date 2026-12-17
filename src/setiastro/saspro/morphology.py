@@ -175,12 +175,6 @@ class MorphologyDialogPro(QDialog):
                                  and self._pv_result[0] is self.orig))
         v.addWidget(self.view, 1)
 
-        # ---- Zoom bar (themed) ----
-
-
-
-
-
         # ---- Buttons (unchanged) ----
         row = QHBoxLayout()
         btn_apply = QPushButton(self.tr("Apply"));  btn_apply.clicked.connect(self._apply)

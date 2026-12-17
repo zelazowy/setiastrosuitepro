@@ -1035,16 +1035,14 @@ class LiveStackWindow(QDialog):
             "The live stack. Drag to pan; zoom with the toolbar above. With SNR Region on, drag a box "
             "here instead."))
 
-        # 5) Zoom toolbar + Settings icon
+        # 5) Toolbar + Settings icon
         tb = QToolBar()
 
         zi = QAction(QIcon.fromTheme("zoom-in"), self.tr("Zoom In"), self)
         zo = QAction(QIcon.fromTheme("zoom-out"), self.tr("Zoom Out"), self)
         fit = QAction(QIcon.fromTheme("zoom-fit-best"), self.tr("Fit to Window"), self)
 
-
         # Preview: statistical stretch (default) or the linear stack as it is
-        tb.addSeparator()
         self.act_autostretch = QAction(self.tr("Auto Stretch"), self)
         self.act_autostretch.setCheckable(True)
         self.act_autostretch.setChecked(bool(self.auto_stretch))

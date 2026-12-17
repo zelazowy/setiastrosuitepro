@@ -516,8 +516,6 @@ class WaveScaleHDRDialogPro(QDialog):
         row.addWidget(self.btn_preview); row.addWidget(self.btn_toggle)
         form.addRow(row)
 
-        # ↓ NEW: zoom controls
-
         #sasprogress group (unchanged)
         self.prog_grp = QGroupBox(self.tr("Processing Progress"))
         vprog = QVBoxLayout(self.prog_grp)

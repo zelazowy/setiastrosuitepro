@@ -1675,10 +1675,6 @@ class MagnitudeRegionDialog(QDialog):
         btn_row.addWidget(self.btn_measure)
         v.addLayout(btn_row)
 
-
-
-
-
         # wiring
         self.btn_cancel.clicked.connect(self.close)
         self.btn_toggle.clicked.connect(self._toggle_autostretch)

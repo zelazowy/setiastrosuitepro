@@ -5012,7 +5012,6 @@ class WIMIDialog(QDialog):
         bar.setSpacing(4)
         for w in (self.load_button, self.load_from_view_btn, self.auto_stretch_button):
             put(bar, w)
-        bar.addSpacing(12)
         self.zoom_bar = PreviewZoomBar(
             self,
             self.main_preview.viewport(),

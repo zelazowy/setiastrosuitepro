@@ -1070,11 +1070,6 @@ class FrequencySeperationTab(QWidget):
         # right previews
         right = QVBoxLayout()
 
-
-
-
-
-
         # two scroll areas
         self.scrollHF = QScrollArea(self); self.scrollHF.setWidgetResizable(False); self.scrollHF.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.scrollLF = QScrollArea(self); self.scrollLF.setWidgetResizable(False); self.scrollLF.setAlignment(Qt.AlignmentFlag.AlignCenter)

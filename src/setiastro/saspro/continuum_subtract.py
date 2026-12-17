@@ -379,10 +379,6 @@ class QPreviewDialog(QDialog):
         toolbar.addStretch(1)
         outer.addLayout(toolbar)
 
-        # ── zoom toolbar row ──────────────────────────────────────────────────
-
-
-
         # ── graphics view ─────────────────────────────────────────────────────
         self._scene = QGraphicsScene(self)
         self._view  = _QPreviewView(self._scene)
@@ -4085,7 +4081,6 @@ class ContinuumSubtractTab(QWidget):
             centre = view.mapToScene(view.viewport().rect().center())
             view.reset_zoom()
             view.centerOn(centre)
-
 
         row.addStretch(1)
 

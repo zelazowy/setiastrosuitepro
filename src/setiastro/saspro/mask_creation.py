@@ -441,7 +441,6 @@ class LivePreviewDialog(QDialog):
         # ── toolbar ────────────────────────────────────────────────────────
         tb = QHBoxLayout()
 
-
         tb.addStretch()
 
         self._zoom_lbl = QLabel("100%")
@@ -1290,9 +1289,6 @@ class MaskCreationDialog(QDialog):
         self.lbl_shape_hint.setWordWrap(True)
         soft_text(self.lbl_shape_hint)
         right.addWidget(self.lbl_shape_hint)
-
-        zoom_bar = QHBoxLayout()
-        right.addLayout(zoom_bar)
 
         # Display stretch toggle (display-only; never modifies image data)
         self.btn_disp_stretch = QPushButton(self.tr("Toggle Display Stretch"))

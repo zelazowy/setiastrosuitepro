@@ -603,7 +603,6 @@ class HistogramTransformDialogPro(QDialog):
         # RIGHT: preview w/ zoom
         right = QVBoxLayout()
 
-
         self.scroll = QScrollArea(self)
         self.scroll.setWidgetResizable(True)
         self.scroll.setAlignment(Qt.AlignmentFlag.AlignCenter)
