@@ -1290,6 +1290,9 @@ class MaskCreationDialog(QDialog):
         soft_text(self.lbl_shape_hint)
         right.addWidget(self.lbl_shape_hint)
 
+        display_row = QHBoxLayout()
+        right.addLayout(display_row)
+
         # Display stretch toggle (display-only; never modifies image data)
         self.btn_disp_stretch = QPushButton(self.tr("Toggle Display Stretch"))
         self.btn_disp_stretch.setCheckable(True)
@@ -1300,7 +1303,7 @@ class MaskCreationDialog(QDialog):
         self.btn_disp_stretch.toggled.connect(self._toggle_display_stretch)
         self.btn_disp_stretch.setChecked(False)
         self.btn_disp_stretch.setText(self.tr("Enable Display Stretch"))
-        zoom_bar.addWidget(self.btn_disp_stretch)
+        display_row.addWidget(self.btn_disp_stretch)
 
         # Live mask on the canvas itself (a view preference, remembered).
         # Off: the separate Live Mask Preview window, as before.
@@ -1317,8 +1320,8 @@ class MaskCreationDialog(QDialog):
         except Exception:
             self.cb_overlay.setChecked(True)
         self.cb_overlay.toggled.connect(self._on_overlay_toggled)
-        zoom_bar.addWidget(self.cb_overlay)
-        zoom_bar.addStretch(1)
+        display_row.addWidget(self.cb_overlay)
+        display_row.addStretch(1)
 
         # Canvas
         self.canvas = MaskCanvas(self.image)
