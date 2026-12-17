@@ -26,6 +26,9 @@ from PyQt6.QtWidgets import (QAbstractScrollArea, QAbstractSpinBox, QApplication
 
 _KEY_EVENTS = (QEvent.Type.ShortcutOverride, QEvent.Type.KeyPress, QEvent.Type.KeyRelease)
 _END_EVENTS = (QEvent.Type.WindowDeactivate, QEvent.Type.Hide, QEvent.Type.Close)
+# Every event type eventFilter acts on; the app-wide filter skips the rest.
+_FILTERED = frozenset(_KEY_EVENTS + _END_EVENTS + (
+    QEvent.Type.Show, QEvent.Type.Move, QEvent.Type.MouseButtonPress))
 # Readable over any image and in both themes, like the Layers split labels.
 _BADGE_STYLE = ("background-color: rgba(0, 0, 0, 160); color: white; font-weight: bold;"
                 " padding: 3px 8px; border-radius: 4px;")
@@ -100,6 +103,8 @@ class HoldPreview(QObject):
 
     def watch_controls(self, window):
         """Let Space compare while the focus is in a window the tool detached."""
+        # Forget windows that were detached earlier and have been deleted since.
+        self._scopes = [scope for scope in self._scopes if not sip.isdeleted(scope)]
         if window not in self._scopes:
             self._scopes.append(window)
             window.installEventFilter(self)
@@ -175,6 +180,8 @@ class HoldPreview(QObject):
 
     def eventFilter(self, obj, event):
         kind = event.type()
+        if kind not in _FILTERED:
+            return False  # most events in the app: paint, timers, mouse moves
         if kind == QEvent.Type.Move and obj is self._badge and obj.pos() != _BADGE_POS:
             obj.move(_BADGE_POS)
             return False
