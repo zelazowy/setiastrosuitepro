@@ -147,14 +147,14 @@ def run_cosmicclarity_on_array(
     In-process Cosmic Clarity runner using the SAME preset keys your dialog produces.
 
     Cosmic Clarity 5: "ai_version": "AI5" runs Sharpen / Denoise / Both / Super Resolution with
-    the AI5 models (preset keys: see ai5_engine.run_stage); mode "dust" is the Dust and Donut Remover (AI5
-    only); a Dark Star preset asks for AI5 with "ai5": True, as Remove Stars' presets do.
+    the AI5 models (preset keys: see ai5_engine.run_stage); mode "dust" is the Dust and Donut Remover and
+    mode "planetary" is Planetary Sharpening (both AI5 only); a Dark Star preset asks for AI5 with "ai5": True, as Remove Stars' presets do.
     These need the Cosmic Clarity 5 licence and models on this computer; without them the
     run raises a RuntimeError that says what is missing.
     """
     mode = str(preset.get("mode", "sharpen")).lower()
     use_gpu = bool(preset.get("gpu", True))
-    ai5 = (mode == "dust"
+    ai5 = (mode in ("dust", "planetary")
            or str(preset.get("ai_version", "AI4") or "AI4").strip().upper() == "AI5"
            or (mode == "darkstar" and bool(preset.get("ai5", False))))
 
@@ -184,6 +184,8 @@ def run_cosmicclarity_on_array(
         stages.append("darkstar")
     elif mode == "dust":
         stages.append("dust")
+    elif mode == "planetary":
+        stages.append("planetary")
     else:
         raise RuntimeError(f"Unknown mode: {mode}")
 
@@ -206,7 +208,7 @@ def run_cosmicclarity_on_array(
     for i, stage in enumerate(stages):
         prog = stage_progress_adapter(i)
 
-        if ai5 and stage in ("sharpen", "denoise", "dust", "darkstar", "superres"):
+        if ai5 and stage in ("sharpen", "denoise", "dust", "darkstar", "superres", "planetary"):
             # Cosmic Clarity 5: the run path the Cosmic Clarity dialog uses (ai5_engine.run_stage).
             # A mono image goes in as mono, as the models were tested.
             if stage == "darkstar":
@@ -337,6 +339,29 @@ def _infer_format_from_path(p: str, fallback: str = "tif") -> str:
     return fallback
 
 
+def _header_after_super_res(hdr, in_shape, out_shape):
+    """`hdr` carried over to an image N times larger (WCS refit when solved,
+    binning / pixel size / scale cards). Unchanged for any other size."""
+    try:
+        ih, iw = in_shape[:2]
+        oh, ow = out_shape[:2]
+        if hdr is None or (ih, iw) == (oh, ow) or ih <= 0 or iw <= 0:
+            return hdr
+        s = ow / iw
+        if abs(oh / ih - s) > 1e-9 or abs(s - round(s)) > 1e-9:
+            return hdr
+        M = np.array([[s, 0.0, (s - 1.0) / 2.0],      # cv2.resize's pixel centres
+                      [0.0, s, (s - 1.0) / 2.0],
+                      [0.0, 0.0, 1.0]])
+        from setiastro.saspro.wcs_update import metadata_after_geometry
+        meta = metadata_after_geometry({"original_header": hdr}, M, in_shape, out_shape,
+                                       step_name="Super Resolution")
+        return meta.get("original_header", hdr)
+    except Exception as e:
+        print(f"[CC] Super Resolution header update failed: {e}", flush=True)
+        return hdr
+
+
 def run_cosmicclarity_on_file(
     input_path: str,
     output_path: str,
@@ -361,6 +386,9 @@ def run_cosmicclarity_on_file(
 
     # Preserve bit depth when reasonable (TIFF honors it; FITS honors too in your save_image)
     bit_depth = bd  # e.g. "8-bit", "16-bit", "32-bit floating point", etc.
+
+    # Super Resolution: the header's WCS and pixel cards describe the old pixels.
+    hdr = _header_after_super_res(hdr, np.asarray(img).shape, np.asarray(out).shape)
 
     save_image(
         out,
