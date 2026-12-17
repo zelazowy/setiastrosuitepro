@@ -54,7 +54,8 @@ def test_other_parents_get_a_column(app, kind):
     elif kind == "grid":
         grid = QGridLayout(); grid.addWidget(side, 0, 0); grid.addWidget(view, 0, 1); outer.addLayout(grid)
     elif kind == "splitter":
-        split = QSplitter(); split.addWidget(side); split.addWidget(view); outer.addWidget(split)
+        # The preview is not the last pane: it must keep its index.
+        split = QSplitter(); split.addWidget(view); split.addWidget(side); outer.addWidget(split)
     else:
         stack = QStackedWidget(); stack.addWidget(QLabel("other")); stack.addWidget(view)
         stack.setCurrentWidget(view); outer.addWidget(stack)
@@ -64,7 +65,7 @@ def test_other_parents_get_a_column(app, kind):
     if kind == "hbox":
         assert row.stretch(row.indexOf(column)) == 3
     if kind == "splitter":
-        assert split.indexOf(column) == 1
+        assert split.indexOf(column) == 0 and split.count() == 2
     if kind == "stack":
         assert stack.currentWidget() is column
     check_under(host, view, bar)
