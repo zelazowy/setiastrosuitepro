@@ -4,7 +4,8 @@ import pytest
 from PyQt6.QtCore import QCoreApplication, QPoint, Qt, QTranslator
 from PyQt6.QtGui import QDoubleValidator, QIntValidator, QKeySequence, QShortcut
 from PyQt6.QtTest import QTest
-from PyQt6.QtWidgets import (QAbstractButton, QComboBox, QDialog, QLineEdit, QPlainTextEdit,
+from PyQt6.QtWidgets import (QAbstractButton, QCheckBox, QComboBox, QDialog, QLineEdit,
+                             QPlainTextEdit, QSlider, QWidget,
                              QPushButton, QTableWidget, QTableWidgetItem, QTextEdit,
                              QVBoxLayout)
 
@@ -327,3 +328,71 @@ def test_badge_stays_in_corner_while_graphics_view_pans(qt_session):
         space(view, RELEASE)
     finally:
         tool.close()
+
+
+def tab_to(dialog, widget):
+    """Move the focus to widget with a real Tab key, as a keyboard user does."""
+    start = add(dialog, QPushButton('start'))
+    QWidget.setTabOrder(start, widget)
+    dialog.activateWindow()
+    start.setFocus()
+    QTest.keyClick(start, Qt.Key.Key_Tab)
+    QTest.qWait(10)
+    assert widget.hasFocus(), type(widget).__name__
+    assert dialog.testAttribute(Qt.WidgetAttribute.WA_KeyboardFocusChange)
+
+
+@pytest.mark.parametrize('kind', ['check box', 'button', 'table'])
+def test_control_reached_with_tab_keeps_space(setup_tool, kind):
+    dialog, _ = curves(setup_tool)
+    hold = dialog._comparison
+    if kind == 'check box':
+        widget = add(dialog, QCheckBox('layer'))
+        done = widget.isChecked
+    elif kind == 'button':
+        widget = add(dialog, QPushButton('apply'))
+        clicks = []
+        widget.clicked.connect(lambda *_: clicks.append(1))
+        done = lambda: clicks == [1]
+    else:
+        widget = add(dialog, QTableWidget(1, 1))
+        item = QTableWidgetItem('on')
+        item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
+        item.setCheckState(Qt.CheckState.Unchecked)
+        widget.setItem(0, 0, item)
+        widget.setCurrentCell(0, 0)
+        done = lambda: item.checkState() == Qt.CheckState.Checked
+    tab_to(dialog, widget)
+    QTest.keyPress(widget, KEY)
+    assert not hold.held
+    QTest.keyRelease(widget, KEY)
+    assert done()
+    assert not hold.held
+
+
+def test_mouse_after_tab_compares_again(setup_tool):
+    """Clicking a control (or a slider, as when nudging values) makes Space compare."""
+    dialog, _ = curves(setup_tool)
+    hold = dialog._comparison
+    box = add(dialog, QCheckBox('layer'))
+    slider = add(dialog, QSlider(Qt.Orientation.Horizontal))
+    slider.move(4, 40)
+    tab_to(dialog, box)
+    QTest.mouseClick(slider, Qt.MouseButton.LeftButton)
+    assert slider.hasFocus()
+    assert not dialog.testAttribute(Qt.WidgetAttribute.WA_KeyboardFocusChange)
+    QTest.keyPress(slider, KEY)
+    assert hold.held
+    QTest.keyRelease(slider, KEY)
+    assert not hold.held
+
+
+def test_slider_reached_with_tab_compares(setup_tool):
+    dialog, _ = curves(setup_tool)
+    slider = add(dialog, QSlider(Qt.Orientation.Horizontal))
+    value = slider.value()
+    tab_to(dialog, slider)
+    QTest.keyPress(slider, KEY)
+    assert dialog._comparison.held
+    QTest.keyRelease(slider, KEY)
+    assert slider.value() == value

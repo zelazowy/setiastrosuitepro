@@ -5,7 +5,8 @@ Follow-up to the hold-Space comparison: Space now compares wherever the focus is
 **Behaviour**
 
 - Hold Space with the focus on any control of the tool (button, check box, slider, spin box, combo box, layer table, preview) to see the original; release to return to the result.
-- Space no longer clicks a focused button, toggles a check box or table check box, or opens a combo box in these tools.
+- Space no longer clicks a button, toggles a check box or table check box, or opens a combo box that got the focus by mouse in these tools.
+- Keyboard users keep Space on buttons, check boxes, lists and combo boxes they moved to with Tab or Shift+Tab. Qt marks this with `WA_KeyboardFocusChange`, the same flag that draws the focus frame, and clears it on the next mouse focus change. Sliders and spin boxes have no Space action, so they compare however they got the focus.
 - Fields that take typed text keep Space: line edits without a numeric validator, text edits, editable combo boxes, and cell editors. Today no comparison tool has such a field in its own window. Numeric fields (spin boxes, `QLineEdit` with `QIntValidator`/`QDoubleValidator`, e.g. Convolution and `CustomSpinBox`) reject a space, so they compare.
 - Dialogs opened from a tool (e.g. "Save Curves Preset") and other windows are outside the scope; Space works there as before.
 - On the preview itself, Space still reaches the preview while there is nothing to compare, so Layers keeps Space+drag panning while transforming.
@@ -19,9 +20,9 @@ As in Mask Creation's Space+drag, the key is filtered at the application level, 
 
 **Compatibility (needs a maintainer decision)**
 
-Keyboard-only users can no longer press a focused button with Space in these tools; the mouse, shortcuts and Enter on auto-default buttons still work. In Multiscale Decomposition, Space no longer toggles the focused layer's check box; clicking it still does. Space is taken in the tool's controls even while there is nothing to compare (e.g. GHS with Preview off), so holding Space never clicks a focused button such as Apply by surprise.
+After clicking a button or check box with the mouse, Space compares instead of pressing it again; after Tab it presses it as before. In Multiscale Decomposition, Space toggles a layer's check box only when the table was reached with Tab. Space is taken in the tool's controls even while there is nothing to compare (e.g. GHS with Preview off), so holding Space never clicks a focused button such as Apply by surprise.
 
-Tested locally on macOS with Qt event tests at 100% and 200% scaling (all comparison tools, every focusable button in Curves, combo, numeric and text fields, child dialog, second tool, detached panel, hide/show, main-window Space shortcuts, translated badge) and a packaged-app check.
+Tested locally on macOS with Qt event tests at 100% and 200% scaling (all comparison tools, every focusable button in Curves, combo, numeric and text fields, child dialog, second tool, detached panel, hide/show, main-window Space shortcuts, Tab+Space on buttons, check boxes and tables, mouse-focused and Tab-focused sliders, translated badge) and a packaged-app check.
 
 Implemented with Claude Code.
 
