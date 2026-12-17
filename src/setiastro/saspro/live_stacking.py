@@ -1,5 +1,5 @@
 from __future__ import annotations
-from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, preview_area
 import os
 import glob
 import shutil
@@ -1244,7 +1244,7 @@ class LiveStackWindow(QDialog):
             scale=lambda: abs(self.view.transform().m11()),
             wheel_buttons=True,
         )
-        tb.insertWidget(tb.actions()[0], self.zoom_bar)
+        self.zoom_bar.place_under(preview_area(self.view.viewport(), self))
 
     def _should_stop(self) -> bool:
         # stop requested or not running anymore

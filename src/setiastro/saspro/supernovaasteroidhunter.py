@@ -2032,7 +2032,6 @@ class ResultsDialog(QDialog):
         tb = QHBoxLayout()
 
         # Zoom controls — the big ask from the previous rev.
-        zoom_position = tb, tb.count()
 
 
 
@@ -2310,10 +2309,9 @@ class ResultsDialog(QDialog):
         bb.addWidget(self.btn_close)
         lay.addLayout(bb)
 
-        self.zoom_bar = PreviewZoomBar.insert(
+        self.zoom_bar = PreviewZoomBar.under(
             self,
             self.view.viewport(),
-            position=zoom_position,
             wheel_scroll_modifiers=Qt.KeyboardModifier.ShiftModifier,
             zoom_out=lambda: self.view.zoom(0.8),
             zoom_in=lambda: self.view.zoom(1.25),

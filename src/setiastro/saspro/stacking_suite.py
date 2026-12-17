@@ -3018,9 +3018,6 @@ class ReferenceFrameReviewDialog(QDialog):
         self.scrollArea.viewport().installEventFilter(self)
         
         # Zoom control buttons
-        zoom_layout = QHBoxLayout()
-        zoom_position = zoom_layout, zoom_layout.count()
-        main_layout.addLayout(zoom_layout)
         
         # Stats display
         stats_text = self.tr(
@@ -3060,10 +3057,9 @@ class ReferenceFrameReviewDialog(QDialog):
         self.setLayout(main_layout)
         self.zoomIn()
 
-        self.zoom_bar = PreviewZoomBar.insert(
+        self.zoom_bar = PreviewZoomBar.under(
             self,
             self.scrollArea.viewport(),
-            position=zoom_position,
             actual=lambda: self._set_actual_size(),
             fit=self.fitToPreview,
             zoom_out=self.zoomOut,
@@ -4248,7 +4244,6 @@ class _SimplePickDialog(QDialog):
 
         # ---- Controls ----
         row = QHBoxLayout()
-        zoom_position = row, row.count()
 
 
 
@@ -4277,10 +4272,9 @@ class _SimplePickDialog(QDialog):
         self.view.mousePressOnScene = self._on_scene_click
         self.view.viewport().installEventFilter(self)
 
-        self.zoom_bar = PreviewZoomBar.insert(
+        self.zoom_bar = PreviewZoomBar.under(
             self,
             self.view.viewport(),
-            position=zoom_position,
             zoom_out=lambda: self.zoomBy(1 / 1.2),
             zoom_in=lambda: self.zoomBy(1.2),
             actual=self.zoom1x,
@@ -9091,7 +9085,6 @@ class FlatStrengthPreviewDialog(QDialog):
         top.addSpacing(16)
 
         # zoom buttons
-        zoom_position = top, top.count()
 
         root.addLayout(top)
 
@@ -9134,10 +9127,9 @@ class FlatStrengthPreviewDialog(QDialog):
 
         self.resize(1100, 720)
 
-        self.zoom_bar = PreviewZoomBar.insert(
+        self.zoom_bar = PreviewZoomBar.under(
             self,
             self.split_view,
-            position=zoom_position,
             zoom_in=lambda: self.split_view._zoom_by(
                 1.25,
                 self.split_view.rect().center(),

@@ -718,15 +718,10 @@ class PaletteAdjustDialog(QDialog):
         vlayout = QVBoxLayout(self)
 
         # Zoom controls
-        zoom_layout = QHBoxLayout()
 
 
 
-        zoom_layout.addStretch(1)
-        zoom_position = zoom_layout, zoom_layout.count()
-        zoom_layout.addStretch(1)
 
-        vlayout.addLayout(zoom_layout)
 
         # Preview
         self.preview_area = QScrollArea(self); self.preview_area.setWidgetResizable(True)
@@ -787,10 +782,9 @@ class PaletteAdjustDialog(QDialog):
         else:
             self._update_preview()
 
-        self.zoom_bar = PreviewZoomBar.insert(
+        self.zoom_bar = PreviewZoomBar.under(
             self,
             self.preview_area.viewport(),
-            position=zoom_position,
             actual=lambda: self._change_zoom(
                 1.0 / max(self.zoom_factor, 1e-09),
             ),
@@ -1285,13 +1279,8 @@ class PerfectPalettePicker(QWidget):
 
         # zoom toolbar
         # zoom toolbar (themed)
-        tools = QHBoxLayout()
 
 
-        tools.addStretch(1)
-        zoom_position = tools, tools.count()
-        tools.addStretch(1)
-        right.addLayout(tools)
 
 
         # main preview (expands)
@@ -1351,10 +1340,9 @@ class PerfectPalettePicker(QWidget):
         self.setLayout(root)
         self.setMinimumSize(left_host.width() + 480, 560)
 
-        self.zoom_bar = PreviewZoomBar.insert(
+        self.zoom_bar = PreviewZoomBar.under(
             self,
             self.scroll.viewport(),
-            position=zoom_position,
             actual=lambda: self._zoom_at(1.0 / max(self._zoom, 1e-09)),
             zoom_out=lambda: self._zoom_at(0.8),
             zoom_in=lambda: self._zoom_at(1.25),

@@ -517,9 +517,6 @@ class WaveScaleHDRDialogPro(QDialog):
         form.addRow(row)
 
         # ↓ NEW: zoom controls
-        zoom_row = QHBoxLayout()
-        zoom_position = zoom_row, zoom_row.count()
-        form.addRow(zoom_row)
 
         #sasprogress group (unchanged)
         self.prog_grp = QGroupBox(self.tr("Processing Progress"))
@@ -609,10 +606,9 @@ class WaveScaleHDRDialogPro(QDialog):
         # show initial mask (and the image) as soon as the job is done
         self._update_mask_from_gamma()
 
-        self.zoom_bar = PreviewZoomBar.insert(
+        self.zoom_bar = PreviewZoomBar.under(
             self,
             self.view.viewport(),
-            position=zoom_position,
             actual=self.view.reset_zoom,
             zoom_out=self.view.zoom_out,
             zoom_in=self.view.zoom_in,

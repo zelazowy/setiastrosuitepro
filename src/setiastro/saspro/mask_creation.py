@@ -442,7 +442,6 @@ class LivePreviewDialog(QDialog):
         tb = QHBoxLayout()
 
 
-        zoom_position = tb, tb.count()
         tb.addStretch()
 
         self._zoom_lbl = QLabel("100%")
@@ -455,10 +454,9 @@ class LivePreviewDialog(QDialog):
         lay.addLayout(tb)
         lay.addWidget(self._view, 1)
 
-        self.zoom_bar = PreviewZoomBar.insert(
+        self.zoom_bar = PreviewZoomBar.under(
             self,
             self._view.viewport(),
-            position=zoom_position,
             actual=lambda: self._view.set_zoom(1.0),
             zoom_out=self._view.zoom_out,
             zoom_in=self._view.zoom_in,
@@ -1099,7 +1097,6 @@ class MaskPreviewDialog(QDialog):
 
         b_push.clicked.connect(self.push_as_new_document)
 
-        zoom_position = tb, tb.count()
         tb.addWidget(b_push)
         tb.addStretch()
 
@@ -1114,10 +1111,9 @@ class MaskPreviewDialog(QDialog):
 
         self.setMinimumSize(640, 480)
 
-        self.zoom_bar = PreviewZoomBar.insert(
+        self.zoom_bar = PreviewZoomBar.under(
             self,
             self._view.viewport(),
-            position=zoom_position,
             actual=lambda: self._view.set_zoom(1.0),
             zoom_out=self._view.zoom_out,
             zoom_in=self._view.zoom_in,
@@ -1296,7 +1292,6 @@ class MaskCreationDialog(QDialog):
         right.addWidget(self.lbl_shape_hint)
 
         zoom_bar = QHBoxLayout()
-        zoom_position = zoom_bar, zoom_bar.count()
         right.addLayout(zoom_bar)
 
         # Display stretch toggle (display-only; never modifies image data)
@@ -1781,10 +1776,9 @@ class MaskCreationDialog(QDialog):
 
         self.resize(1320, 780)
 
-        self.zoom_bar = PreviewZoomBar.insert(
+        self.zoom_bar = PreviewZoomBar.under(
             self,
             self.canvas.viewport(),
-            position=zoom_position,
             actual=lambda: self.canvas.set_zoom(1.0),
             zoom_out=lambda: self._zoom_canvas(1 / 1.25),
             zoom_in=lambda: self._zoom_canvas(1.25),

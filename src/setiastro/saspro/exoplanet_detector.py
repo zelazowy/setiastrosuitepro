@@ -1020,7 +1020,6 @@ class ReferenceOverlayDialog(QDialog):
 
         btns = QHBoxLayout()
 
-        zoom_position = btns, btns.count()
 
 
 
@@ -1050,10 +1049,9 @@ class ReferenceOverlayDialog(QDialog):
         lay.addLayout(btns)
         self.resize(800, 600)
 
-        self.zoom_bar = PreviewZoomBar.insert(
+        self.zoom_bar = PreviewZoomBar.under(
             self,
             self.view.viewport(),
-            position=zoom_position,
             zoom_out=lambda: self.view.scale(1 / 1.2, 1 / 1.2),
             zoom_in=lambda: self.view.scale(1.2, 1.2),
             actual=self._fit_to_100pct,

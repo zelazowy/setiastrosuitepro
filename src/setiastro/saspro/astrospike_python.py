@@ -1289,7 +1289,6 @@ class AstroSpikeWindow(QDialog):
         
         # Zoom Controls (standardized)
 
-        zoom_position = top_layout, top_layout.count()
         
         top_layout.addStretch()
         
@@ -1376,10 +1375,9 @@ class AstroSpikeWindow(QDialog):
             QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0px; }
         """)
 
-        self.zoom_bar = PreviewZoomBar.insert(
+        self.zoom_bar = PreviewZoomBar.under(
             self,
             self.canvas,
-            position=zoom_position,
             actual=lambda: (
                 setattr(self.canvas, 'scale', 1.0),
                 self.canvas.center_image(),

@@ -1057,12 +1057,8 @@ class SelectiveColorCorrection(QDialog):
         right.setSpacing(8)
 
         # Zoom toolbar (themed)
-        zoom_row = QHBoxLayout()
 
 
-        zoom_position = zoom_row, zoom_row.count()
-        zoom_row.addStretch(1)
-        right.addLayout(zoom_row)
 
         # What the preview shows, next to the preview
         view_row = QHBoxLayout()
@@ -1177,10 +1173,9 @@ class SelectiveColorCorrection(QDialog):
         def ratio():
             return preview_ratio(getattr(self, '_last_base', None), self.img)
 
-        self.zoom_bar = PreviewZoomBar.insert(
+        self.zoom_bar = PreviewZoomBar.under(
             self,
             self.scroll.viewport(),
-            position=zoom_position,
             actual=lambda: self._apply_zoom(1.0 / ratio()),
             zoom_out=lambda: self._apply_zoom(self._zoom / 1.25, None),
             zoom_in=lambda: self._apply_zoom(self._zoom * 1.25, None),

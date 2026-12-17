@@ -1069,14 +1069,10 @@ class FrequencySeperationTab(QWidget):
 
         # right previews
         right = QVBoxLayout()
-        top_row = QHBoxLayout()
-        top_row.addStretch(1)
 
 
-        zoom_position = top_row, top_row.count()
 
 
-        right.addLayout(top_row)
 
 
         # two scroll areas
@@ -1121,10 +1117,9 @@ class FrequencySeperationTab(QWidget):
             for w in widgets:
                 install_view_drop(
                     w, lambda dv, which=which: self._load_component_from_doc(which, dv.base))
-        self.zoom_bar = PreviewZoomBar.insert(
+        self.zoom_bar = PreviewZoomBar(
             self,
             self.scrollLF.viewport(),
-            position=zoom_position,
             actual=lambda: self._zoom_at_pair(
                 1.0 / max(self.zoom_factor, 1e-09),
             ),
@@ -1133,6 +1128,8 @@ class FrequencySeperationTab(QWidget):
             fit=self._fit_to_preview,
             scale=lambda: self.zoom_factor,
         )
+        # Under both previews: the zoom acts on the pair.
+        right.addWidget(self.zoom_bar)
         self.scrollLF.viewport().pan_by = lambda delta: self._move_scrolls(
             self.scrollLF, self.scrollHF, delta)
         self.scrollHF.viewport().pan_by = lambda delta: self._move_scrolls(

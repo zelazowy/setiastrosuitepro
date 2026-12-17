@@ -3425,9 +3425,8 @@ class PlanetDiskAdjustDialog(QDialog):
         self._redraw()
 
         self.preview.pan_by = self._pan_preview
-        self.zoom_bar = PreviewZoomBar.insert(
+        self.zoom_bar = PreviewZoomBar.under(
             self, self.preview,
-            position=self._zoom_position,
             zoom_out=lambda: self._zoom_by(0.8),
             zoom_in=lambda: self._zoom_by(1.25),
             scale=lambda: self._scale, pinch_zoom=self._zoom_by,
@@ -3459,11 +3458,7 @@ class PlanetDiskAdjustDialog(QDialog):
         outer.addWidget(self.lbl_help)
 
         # Zoom controls
-        zoom_row = QHBoxLayout()
 
-        zoom_row.addStretch(1)
-        self._zoom_position = zoom_row, zoom_row.count()
-        outer.addLayout(zoom_row)
 
 
         # preview label
@@ -4180,9 +4175,8 @@ class PlanetProjectionPreviewDialog(QDialog):
         self._build_ui()
 
         self.preview.pan_by = self._pan_preview
-        self.zoom_bar = PreviewZoomBar.insert(
+        self.zoom_bar = PreviewZoomBar.under(
             self, self.preview,
-            position=self._zoom_position,
             zoom_in=lambda: self._zoom_image(1.25),
             zoom_out=lambda: self._zoom_image(.8),
             fit=self._reset_img_view,
@@ -4210,7 +4204,6 @@ class PlanetProjectionPreviewDialog(QDialog):
         self.btn_save_view.clicked.connect(self._save_current_view)
         self.btn_push.clicked.connect(self._push_to_new_document)
         zoom_row.addStretch(1)
-        self._zoom_position = zoom_row, zoom_row.count()
         zoom_row.addWidget(self.btn_save_view)
         zoom_row.addWidget(self.btn_push)
         outer.addLayout(zoom_row)

@@ -610,7 +610,6 @@ class MosaicPreviewWindow(QDialog):
         # 4) Button row (Zoom, Fit, etc.)
         button_layout = QHBoxLayout()
 
-        zoom_position = button_layout, button_layout.count()
 
 
 
@@ -640,10 +639,9 @@ class MosaicPreviewWindow(QDialog):
         # Finally, display the initial image
         self.display_image(self.image_array)
 
-        self.zoom_bar = PreviewZoomBar.insert(
+        self.zoom_bar = PreviewZoomBar.under(
             self,
             self.scroll_area.viewport(),
-            position=zoom_position,
             actual=lambda: (
                 setattr(self, 'zoom_factor', 1.0),
                 self.display_image(self.image_array),
