@@ -2,7 +2,8 @@
 
 Add it to a tool that previews an edit of the open image; Space then shows
 the original at the same zoom, pan and display stretch, wherever the focus
-is in the tool's window. Only fields that take typed text keep Space.
+is in the tool's window. Only fields that take typed text keep Space, and
+buttons, check boxes, lists and combo boxes reached with Tab.
 
 * The renderer draws one QImage/QPixmap: use CachedComparison. Pass every
   result through image(result) before scaling it, or, with item=, call
@@ -21,8 +22,8 @@ pass windows that the tool detaches from itself to watch_controls().
 from PyQt6 import sip
 from PyQt6.QtCore import QCoreApplication, QEvent, QObject, QPoint, Qt
 from PyQt6.QtGui import QDoubleValidator, QImage, QIntValidator, QPixmap
-from PyQt6.QtWidgets import (QAbstractScrollArea, QAbstractSpinBox, QApplication, QComboBox,
-                             QLabel, QLineEdit, QPlainTextEdit, QScrollArea, QTextEdit)
+from PyQt6.QtWidgets import (QAbstractButton, QAbstractItemView, QAbstractScrollArea,
+                             QAbstractSpinBox, QApplication, QComboBox, QLabel, QLineEdit, QPlainTextEdit, QScrollArea, QTextEdit)
 
 _KEY_EVENTS = (QEvent.Type.ShortcutOverride, QEvent.Type.KeyPress, QEvent.Type.KeyRelease)
 _END_EVENTS = (QEvent.Type.WindowDeactivate, QEvent.Type.Hide, QEvent.Type.Close)
@@ -59,6 +60,17 @@ def _takes_text(widget):
             return owner.isEditable()
         return not isinstance(widget.validator(), (QIntValidator, QDoubleValidator))
     return False
+
+
+def _reached_by_tab(widget):
+    """True for a control the user moved to with Tab, where Space operates it.
+
+    Qt sets WA_KeyboardFocusChange on the window after Tab or Shift+Tab and
+    clears it when the focus moves by mouse, so a control the user clicked
+    still compares. Sliders and spin boxes have no Space action and compare.
+    """
+    return (isinstance(widget, (QAbstractButton, QAbstractItemView, QComboBox))
+            and widget.window().testAttribute(Qt.WidgetAttribute.WA_KeyboardFocusChange))
 
 
 class HoldPreview(QObject):
@@ -211,7 +223,7 @@ class HoldPreview(QObject):
             focus = QApplication.focusWidget()
             if focus is None:
                 focus = QApplication.activeWindow()
-            if not self._in_scope(focus) or _takes_text(focus):
+            if not self._in_scope(focus) or _takes_text(focus) or _reached_by_tab(focus):
                 return False
             compare = bool(self._can_compare())
             if not compare and focus in self._surfaces:
