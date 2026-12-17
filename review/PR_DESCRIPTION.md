@@ -7,6 +7,6 @@ The zoom bar used to be in a different place in each tool: above the image, in a
 - Frequency Separation has one bar under both previews.
 - Zoom behaviour, shortcuts and gestures are unchanged.
 
-**Tested:** opened every tool with a zoom bar (64) offscreen and checked that the bar sits directly under the preview and shares its left edge, at 100% and 200% scaling, on macOS, Windows and Linux. Unit tests cover `place_under` in each parent type. A packaged macOS build was checked by hand.
+**Tested:** opened every tool with a zoom bar (64) offscreen and checked that the bar sits directly under the preview and shares its left edge, at 100% and 200% scaling, on macOS (locally) and on Windows and Linux (CI). Unit tests cover `place_under` in each parent type. A packaged macOS build was checked by hand.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
