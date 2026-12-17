@@ -1020,10 +1020,6 @@ class ReferenceOverlayDialog(QDialog):
 
         btns = QHBoxLayout()
 
-
-
-
-
         self.stretch_btn = QPushButton()
         self.stretch_btn.setToolTip(self.tr(
             "Brighten faint stars in this preview with an automatic stretch. "

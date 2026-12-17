@@ -844,8 +844,6 @@ class GhsDialogPro(QDialog):
         right = QVBoxLayout(self._right_panel)
         right.setContentsMargins(6, 6, 6, 6)
 
-
-
         self.scroll = QScrollArea()
         self.scroll.setWidgetResizable(True)
         self.scroll.setAlignment(Qt.AlignmentFlag.AlignCenter)

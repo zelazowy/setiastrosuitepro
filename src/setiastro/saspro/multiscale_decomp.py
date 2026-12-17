@@ -1277,11 +1277,6 @@ class MultiscaleDecompDialog(QDialog):
         self._busy_depth = 0
         zoom_row = QHBoxLayout()
 
-
-
-
-
-
         zoom_row.addStretch(1)
         zoom_row.addSpacing(10)
         zoom_row.addSpacing(10)

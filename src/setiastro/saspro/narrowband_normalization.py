@@ -267,10 +267,6 @@ class NarrowbandNormalization(QWidget):
         right = QVBoxLayout()
         right.setSpacing(8)
 
-
-
-
-
         self.scroll = QScrollArea(self)
         # MUST be False: widgetResizable(True) re-sizes the label to the
         # viewport on every layout pass, overriding the explicit

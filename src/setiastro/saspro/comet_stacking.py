@@ -1420,8 +1420,6 @@ class CometCentroidPreview(QDialog):
         ctrls.addWidget(lbl_blur); ctrls.addWidget(self.s_blur)
         ctrls.addWidget(self.cb_show_gamma)
 
-        # Zoom buttons
-
         r1 = QHBoxLayout(); r1.addWidget(self.btn_auto); r1.addWidget(self.btn_copyf); r1.addWidget(self.n_prop); ctrls.addLayout(r1)
         r2 = QHBoxLayout(); r2.addWidget(self.btn_prev); r2.addWidget(self.btn_next); ctrls.addLayout(r2)
         ctrls.addStretch(1)

@@ -318,8 +318,6 @@ class StarSpikesDialogPro(QDialog):
         right = QWidget()
         right_v = QVBoxLayout(right)
 
-        # zoom toolbar
-
         # graphics scene/view
         self.scene = QGraphicsScene()
         self.view  = PreviewView()

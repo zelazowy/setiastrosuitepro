@@ -2031,11 +2031,6 @@ class ResultsDialog(QDialog):
         # ── Viewer toolbar ───────────────────────────────────────────────
         tb = QHBoxLayout()
 
-        # Zoom controls — the big ask from the previous rev.
-
-
-
-
         tb.addSpacing(16)
 
         # Mode toggles — tiny radio-like QPushButtons so you can inspect

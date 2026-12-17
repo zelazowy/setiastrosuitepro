@@ -276,8 +276,6 @@ class HaloBGonDialogPro(QDialog):
         soft_text(lbl_zoom)
         row.addWidget(lbl_zoom)
 
-
-
         row.addStretch(1)
         v.addLayout(row)
 

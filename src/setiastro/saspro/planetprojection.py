@@ -3457,10 +3457,6 @@ class PlanetDiskAdjustDialog(QDialog):
         self.lbl_help.setWordWrap(True)
         outer.addWidget(self.lbl_help)
 
-        # Zoom controls
-
-
-
         # preview label
         self.preview = QLabel(self)
         self.preview.setMinimumSize(780, 420)

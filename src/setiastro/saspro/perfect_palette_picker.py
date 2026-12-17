@@ -717,12 +717,6 @@ class PaletteAdjustDialog(QDialog):
 
         vlayout = QVBoxLayout(self)
 
-        # Zoom controls
-
-
-
-
-
         # Preview
         self.preview_area = QScrollArea(self); self.preview_area.setWidgetResizable(True)
         self.preview_label = QLabel(alignment=Qt.AlignmentFlag.AlignCenter)
@@ -1276,12 +1270,6 @@ class PerfectPalettePicker(QWidget):
 
         # -------- right: preview + fixed-size 4×3 grid
         right = QVBoxLayout()
-
-        # zoom toolbar
-        # zoom toolbar (themed)
-
-
-
 
         # main preview (expands)
         self.scroll = QScrollArea(self); self.scroll.setWidgetResizable(True)

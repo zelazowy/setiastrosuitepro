@@ -92,9 +92,6 @@ class ImagePreviewDialog(QDialog):
 
         bar.addStretch(1)
 
-
-
-
         layout.addLayout(bar)
         
         # Scroll area

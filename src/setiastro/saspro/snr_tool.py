@@ -892,10 +892,6 @@ class RegionPickerDialog(QDialog):
         btn_row.addWidget(self.btn_find_bg)
         v.addLayout(btn_row)
 
-
-
-
-
         # wiring
         self.btn_cancel.clicked.connect(self.close)
         self.btn_toggle.clicked.connect(self._toggle_autostretch)

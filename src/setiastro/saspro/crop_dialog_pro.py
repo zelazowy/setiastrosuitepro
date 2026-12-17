@@ -2021,7 +2021,6 @@ class CropDialogPro(QDialog):
         self.view.setResizeAnchor(QGraphicsView.ViewportAnchor.AnchorUnderMouse)
         self.view.setDragMode(QGraphicsView.DragMode.ScrollHandDrag)
 
-
         dim_row = QHBoxLayout()
         dim_row.addStretch(1)
         self.lbl_dims = QLabel(self.tr("Selection: —"))

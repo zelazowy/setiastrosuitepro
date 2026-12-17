@@ -142,7 +142,13 @@ class PreviewZoomBar(QWidget):
         return bar
 
     def place_under(self, area):
-        """Put this bar right under area, in area's own layout slot."""
+        """Put this bar right under area, in area's own layout slot.
+
+        In a vertical layout the bar goes right after area. Anywhere else
+        area is moved into a new column (area, then the bar) that takes its
+        place, with its size policy. Raises ValueError if area is not in a
+        layout or splitter yet.
+        """
         parent = area.parentWidget()
         layout, index = _layout_slot(parent.layout() if parent else None, area)
         if (isinstance(layout, QBoxLayout)
@@ -152,7 +158,8 @@ class PreviewZoomBar(QWidget):
         # Anywhere else (a row, grid, splitter or stack) the preview and the
         # bar share a column that takes the preview's place.
         hidden = area.isHidden()  # a stack hides the page it removes
-        column = QWidget(parent)
+        # No parent yet: a splitter would append a new child as its last pane.
+        column = QWidget()
         box = QVBoxLayout(column)
         box.setContentsMargins(0, 0, 0, 0)
         box.setSpacing(layout.spacing() if layout is not None and layout.spacing() >= 0 else 6)
@@ -333,7 +340,11 @@ class PreviewZoomBar(QWidget):
 
 def preview_area(viewport, host=None):
     """The widget that shows a preview: viewport's scroll area or view, or
-    an outer scroll area the view sits in."""
+    an outer scroll area the view sits in.
+
+    The outermost such scroll area under host wins, so a tool that scrolls
+    its controls and preview together must pass area= to under() instead.
+    """
     area = viewport.parentWidget()
     if not isinstance(area, QAbstractScrollArea) or area.viewport() is not viewport:
         area = viewport
