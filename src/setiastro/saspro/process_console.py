@@ -61,7 +61,7 @@ from contextlib import contextmanager
 
 from PyQt6.QtCore import QCoreApplication, QEvent, QEventLoop, QObject, QRect, QSettings, QThread, QTimer, Qt, pyqtSignal
 from PyQt6.QtGui import QColor, QFont, QTextCharFormat, QTextCursor
-from PyQt6.QtWidgets import (QApplication, QDialogButtonBox, QDockWidget, QFrame, QHBoxLayout, QLabel,
+from PyQt6.QtWidgets import (QApplication, QDockWidget, QFrame, QHBoxLayout, QLabel,
                              QPlainTextEdit, QPushButton, QToolButton, QVBoxLayout)
 
 _LAST_ERROR = ""   # the console's last swallowed error, for debugging
@@ -113,9 +113,6 @@ ACTION_SOURCES = (
 SOFT_SOURCES = ("Preview", "Show Preview", "Update Preview", "Refresh Preview", "Preview Combine")
 # Windows with a log of their own: activity() stays out of work they start.
 OWN_LOG_WINDOWS = frozenset({"StackingSuiteDialog"})
-# Tool windows that commit with a plain OK (accept role of a QDialogButtonBox).
-# Not every OK: in a settings dialog it applies nothing.
-OK_IS_ACTION_WINDOWS = frozenset({"LinearFitDialog"})
 # Windows whose buttons never count: own log, or not a tool.
 NO_CONSOLE_WINDOWS = frozenset({"StackingSuiteDialog", "QMessageBox", "ActionPrompt",
                                 "QFileDialog", "QInputDialog", "QColorDialog", "QFontDialog"})
@@ -132,7 +129,7 @@ _SKIP_CLASS_WORDS = ("probe", "availability", "watch", "monitor", "updatecheck",
 # ...nor one started from a function (or a few callers up) named like these.
 _SKIP_FUNC_WORDS = ("thumb", "hover", "_bg", "background", "precompute", "prefetch", "warm")
 # Started by the click handler itself, a thread is the work, whatever it's
-# called (Convolution's Push runs on a _PreviewWorker). Started afterwards,
+# called (Convolution's Apply runs on a _PreviewWorker). Started afterwards,
 # in the settle window, a preview / display refresh is a side effect.
 _SETTLE_SKIP_WORDS = ("preview", "display")
 
@@ -170,14 +167,6 @@ def button_kind(btn) -> str | None:
         return None
     if type(win).__name__ in NO_CONSOLE_WINDOWS or isinstance(win, QDockWidget):
         return None
-    if type(win).__name__ in OK_IS_ACTION_WINDOWS:
-        box = btn.parentWidget()
-        try:
-            if isinstance(box, QDialogButtonBox) and \
-                    box.buttonRole(btn) == QDialogButtonBox.ButtonRole.AcceptRole:
-                return "action"
-        except Exception:
-            pass
     ctxs = []
     w = btn.parentWidget()
     while w is not None:
@@ -192,7 +181,7 @@ def button_kind(btn) -> str | None:
         for kind, sources in (("soft", SOFT_SOURCES), ("action", ACTION_SOURCES), ("task", TASK_SOURCES)):
             for src in sources:
                 labels[_clean(src)] = kind
-                for c in ctxs:
+                for c in (*ctxs, "Common"):   # Common: labels shared by the tools' action bars
                     try:
                         labels.setdefault(_clean(QCoreApplication.translate(c, src)), kind)
                     except Exception:
