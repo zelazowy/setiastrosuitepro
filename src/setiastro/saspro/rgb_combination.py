@@ -16,6 +16,7 @@ except Exception:
     load_image = None
 
 from setiastro.saspro.help_support import make_help_button
+from setiastro.saspro.widgets.action_bar import ActionBar
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
 from setiastro.saspro.widgets.guide_hint import point_at
@@ -352,12 +353,9 @@ class RGBCombinationDialogPro(QDialog):
         self.btn_combine.clicked.connect(self._combine)
         self.btn_reset.clicked.connect(self._reset_to_factory)
 
-        btns = QHBoxLayout()
-        btns.addStretch(); btns.addWidget(self.btn_combine); btns.addWidget(self.btn_reset); btns.addWidget(self.btn_cancel)
-
         # ── layout: two columns, so the luminance warning + advanced options
         # sit beside the source pickers instead of stacking the dialog to
-        # ~1000px tall. Buttons span the full width underneath.
+        # ~1000px tall.
         col_left = QVBoxLayout()
         col_left.setContentsMargins(0, 0, 0, 0)
         col_left.addWidget(mode_box)
@@ -380,16 +378,11 @@ class RGBCombinationDialogPro(QDialog):
 
         L = QVBoxLayout(self)
         L.addLayout(cols, 1)
-        L.addLayout(btns)
-        # Grip + help: their own row at the bottom
         from setiastro.saspro.shortcuts import ShortcutGrip
         self.btn_help = make_help_button("rgb_combination", self)
-        grip_row = QHBoxLayout()
-        grip_row.setContentsMargins(0, 0, 0, 0)
-        grip_row.addWidget(ShortcutGrip("rgb_combine", self))
-        grip_row.addStretch(1)
-        grip_row.addWidget(self.btn_help)
-        L.addLayout(grip_row)
+
+        ActionBar.dock(self, apply=self.btn_combine, cancel=self.btn_cancel, reset=self.btn_reset,
+                       help=self.btn_help, grip=ShortcutGrip("rgb_combine", self))
 
         self.mode_group.buttonClicked.connect(self._refresh_mode)
         self._populate_views()

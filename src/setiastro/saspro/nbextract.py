@@ -94,6 +94,7 @@ from setiastro.saspro.sfcc import (
 )
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.nb_filter_names import dual_preset_for_document
+from setiastro.saspro.widgets.action_bar import ActionBar
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
 
@@ -1331,17 +1332,11 @@ class NBExtractDialog(SFCCDialog):
         self.progress_bar.setVisible(False)
         col.addWidget(self.progress_bar)
 
-        actions = QHBoxLayout()
         self.nb_reset_btn = make_reset_button(self)
         self.nb_reset_btn.clicked.connect(self._reset_to_factory)
-        actions.addWidget(self.nb_reset_btn)
-        actions.addStretch(1)
         self.close_btn = QPushButton(self.tr("Close"))
         self.close_btn.clicked.connect(self.reject)
-        actions.addWidget(self.close_btn)
         self.run_btn = QPushButton(self.tr("Calibrate"))
-        self.run_btn.setDefault(True)
-        self.run_btn.setAutoDefault(True)
         run_tip = self.tr(
             "Find the stars, look up their Gaia XP spectra, measure them and fit how\n"
             "the two lines mix into R, G and B, all in one go. The charts appear when\n"
@@ -1349,13 +1344,10 @@ class NBExtractDialog(SFCCDialog):
         self.run_btn.setToolTip(run_tip)
         self.run_btn.setStyleSheet(_primary_button_sheet())
         self.run_btn.clicked.connect(self.calibrate)
-        actions.addWidget(self.run_btn)
         self.nb_extract_btn = QPushButton(self.tr("Extract"))
         self.nb_extract_btn.setEnabled(False)
         self.nb_extract_btn.clicked.connect(self._on_extract_clicked)
-        actions.addWidget(self.nb_extract_btn)
         self._set_extract_done(False)        # text, tooltip, primary style (muted while disabled)
-        col.addLayout(actions)
         # After a run: a quiet "Calibrated ✓", and Extract is the one to press.
         self._run_state = _NBRunState(
             self, self.run_btn, self.tr("Calibrate"), self.tr("Calibrated ✓"), run_tip,
@@ -1366,14 +1358,9 @@ class NBExtractDialog(SFCCDialog):
                               self.sep_thr_spin, self.auto_sigma_chk)
         self.finished.connect(self._run_state.shutdown)
 
-        # Grip + help: their own row, last in the controls column.
         from setiastro.saspro.shortcuts import ShortcutGrip
         self.btn_help = make_help_button("nbextract", self)
-        grip_row = QHBoxLayout()
-        grip_row.setContentsMargins(0, 0, 0, 0)
-        grip_row.addWidget(ShortcutGrip("nbextract", self))
-        grip_row.addWidget(self.btn_help, 0, Qt.AlignmentFlag.AlignRight)
-        col.addLayout(grip_row)
+        self.shortcut_grip = ShortcutGrip("nbextract", self)
 
         # ── Results: summary + every chart, after a calibration ────────
         self.results_panel = QWidget()
@@ -1390,6 +1377,11 @@ class NBExtractDialog(SFCCDialog):
         rl.addWidget(self.canvas, 1)
         self.results_panel.setVisible(False)
         outer.addWidget(self.results_panel, 1)
+
+        # The step to press next carries the accent colour: Calibrate, then Extract.
+        ActionBar.dock(self, apply=self.nb_extract_btn, preview=self.run_btn, cancel=self.close_btn,
+                       reset=self.nb_reset_btn, help=self.btn_help,
+                       grip=self.shortcut_grip, accent=False)
 
         # ── SPCC's optical chain, never shown ──────────────────────────
         # SFCCDialog.__init__, load_settings and the curve-library refresh

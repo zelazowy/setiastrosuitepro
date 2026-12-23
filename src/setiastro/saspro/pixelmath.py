@@ -1,5 +1,7 @@
 #saspro/pixelmath.py
 from __future__ import annotations
+from setiastro.saspro.common_tr import Buttons
+from setiastro.saspro.widgets.action_bar import ActionBar
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
 from setiastro.saspro.widgets.preview_gestures import is_image_zoom_wheel
 import os
@@ -1339,7 +1341,7 @@ class PixelMathDialogPro(QDialog):
         # Toolbar
         tb = QHBoxLayout()
         self.btn_preview  = QPushButton(self.tr("Preview"))
-        self.btn_preview.setToolTip(self.tr("Compute Pixel Math and show the result here without committing."))
+        self.btn_preview.setToolTip(self.tr("Compute Pixel Math and show the result without committing."))
 
         # NEW: Auto-stretch toggle with a dropdown menu
         self.btn_autostretch = QToolButton()
@@ -1348,7 +1350,7 @@ class PixelMathDialogPro(QDialog):
         self.btn_autostretch.setChecked(self._as_enabled)
         self.btn_autostretch.setPopupMode(QToolButton.ToolButtonPopupMode.MenuButtonPopup)
         self.btn_autostretch.setToolTip(self.tr(
-            "Stretch the preview only, so a linear result is visible; OK still writes the unstretched "
+            "Stretch the preview only, so a linear result is visible; Apply still writes the unstretched "
             "result. Click the arrow for target median and black-point options."))
 
         as_menu = QMenu(self)
@@ -1515,30 +1517,23 @@ class PixelMathDialogPro(QDialog):
         # ──────────────────────────────────────────────────────────────────────────
         # Buttons + Help (left)
         # ──────────────────────────────────────────────────────────────────────────
-        btns = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel, parent=self)
-        btns.accepted.connect(self._apply)
-        btns.rejected.connect(self.reject)
+        btn_apply = QPushButton(Buttons.apply())
+        btn_apply.clicked.connect(self._apply)
+        btn_cancel = QPushButton(Buttons.cancel())
+        btn_cancel.clicked.connect(self.reject)
         self.btn_reset = make_reset_button(self)
-        btns.addButton(self.btn_reset, QDialogButtonBox.ButtonRole.ActionRole)   # OK | Reset | Cancel
         self.btn_reset.clicked.connect(self._reset_to_factory)
-        b_help = btns.addButton(self.tr("Help"), QDialogButtonBox.ButtonRole.HelpRole)
+        b_help = QPushButton(self.tr("Help"))
         b_help.setToolTip(self.tr("Quick reference: operators, variables and functions."))
         b_help.clicked.connect(self._help)
         
-        btn_row = QHBoxLayout()
-        btn_row.setContentsMargins(0, 0, 0, 0)
-        btn_row.addWidget(btns, 1)
-        left_col.addLayout(btn_row)
 
-        # Grip + help: their own row at the bottom of the controls column
         from setiastro.saspro.shortcuts import ShortcutGrip
         self.btn_doc_help = make_help_button("pixel_math", self)
-        grip_row = QHBoxLayout()
-        grip_row.setContentsMargins(0, 0, 0, 0)
-        grip_row.addWidget(ShortcutGrip("pixel_math", self))
-        grip_row.addStretch(1)
-        grip_row.addWidget(self.btn_doc_help)
-        left_col.addLayout(grip_row)
+
+        ActionBar.dock(self, apply=btn_apply, preview=self.btn_preview, cancel=btn_cancel,
+                       reset=self.btn_reset, help=self.btn_doc_help,
+                       grip=ShortcutGrip("pixel_math", self), left=(b_help,))
 
         # Output group selection model
         self.out_group = QButtonGroup(self)

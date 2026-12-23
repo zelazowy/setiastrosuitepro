@@ -11,6 +11,8 @@ from PyQt6.QtWidgets import (
     QPushButton, QGroupBox, QMessageBox, QGridLayout, QWidget, QProgressBar
 )
 from PyQt6.QtGui import QIcon
+from setiastro.saspro.common_tr import Buttons
+from setiastro.saspro.widgets.action_bar import ActionBar
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
 from setiastro.saspro.widgets.guide_hint import point_at
@@ -416,8 +418,6 @@ class LinearFitDialog(QDialog):
         except Exception:
             _lf_icon = QIcon()
 
-        drag_row = QHBoxLayout()
-        drag_row.setContentsMargins(0, 0, 0, 0)
         self.preset_drag_handle = PresetDragHandle(
             "linear_fit",
             self._linear_fit_params,
@@ -429,20 +429,18 @@ class LinearFitDialog(QDialog):
             ),
             parent=self,
         )
-        drag_row.addWidget(self.preset_drag_handle)
-        drag_row.addStretch(1)
         self.btn_help = make_help_button("linear_fit", self)
-        drag_row.addWidget(self.btn_help)
 
         # Buttons
-        btns = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel, parent=self)
-        btns.accepted.connect(self._go)
-        btns.rejected.connect(self.reject)
+        btn_apply = QPushButton(Buttons.apply())
+        btn_apply.clicked.connect(self._go)
+        btn_cancel = QPushButton(Buttons.cancel())
+        btn_cancel.clicked.connect(self.reject)
         btn_reset = make_reset_button(self)
         btn_reset.clicked.connect(self._reset_to_factory)
-        btns.addButton(btn_reset, QDialogButtonBox.ButtonRole.ResetRole)
-        v.addWidget(btns)
-        v.addLayout(drag_row)      # grip + help: the last row
+        ActionBar.dock(self, apply=btn_apply, cancel=btn_cancel, reset=btn_reset,
+                       help=self.btn_help, grip=self.preset_drag_handle)
+
         # Factory defaults for Reset; the mono reference view is left alone.
         self._factory = snapshot_controls(self, exclude=(getattr(self, "combo_ref", None),))
 

@@ -1,5 +1,7 @@
 #saspro/perfect_palette_picker.py
 from __future__ import annotations
+from setiastro.saspro.common_tr import Buttons
+from setiastro.saspro.widgets.action_bar import ActionBar
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 import os
 import re
@@ -760,12 +762,11 @@ class PaletteAdjustDialog(QDialog):
             vlayout.addLayout(row)
 
         # Buttons
-        btns = QHBoxLayout(); btns.addStretch()
-        accept  = QPushButton(self.tr("Accept"), self); accept.clicked.connect(self._on_accept)
+        accept  = QPushButton(Buttons.apply(), self); accept.clicked.connect(self._on_accept)
         reset   = QPushButton(self.tr("Reset"),  self); reset.clicked.connect(self._on_reset)
-        discard = QPushButton(self.tr("Discard"),self); discard.clicked.connect(self.reject)
-        btns.addWidget(accept); btns.addWidget(reset); btns.addWidget(discard)
-        vlayout.addLayout(btns)
+        discard = QPushButton(Buttons.cancel(), self); discard.clicked.connect(self.reject)
+        ActionBar.dock(self, apply=accept, cancel=discard, reset=reset)
+
         self._btn_accept = accept
         self._btn_reset = reset
 
@@ -1209,21 +1210,18 @@ class PerfectPalettePicker(QWidget):
         self.btn_clear = QPushButton(self.tr("Clear Loaded Channels"))
         self.btn_clear.setToolTip(self.tr("Unload all channels and clear the thumbnails and preview."))
         self.btn_clear.clicked.connect(self._clear_channels)
-        left.addWidget(self.btn_clear)
 
         self.btn_create = QPushButton(self.tr("Create Palettes"))
         self.btn_create.setToolTip(self.tr(
             "Build a thumbnail of every palette in the Palette Gallery window. Then click a thumbnail "
             "there to see that palette full size here."))
         self.btn_create.clicked.connect(self._create_palettes)
-        left.addWidget(self.btn_create)
 
         self.btn_push = QPushButton(self.tr("Push Final to New View"))
         self.btn_push.setToolTip(self.tr(
             "Open the palette shown in the preview as a new image window (through the balancing "
             "dialog when the option below is ticked)."))
         self.btn_push.clicked.connect(self._push_final)
-        left.addWidget(self.btn_push)
 
         self.chk_balance_on_push = QCheckBox(self.tr("Open balancing preview when pushing"))
         self.chk_balance_on_push.setChecked(True)
@@ -1232,7 +1230,7 @@ class PerfectPalettePicker(QWidget):
             "(Ha / OIII / SII intensity sliders) before creating the new view.\n"
             "Unchecked: Push Final creates the new view straight away with the palette\n"
             "as previewed \u2014 the same image as opening the dialog and clicking\n"
-            "Accept without touching a slider."
+            "Apply without touching a slider."
         ))
         self.chk_balance_on_push.toggled.connect(self._on_balance_on_push_toggled)
         left.addWidget(self.chk_balance_on_push)
@@ -1254,18 +1252,10 @@ class PerfectPalettePicker(QWidget):
 
         self.btn_reset = make_reset_button(self)
         self.btn_reset.clicked.connect(self._reset_to_factory)
-        left.addWidget(self.btn_reset)
 
         left.addStretch(1)
-        # Grip + help: their own row at the bottom of the left column
         from setiastro.saspro.shortcuts import ShortcutGrip
         self.btn_doc_help = make_help_button("perfect_palette_picker", self)
-        grip_row = QHBoxLayout()
-        grip_row.setContentsMargins(0, 0, 0, 0)
-        grip_row.addWidget(ShortcutGrip("ppp", self))
-        grip_row.addStretch(1)
-        grip_row.addWidget(self.btn_doc_help)
-        left.addLayout(grip_row)
         root.addWidget(left_host, 0)
 
         # -------- right: preview + fixed-size 4×3 grid
@@ -1324,6 +1314,9 @@ class PerfectPalettePicker(QWidget):
 
         right_host = QWidget(self); right_host.setLayout(right)
         root.addWidget(right_host, 1)
+
+        ActionBar.dock(self, apply=self.btn_push, preview=self.btn_create, reset=self.btn_reset,
+                       help=self.btn_doc_help, grip=ShortcutGrip("ppp", self), left=(self.btn_clear,))
         self.chk_linear.stateChanged.connect(lambda *_: self._save_ui_state())
         self.setLayout(root)
         self.setMinimumSize(left_host.width() + 480, 560)

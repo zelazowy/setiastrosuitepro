@@ -15,6 +15,8 @@ from PyQt6.QtGui import QImage, QPixmap, QMouseEvent, QCursor
 
 from setiastro.saspro import astroalign
 from setiastro.saspro.help_support import make_help_button
+from setiastro.saspro.common_tr import Buttons
+from setiastro.saspro.widgets.action_bar import ActionBar
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
 from setiastro.saspro.thread_keeper import start_owned_thread, thread_running
@@ -269,7 +271,6 @@ class RGBAlignDialog(QDialog):
         self.summary_box.setStyleSheet("font-family: Consolas, 'Courier New', monospace; font-size: 11px;")
         lay.addWidget(self.summary_box)
 
-        btns = QHBoxLayout()
         self.btn_run = QPushButton(self.tr("Align"))
         self.btn_run.setToolTip(self.tr(
             "Measure how far Red and Blue sit from Green with the chosen model, and warp them onto it. "
@@ -282,26 +283,16 @@ class RGBAlignDialog(QDialog):
 
         self.btn_manual.clicked.connect(self._open_manual)
 
-        self.btn_cancel = QPushButton(self.tr("Cancel"))
+        self.btn_cancel = QPushButton(Buttons.stop())
         self.btn_cancel.setEnabled(False)
         self.btn_cancel.setToolTip(self.tr("Stop the running alignment or trial detect. Nothing is applied."))
         self.btn_close = QPushButton(self.tr("Close"))
         self.btn_reset = make_reset_button(self)
-        btns.addWidget(self.btn_run)
-        btns.addWidget(self.btn_cancel)
-        btns.addWidget(self.btn_manual)
-        btns.addWidget(self.btn_reset)
-        btns.addWidget(self.btn_close)
-        btns.addStretch(1)
-        lay.addLayout(btns)
-        # Grip + help: their own row at the bottom
         from setiastro.saspro.shortcuts import ShortcutGrip
-        grip_row = QHBoxLayout()
-        grip_row.setContentsMargins(0, 0, 0, 0)
-        grip_row.addWidget(ShortcutGrip("rgb_align", self))
-        grip_row.addStretch(1)
-        grip_row.addWidget(make_help_button("rgb_align", self))
-        lay.addLayout(grip_row)
+
+        ActionBar.dock(self, apply=self.btn_run, cancel=self.btn_close, reset=self.btn_reset,
+                       help=make_help_button("rgb_align", self), grip=ShortcutGrip("rgb_align", self),
+                       left=(self.btn_manual,), right=(self.btn_cancel,))
 
         self.btn_run.clicked.connect(self._start_align)
         self.btn_cancel.clicked.connect(self._cancel_align)
@@ -454,7 +445,7 @@ class RGBAlignDialog(QDialog):
         for b in (self.btn_run, self.btn_trial_sep, self.btn_manual):
             b.setEnabled(not busy)
         self.btn_cancel.setEnabled(busy)
-        self.btn_cancel.setText(self.tr("Cancel"))
+        self.btn_cancel.setText(Buttons.stop())
 
     def _launch(self, worker: RGBAlignWorker, label: str):
         """Start a worker this dialog does not own (thread_keeper does), so closing
@@ -483,7 +474,7 @@ class RGBAlignDialog(QDialog):
         except RuntimeError:
             pass
         self.btn_cancel.setEnabled(False)
-        self.btn_cancel.setText(self.tr("Cancelling…"))
+        self.btn_cancel.setText(self.tr("Stopping…"))
         self.progress_label.setText(self.tr("Cancelling…"))
 
     def _on_worker_cancelled(self):
@@ -845,15 +836,11 @@ class RGBAlignManualDialog(QDialog):
 
 
         # buttons
-        btns = QHBoxLayout()
         self.btn_reset = QPushButton(self.tr("Reset"))
         self.btn_apply = QPushButton(self.tr("Apply"))
-        self.btn_close = QPushButton(self.tr("Close"))
-        btns.addWidget(self.btn_reset)
-        btns.addStretch(1)
-        btns.addWidget(self.btn_apply)
-        btns.addWidget(self.btn_close)
-        lay.addLayout(btns)
+        self.btn_close = QPushButton(Buttons.cancel())
+        ActionBar.dock(self, apply=self.btn_apply, cancel=self.btn_close, reset=self.btn_reset)
+
         self.btn_reset.setToolTip(self.tr("Set both offsets back to 0."))
         self.btn_apply.setToolTip(self.tr(
             "Shift Red and Blue in the full image by these offsets. Create new document in the RGB Align "

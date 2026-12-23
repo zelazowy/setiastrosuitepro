@@ -1,5 +1,7 @@
 #saspro/frequency_separation.py
 from __future__ import annotations
+from setiastro.saspro.common_tr import Buttons
+from setiastro.saspro.widgets.action_bar import ActionBar
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 import os
 import numpy as np
@@ -998,7 +1000,6 @@ class FrequencySeperationTab(QWidget):
         left.addLayout(load_row)
 
         # Combine output options
-        combine_row = QHBoxLayout()
         self.btn_combine_update = QPushButton(self.tr("Combine → Update"), self)
         self.btn_combine_update.setToolTip(
             self.tr("Recombine LF + HF and apply back to the source document.\n"
@@ -1006,7 +1007,6 @@ class FrequencySeperationTab(QWidget):
             "If a mask is active, blends with original using the mask.")
         )
         self.btn_combine_update.clicked.connect(self._combine_and_update_source)
-        combine_row.addWidget(self.btn_combine_update)
 
         self.btn_combine_new = QPushButton(self.tr("Combine → New"), self)
         self.btn_combine_new.setToolTip(
@@ -1015,8 +1015,6 @@ class FrequencySeperationTab(QWidget):
             "Leaves the source document unchanged.")
         )
         self.btn_combine_new.clicked.connect(self._combine_and_push_new)
-        combine_row.addWidget(self.btn_combine_new)
-        left.addLayout(combine_row)
 
         # Combined preview toggle
         preview_row = QHBoxLayout()
@@ -1029,13 +1027,12 @@ class FrequencySeperationTab(QWidget):
         self.cb_preview_combined.toggled.connect(self._on_preview_combined_toggled)
         preview_row.addWidget(self.cb_preview_combined)
 
-        self.btn_reset_all = QPushButton(self.tr("Reset All"), self)
+        self.btn_reset_all = QPushButton(Buttons.reset(), self)
         self.btn_reset_all.setToolTip(
             self.tr("Reset all parameters to defaults and re-run separation.\n"
             "Clears HF enhancement history and restores initial state.")
         )
         self.btn_reset_all.clicked.connect(self._reset_to_defaults)
-        preview_row.addWidget(self.btn_reset_all)
         left.addLayout(preview_row)
 
 
@@ -1055,15 +1052,8 @@ class FrequencySeperationTab(QWidget):
         left.addWidget(self.spinnerLabel)
 
         left.addStretch(1)
-        # Grip + help: their own row at the bottom of the controls column
         from setiastro.saspro.shortcuts import ShortcutGrip
         self.btn_doc_help = make_help_button("frequency_separation", self)
-        grip_row = QHBoxLayout()
-        grip_row.setContentsMargins(0, 0, 0, 0)
-        grip_row.addWidget(ShortcutGrip("freqsep", self))
-        grip_row.addStretch(1)
-        grip_row.addWidget(self.btn_doc_help)
-        left.addLayout(grip_row)
 
         main.addWidget(left_host, 0)
 
@@ -1100,6 +1090,9 @@ class FrequencySeperationTab(QWidget):
 
         right_host = QWidget(self); right_host.setLayout(right)
         main.addWidget(right_host, 1)
+
+        ActionBar.dock(self, apply=self.btn_combine_update, reset=self.btn_reset_all, help=self.btn_doc_help,
+                       grip=ShortcutGrip("freqsep", self), right=(self.btn_combine_new,))
 
         # A view dragged by its ⧉ tab: onto Load Source Image or the name above
         # it, it becomes the source; onto Load LF/HF (View) or that preview, it

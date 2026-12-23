@@ -614,8 +614,8 @@ class HaloBlasterMode(QObject):
         self.btn_blast.setToolTip(tr(
             "Write the measured correction into the working image as one step (Undo takes it back), then clear "
             "the marking for the next halo; the settings are kept.\n\n"
-            "Live preview only overlays the result — without this step, Apply to Document "
-            "saves the image unchanged. Apply to Document writes every blasted change back."))
+            "Live preview only overlays the result — without this step, Apply "
+            "saves the image unchanged. Apply writes every blasted change back."))
         self.btn_blast.clicked.connect(self._blast)
         iv.addWidget(self.btn_blast)
 
@@ -1250,7 +1250,7 @@ class HaloBlasterMode(QObject):
     def has_unblasted_halo(self) -> bool:
         """True when a marking would change pixels but has not been blasted yet.
 
-        Live preview only overlays that correction; Apply to Document writes
+        Live preview only overlays that correction; Apply writes
         dlg._image, which still holds the pre-blast pixels until Blast Halo.
         """
         if not self.active or not self.sel.is_defined():
@@ -1263,7 +1263,7 @@ class HaloBlasterMode(QObject):
     def blast_into_image_sync(self) -> tuple[bool, str]:
         """Blast the current marking into dlg._image on this thread.
 
-        Used by Apply to Document when a halo is still only in the live
+        Used by Apply when a halo is still only in the live
         preview. Returns (ok, error_message).
         """
         img3 = self._img3()

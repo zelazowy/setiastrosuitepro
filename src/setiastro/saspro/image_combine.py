@@ -1,5 +1,7 @@
 #saspro/image_combine.py
 from __future__ import annotations
+from setiastro.saspro.common_tr import Buttons
+from setiastro.saspro.widgets.action_bar import ActionBar
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
 import numpy as np
 
@@ -7,7 +9,7 @@ from PyQt6.QtCore import Qt, QPoint, QRect, QEvent, QTimer, QSettings, QByteArra
 from PyQt6.QtGui import QImage, QPixmap
 from PyQt6.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QFormLayout, QLabel, QComboBox, QSlider,
-    QCheckBox, QScrollArea, QPushButton, QDialogButtonBox, QApplication, QMessageBox, QWidget
+    QCheckBox, QScrollArea, QPushButton, QApplication, QMessageBox, QWidget
 )
 
 # NEW: optional cv2 for fast gray/resize
@@ -471,25 +473,18 @@ class ImageCombineDialog(QDialog):
         root.addWidget(self.scroll, 1)
 
         # buttons
-        btns = QDialogButtonBox()
-        self.btnApply = btns.addButton(self.tr("Apply"), QDialogButtonBox.ButtonRole.AcceptRole)
+        self.btnApply = QPushButton(self.tr("Apply"))
         self.btnApply.setToolTip(self.tr("Replace image A with the combined result."))
         self.btnReset = make_reset_button(self)
-        btns.addButton(self.btnReset, QDialogButtonBox.ButtonRole.ActionRole)
         self.btnReset.clicked.connect(self._reset_to_factory)
-        self.btnClose = btns.addButton(self.tr("Close"), QDialogButtonBox.ButtonRole.RejectRole)
+        self.btnClose = QPushButton(Buttons.cancel())
         self.btnClose.clicked.connect(self.reject)
         self.btnApply.clicked.connect(self._commit)
-        root.addWidget(btns)
-        # Grip + help: their own row at the bottom
         from setiastro.saspro.shortcuts import ShortcutGrip
         self.btn_help = make_help_button("image_combine", self)
-        grip_row = QHBoxLayout()
-        grip_row.setContentsMargins(0, 0, 0, 0)
-        grip_row.addWidget(ShortcutGrip("image_combine", self))
-        grip_row.addStretch(1)
-        grip_row.addWidget(self.btn_help)
-        root.addLayout(grip_row)
+
+        ActionBar.dock(self, apply=self.btnApply, cancel=self.btnClose, reset=self.btnReset,
+                       help=self.btn_help, grip=ShortcutGrip("image_combine", self))
 
         # hooks
         for w in (self.cbA, self.cbB, self.cbMode):

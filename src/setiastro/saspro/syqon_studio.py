@@ -1409,7 +1409,7 @@ class _SyQonStudioHubPage(_WorkerCloseGuardMixin, QWidget):
 
         self._on_model_changed()
 
-        # preset drag handle
+        # preset drag handle: SyQon Tools puts it in its action bar
         try:
             from setiastro.saspro.shortcuts import PresetDragHandle
             try:
@@ -1417,15 +1417,12 @@ class _SyQonStudioHubPage(_WorkerCloseGuardMixin, QWidget):
                 _grip = QIcon(syqon_path)
             except Exception:
                 _grip = QIcon()
-            drag_row = QHBoxLayout(); drag_row.setContentsMargins(0, 0, 0, 0)
             self.preset_drag_handle = PresetDragHandle(
                 "syqontools", self.get_preset, icon=_grip,
                 tooltip=self.tr("Drag to the canvas to create a SyQon Studio shortcut.\n"
                         "Drop directly on an image to apply it headlessly."),
                 parent=self,
             )
-            drag_row.addWidget(self.preset_drag_handle); drag_row.addStretch(1)
-            self.layout().addLayout(drag_row)
         except Exception:
             pass
 

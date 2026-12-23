@@ -15,6 +15,8 @@ from PyQt6.QtGui import QIcon, QDesktopServices, QPixmap
 from setiastro.saspro.resources import starnet_path
 
 from setiastro.saspro.syqon_paths import syqon_prism_model_path
+from setiastro.saspro.common_tr import Buttons
+from setiastro.saspro.widgets.action_bar import ActionBar
 from setiastro.saspro.widgets.factory_reset import make_reset_button
 from setiastro.saspro.widgets.guide_hint import point_at
 from setiastro.saspro.widgets.image_utils import extract_mask_resized
@@ -176,7 +178,6 @@ class SyQonToolsDialog(QDialog):
         self.stack.addWidget(self.page_denoise)
         self.stack.addWidget(self.page_sharpen)
 
-        btns = QHBoxLayout()
         self.btn_launch = QPushButton(self.tr("Open Tool"), self)
         self.btn_launch.setToolTip(self.tr(
             "Runs the selected tool on the active image. The result replaces the image; "
@@ -186,11 +187,14 @@ class SyQonToolsDialog(QDialog):
         self.btn_close.clicked.connect(self.reject)
         self.btn_reset = make_reset_button(self)
         self.btn_reset.clicked.connect(self._reset_to_factory)
-        btns.addStretch(1)
-        btns.addWidget(self.btn_launch)
-        btns.addWidget(self.btn_reset)
-        btns.addWidget(self.btn_close)
-        lay.addLayout(btns)
+
+        # The grip (and help) of the page on show sit in the bar's corner.
+        self._page_tools = QWidget(self)
+        tools_row = QHBoxLayout(self._page_tools)
+        tools_row.setContentsMargins(0, 0, 0, 0)
+        self.page_starless.on_embedded = self._sync_page
+        self.bar = ActionBar.dock(self, apply=self.btn_launch, cancel=self.btn_close,
+                                  reset=self.btn_reset, grip=self._page_tools)
 
         self.cmb_family.currentIndexChanged.connect(self._on_family_changed)
 
@@ -257,22 +261,19 @@ class SyQonToolsDialog(QDialog):
         self._sync_page()
 
     def _sync_page(self):
-        key = self.cmb_family.currentData()
-        if key == "studio":
-            self.stack.setCurrentWidget(self.page_studio)
-            self.btn_launch.setVisible(True)
-            self.btn_launch.setText(self.tr("Process"))
-        elif key == "starless":
-            self.stack.setCurrentWidget(self.page_starless)
-            self.btn_launch.setVisible(False)
-        elif key == "denoise":
-            self.stack.setCurrentWidget(self.page_denoise)
-            self.btn_launch.setVisible(True)
-            self.btn_launch.setText(self.tr("Process"))
-        else:
-            self.stack.setCurrentWidget(self.page_sharpen)
-            self.btn_launch.setVisible(True)
-            self.btn_launch.setText(self.tr("Process"))
+        page = {"studio": self.page_studio, "starless": self.page_starless,
+                "denoise": self.page_denoise}.get(self.cmb_family.currentData(), self.page_sharpen)
+        self.stack.setCurrentWidget(page)
+        self.btn_launch.setText(self.tr("Process"))
+        source = page._embedded_dlg if page is self.page_starless else page
+        for old in self._page_tools.findChildren(QWidget, options=Qt.FindChildOption.FindDirectChildrenOnly):
+            old.hide()
+        for name in ("preset_drag_handle", "btn_help"):
+            tool = getattr(source, name, None)
+            if tool is not None:
+                self._page_tools.layout().addWidget(tool)
+                tool.show()
+        self.bar.ignore_enter()
 
     def _launch_selected_tool(self):
         doc = self.get_active_doc()
@@ -297,8 +298,11 @@ class SyQonToolsDialog(QDialog):
             return
 
         if key == "starless":
-            # Already embedded — the Process button inside SyQonStarlessDialog handles it
-            self.page_starless.ensure_embedded(self.parent(), doc)
+            emb = self.page_starless._embedded_dlg
+            if emb is None:
+                self.page_starless.ensure_embedded(self.parent(), doc)
+            else:
+                emb.btn_process.click()         # does nothing while a run has it disabled
             return
 
         if key == "denoise":
@@ -387,6 +391,7 @@ class _SyQonStarlessHubPage(QWidget):
         super().__init__(parent)
         self._embedded_dlg = None
         self._pending_rebuild = None
+        self.on_embedded = None         # called when the embedded dialog was replaced
         lay = QVBoxLayout(self)
         lay.setContentsMargins(0, 0, 0, 0)
         self._lay = lay
@@ -418,16 +423,18 @@ class _SyQonStarlessHubPage(QWidget):
         dlg.setWindowFlags(Qt.WindowType.Widget)
         dlg.setModal(False)
 
-        # Hide the Close button since we're embedded — user closes via SyQon Tools
-        try:
-            dlg.btn_close.hide()
-        except Exception:
-            pass
+        # SyQon Tools' own bar stands in for the dialog's; it shows its grip and help.
+        dlg.findChild(ActionBar).hide()
+        for tool in (dlg.preset_drag_handle, dlg.btn_help):
+            if tool is not None:
+                dlg.destroyed.connect(tool.deleteLater)
 
         self._embedded_dlg = dlg
         self._lbl_no_image.hide()
         self._lay.addWidget(dlg)
         dlg.show()
+        if self.on_embedded is not None:
+            self.on_embedded()
 
     def schedule_rebuild(self, main, doc):
         """Defer + coalesce a rebuild of the embedded Starless dialog.
@@ -694,7 +701,7 @@ class _SyQonDenoiseHubPage(_WorkerCloseGuardMixin, QWidget):
         info.setWordWrap(True)
         lay.addWidget(info)
         lay.addStretch(1)
-        self.btn_cancel = QPushButton(self.tr("Cancel"), self)
+        self.btn_cancel = QPushButton(Buttons.stop(), self)
         self.btn_cancel.setVisible(False)
         self.btn_cancel.clicked.connect(self._cancel_processing)
         lay.addWidget(self.btn_cancel)
@@ -705,7 +712,7 @@ class _SyQonDenoiseHubPage(_WorkerCloseGuardMixin, QWidget):
 
         self._refresh_state()
 
-        # --- preset drag handle (grip), pinned lower-left ---
+        # --- preset drag handle (grip): the hub puts it in its action bar ---
         try:
             from setiastro.saspro.shortcuts import PresetDragHandle
             try:
@@ -713,17 +720,12 @@ class _SyQonDenoiseHubPage(_WorkerCloseGuardMixin, QWidget):
                 _grip_icon = QIcon(syqon_path)
             except Exception:
                 _grip_icon = QIcon()
-            drag_row = QHBoxLayout()
-            drag_row.setContentsMargins(0, 0, 0, 0)
             self.preset_drag_handle = PresetDragHandle(
                 "syqontools", self.get_preset, icon=_grip_icon,
                 tooltip=self.tr("Drag to the canvas to create a SyQon Prism (Denoise) shortcut.\n"
                         "Drop directly on an image to apply it headlessly."),
                 parent=self,
             )
-            drag_row.addWidget(self.preset_drag_handle)
-            drag_row.addStretch(1)
-            self.layout().addLayout(drag_row)
         except Exception:
             pass
 
@@ -1637,12 +1639,12 @@ class _SyQonSharpenHubPage(_WorkerCloseGuardMixin, QWidget):
         lay.addStretch(1)
  
         # Cancel button
-        self.btn_cancel = QPushButton(self.tr("Cancel"), self)
+        self.btn_cancel = QPushButton(Buttons.stop(), self)
         self.btn_cancel.setVisible(False)
         self.btn_cancel.clicked.connect(self._cancel)
         lay.addWidget(self.btn_cancel)
 
-        # --- preset drag handle (grip), pinned lower-left ---
+        # --- preset drag handle (grip): the hub puts it in its action bar ---
         try:
             from setiastro.saspro.shortcuts import PresetDragHandle
             try:
@@ -1650,17 +1652,12 @@ class _SyQonSharpenHubPage(_WorkerCloseGuardMixin, QWidget):
                 _grip_icon = QIcon(syqon_path)
             except Exception:
                 _grip_icon = QIcon()
-            drag_row = QHBoxLayout()
-            drag_row.setContentsMargins(0, 0, 0, 0)
             self.preset_drag_handle = PresetDragHandle(
                 "syqontools", self.get_preset, icon=_grip_icon,
                 tooltip=self.tr("Drag to the canvas to create a SyQon Parallax (Sharpen) shortcut.\n"
                         "Drop directly on an image to apply it headlessly."),
                 parent=self,
             )
-            drag_row.addWidget(self.preset_drag_handle)
-            drag_row.addStretch(1)
-            lay.addLayout(drag_row)
         except Exception:
             pass
  

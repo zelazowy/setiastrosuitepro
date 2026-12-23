@@ -178,6 +178,7 @@ from setiastro.saspro.gaia_downloader import GaiaDownloader, HAS_GAIAXPY
 from setiastro.saspro.gaia_downloader import GaiaSpectraDB
 from setiastro.saspro.gaia_database import get_library
 from setiastro.saspro.help_support import make_help_button
+from setiastro.saspro.widgets.action_bar import ActionBar
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
 
@@ -2363,7 +2364,7 @@ class SSSCDialog(QDialog):
     # ── UI ────────────────────────────────────────────────────────────────────
  
     def _build_ui(self):
-        """One click: the settings on the left, Calibrate under them, and the
+        """One click: the settings on the left, Calibrate in the bottom bar, and the
         results (hidden until the first run) on the right. Plain widgets, so
         the window follows the theme."""
         outer = QHBoxLayout(self)
@@ -2636,29 +2637,20 @@ class SSSCDialog(QDialog):
         self.progress_bar.setVisible(False)
         col.addWidget(self.progress_bar)
 
-        actions = QHBoxLayout()
         self.factory_reset_btn = make_reset_button(self)
         self.factory_reset_btn.clicked.connect(self._reset_to_factory)
-        actions.addWidget(self.factory_reset_btn)
         self.about_btn = QPushButton(self.tr("About"))
         self.about_btn.setToolTip(self.tr("About SSSC — what it is and how it works"))
         self.about_btn.clicked.connect(self._show_about)
-        actions.addWidget(self.about_btn)
-        actions.addStretch(1)
         self.close_btn = QPushButton(self.tr("Close"))
         self.close_btn.clicked.connect(self.reject)
-        actions.addWidget(self.close_btn)
         self.run_btn = QPushButton(self.tr("Calibrate"))
-        self.run_btn.setDefault(True)
-        self.run_btn.setAutoDefault(True)
         run_tip = self.tr(
             "Find the stars, look up their spectra, measure them, solve the system\n"
             "response and correct the colour of the active view, all in one go.")
         self.run_btn.setToolTip(run_tip)
         self.run_btn.setStyleSheet(_primary_button_sheet())
         self.run_btn.clicked.connect(self.calibrate)
-        actions.addWidget(self.run_btn)
-        col.addLayout(actions)
         # After a run: a quiet "Calibrated ✓" until something changes.
         self._run_state = _RunButtonState(
             self, self.run_btn, self.tr("Calibrate"), self.tr("Calibrated ✓"), run_tip,
@@ -2671,15 +2663,10 @@ class SSSCDialog(QDialog):
                               self.osc_chooser.type_combo, self.osc_chooser.cam_combo)
         self.finished.connect(self._run_state.shutdown)
 
-        # Grip + help: their own row, last in the controls column. The grip
-        # carries these settings (spectral_calibration_preset).
+        # The grip carries these settings (spectral_calibration_preset).
         from setiastro.saspro.spectral_calibration_preset import make_preset_grip
+        self.shortcut_grip = make_preset_grip(self, "sssc")
         self.btn_help = make_help_button("sssc", self)
-        grip_row = QHBoxLayout()
-        grip_row.setContentsMargins(0, 0, 0, 0)
-        grip_row.addWidget(make_preset_grip(self, "sssc"))
-        grip_row.addWidget(self.btn_help, 0, Qt.AlignmentFlag.AlignRight)
-        col.addLayout(grip_row)
 
         # ── Results: summary + every chart, after a run ───────────────────────
         self.results_panel = QWidget()
@@ -2695,6 +2682,11 @@ class SSSCDialog(QDialog):
         rl.addWidget(self.canvas, 1)
         self.results_panel.setVisible(False)
         outer.addWidget(self.results_panel, 1)
+
+        # _RunButtonState colours the button: plain once the image is calibrated.
+        ActionBar.dock(self, apply=self.run_btn, cancel=self.close_btn, reset=self.factory_reset_btn,
+                       help=self.btn_help, grip=self.shortcut_grip, accent=False,
+                       left=(self.about_btn,))
 
         # ── Persist filter combos ─────────────────────────────────────────────
         self.r_filter_combo.currentIndexChanged.connect(
@@ -2732,7 +2724,8 @@ class SSSCDialog(QDialog):
 
     def _set_running(self, on: bool):
         self._running = bool(on)
-        for w in (self.run_btn, self.close_btn, self.factory_reset_btn, self.settings_panel):
+        for w in (self.run_btn, self.close_btn, self.factory_reset_btn, self.settings_panel,
+                  self.shortcut_grip, self.btn_help, self.about_btn):
             w.setEnabled(not on)
         self.progress_bar.setVisible(bool(on))
 

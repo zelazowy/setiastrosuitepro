@@ -1,6 +1,8 @@
 #src/setiastro/saspro/clone_stamp.py
 from __future__ import annotations
 
+from setiastro.saspro.common_tr import Buttons
+from setiastro.saspro.widgets.action_bar import ActionBar
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 import numpy as np
 from typing import Optional, Tuple
@@ -361,29 +363,20 @@ class CloneStampDialogPro(QDialog):
             )
         )
 
-        bb = QHBoxLayout()
         self.btn_undo = QPushButton(self.tr("Undo"))
         self.btn_redo = QPushButton(self.tr("Redo"))
-        self.btn_apply = QPushButton(self.tr("Apply to Document"))
+        self.btn_apply = QPushButton(Buttons.apply())
         self.btn_reset = make_reset_button(self)
-        self.btn_close = QPushButton(self.tr("Close"))
+        self.btn_close = QPushButton(Buttons.cancel())
         self.btn_undo.setToolTip(self.tr(
             "Undo the last stroke in this window (Ctrl+Z). Up to 20 steps."))
         self.btn_redo.setToolTip(self.tr("Redo the last undone step (Ctrl+Y)."))
         self.btn_apply.setToolTip(self.tr(
             "Write the edited image back to its image window as one undoable step, "
-            "then close. Close without applying discards the edits."))
+            "then close. Cancel discards the edits."))
 
         self.btn_undo.setEnabled(False)
         self.btn_redo.setEnabled(False)
-
-        bb.addStretch()
-        bb.addWidget(self.btn_undo)
-        bb.addWidget(self.btn_redo)
-        bb.addSpacing(12)
-        bb.addWidget(self.btn_apply)
-        bb.addWidget(self.btn_reset)
-        bb.addWidget(self.btn_close)
 
         root = QHBoxLayout(self)
         root.setContentsMargins(8, 8, 8, 8)
@@ -402,21 +395,10 @@ class CloneStampDialogPro(QDialog):
 
         right.addWidget(ctrls, 0)
 
-        btn_row = QWidget(self)
-        btn_row.setLayout(bb)
-        right.addWidget(btn_row, 0)
-
         right.addStretch(1)
 
-        # Grip + help: their own row at the bottom of the controls column
         from setiastro.saspro.shortcuts import ShortcutGrip
         self.btn_help = make_help_button("clone_stamp", self)
-        grip_row = QHBoxLayout()
-        grip_row.setContentsMargins(0, 0, 0, 0)
-        grip_row.addWidget(ShortcutGrip("clone_stamp", self))
-        grip_row.addStretch(1)
-        grip_row.addWidget(self.btn_help)
-        right.addLayout(grip_row)
 
         right_widget = QWidget(self)
         right_widget.setLayout(right)
@@ -429,6 +411,10 @@ class CloneStampDialogPro(QDialog):
         root.addWidget(right_scroll, 0)
         root.addWidget(sep)
         root.addLayout(left, 1)
+
+        ActionBar.dock(self, apply=self.btn_apply, cancel=self.btn_close, reset=self.btn_reset,
+                       help=self.btn_help, grip=ShortcutGrip("clone_stamp", self),
+                       left=(self.btn_undo, self.btn_redo))
 
         self.view.setMouseTracking(True)
         self.view.viewport().installEventFilter(self)

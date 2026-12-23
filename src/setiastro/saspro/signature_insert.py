@@ -1,5 +1,7 @@
 #saspro/signature_insert.py
 from __future__ import annotations
+from setiastro.saspro.common_tr import Buttons
+from setiastro.saspro.widgets.action_bar import ActionBar
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 from setiastro.saspro.widgets.preview_gestures import is_image_zoom_wheel
 import math
@@ -1154,7 +1156,7 @@ class SignatureInsertDialogPro(QDialog):
         gb.addWidget(self.cmb_style, 3, 1)
 
         self.cb_draw.setToolTip(self.tr(
-            "Draw a frame around each image overlay. While on, Affix Inserts burns the frames into "
+            "Draw a frame around each image overlay. While on, Apply burns the frames into "
             "the image too; turn it off for a clean result."))
         self.b_color.setToolTip(self.tr("Color of the frames around image overlays."))
         tip = self.tr("Frame line width in pixels (1 to 10).")
@@ -1245,12 +1247,12 @@ class SignatureInsertDialogPro(QDialog):
         pv.addWidget(snap_grp)
         pv.addWidget(align_grp)
 
-        # ---- Apply / Clear -------------------------------------------------
-        apply_grp = QGroupBox(self.tr("Apply / Clear"))
+        # ---- Clear (Apply and Reset are in the bar along the bottom) -------
+        apply_grp = QGroupBox(self.tr("Clear"))
         self.grp_apply = apply_grp
         ag = QHBoxLayout(apply_grp)
 
-        b_affix = QPushButton(self.tr("Affix Inserts"))
+        b_affix = QPushButton(Buttons.apply())
         b_affix.setToolTip(self.tr(
             "Burn every overlay into the image as one undoable step; until then the image is "
             "unchanged. Frames are included while Draw Bounding Box is on. Overlays past the "
@@ -1269,8 +1271,6 @@ class SignatureInsertDialogPro(QDialog):
             "off with Enable Tech Card."))
         b_clear.clicked.connect(self._clear_inserts)
 
-        ag.addWidget(b_affix)
-        ag.addWidget(self.btn_reset)
         ag.addWidget(b_clear_sel)
         ag.addWidget(b_clear)
         ag.addStretch(1)
@@ -1289,17 +1289,10 @@ class SignatureInsertDialogPro(QDialog):
         add_sec("bbox", self.tr("Bounding Box Style"), self.grp_bbox, False)
         add_sec("callout", self.tr("Inset Callout"), self.grp_callout, True)
         add_sec("position", self.tr("Position / Align"), self.box_position, False)
-        add_sec("apply", self.tr("Apply / Clear"), self.grp_apply, True)
+        add_sec("apply", self.tr("Clear"), self.grp_apply, True)
         col.addStretch(1)
-        # Grip + help: their own row at the bottom of the controls column
         from setiastro.saspro.shortcuts import ShortcutGrip
         self.btn_doc_help = make_help_button("signature_insert", self)
-        grip_row = QHBoxLayout()
-        grip_row.setContentsMargins(0, 0, 0, 0)
-        grip_row.addWidget(ShortcutGrip("signature_insert", self))
-        grip_row.addStretch(1)
-        grip_row.addWidget(self.btn_doc_help)
-        col.addLayout(grip_row)
 
         left = QWidget()
         left.setLayout(col)
@@ -1335,6 +1328,9 @@ class SignatureInsertDialogPro(QDialog):
         self.main_splitter.splitterMoved.connect(lambda *_: self._save_persistent_ui())
 
         root.addWidget(self.main_splitter, 1)
+
+        ActionBar.dock(self, apply=b_affix, reset=self.btn_reset, help=self.btn_doc_help,
+                       grip=ShortcutGrip("signature_insert", self))
 
         # Callout drag capture
         self.view.viewport().installEventFilter(self)
@@ -1542,7 +1538,7 @@ class SignatureInsertDialogPro(QDialog):
 
         self.chk_callout_enable.setToolTip(self.tr(
             "Show every callout: a box around the source region and lines to its overlay. Hidden "
-            "callouts are left out of Affix Inserts."))
+            "callouts are left out of Apply."))
         self.chk_callout_show_box.setToolTip(self.tr("Draw the box around each callout's source region."))
         self.chk_callout_show_lines.setToolTip(self.tr(
             "Draw the two lines that join each source region to its overlay."))

@@ -1,11 +1,13 @@
 #saspro/tools/star_spikes.py
 from __future__ import annotations
+from setiastro.saspro.common_tr import Buttons
+from setiastro.saspro.widgets.action_bar import ActionBar
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 import numpy as np
 import math
 import threading
 from PyQt6.QtCore import Qt, QThread, pyqtSignal, QCoreApplication
-from PyQt6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QSplitter, QSizePolicy, QWidget,
+from PyQt6.QtWidgets import (QDialog, QVBoxLayout, QLabel, QPushButton, QSplitter, QSizePolicy, QWidget,
                              QFormLayout, QGroupBox, QDoubleSpinBox, QSpinBox, 
                              QMessageBox, QGraphicsView, QGraphicsScene, QGraphicsPixmapItem)
 
@@ -267,14 +269,12 @@ class StarSpikesDialogPro(QDialog):
             f_psf.labelForField(w).setToolTip(tip)
 
         # --- Actions ---
-        row_actions = QHBoxLayout()
-        row_actions.setSpacing(8)
         self.btn_run = QPushButton(self.tr("Generate Spikes"))
         self.btn_run.setToolTip(self.tr(
             "Find stars in the active image and draw spikes into the preview (only inside an "
             "active mask). The image itself changes only when you click Apply."))
         self.btn_run.clicked.connect(self._run)
-        self.btn_apply = QPushButton(self.tr("Apply to Active Document"))
+        self.btn_apply = QPushButton(Buttons.apply())
         self.btn_apply.setToolTip(self.tr(
             "Write the previewed result into the image it was generated from, as an undoable "
             "step. The dialog stays open."))
@@ -285,11 +285,6 @@ class StarSpikesDialogPro(QDialog):
         self.btn_help.clicked.connect(self._show_help)
         self.btn_reset = make_reset_button(self)
         self.btn_reset.clicked.connect(self._reset_to_factory)
-        row_actions.addWidget(self.btn_run)
-        row_actions.addWidget(self.btn_apply)
-        row_actions.addWidget(self.btn_reset)
-        row_actions.addWidget(self.btn_help)
-        row_actions.addStretch(1)
 
         # --- Status ---
         self.status = QLabel(self.tr("Ready"))
@@ -300,17 +295,9 @@ class StarSpikesDialogPro(QDialog):
         left_v.addWidget(grp_detect)
         left_v.addWidget(grp_ap)
         left_v.addWidget(grp_psf)
-        left_v.addLayout(row_actions)
         left_v.addWidget(self.status)
         left_v.addStretch(1)
-        # Grip + help: their own row at the bottom of the controls column
         from setiastro.saspro.shortcuts import ShortcutGrip
-        grip_row = QHBoxLayout()
-        grip_row.setContentsMargins(0, 0, 0, 0)
-        grip_row.addWidget(ShortcutGrip("star_spikes", self))
-        grip_row.addStretch(1)
-        grip_row.addWidget(make_help_button("star_spikes", self))
-        left_v.addLayout(grip_row)
 
         splitter.addWidget(left)
 
@@ -345,6 +332,10 @@ class StarSpikesDialogPro(QDialog):
         # top-level layout contains just the splitter
         root = QVBoxLayout(self)
         root.addWidget(splitter)
+
+        ActionBar.dock(self, apply=self.btn_apply, preview=self.btn_run, reset=self.btn_reset,
+                       help=make_help_button("star_spikes", self), grip=ShortcutGrip("star_spikes", self),
+                       left=(self.btn_help,))
 
         # init pupil visibility
         self._toggle_pupil(False)

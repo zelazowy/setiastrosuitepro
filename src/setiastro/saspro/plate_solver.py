@@ -29,6 +29,7 @@ from PyQt6.QtWidgets import (
 from setiastro.saspro.legacy.image_manager import load_image, save_image   # <<<< IMPORTANT
 # "Watch it solve": display-only stage hooks, inert unless a window watches.
 from setiastro.saspro import plate_solve_live as _live
+from setiastro.saspro.widgets.action_bar import ActionBar
 try:
     from setiastro.saspro.imageops.stretch import stretch_mono_image, stretch_color_image
 except Exception:
@@ -6955,13 +6956,10 @@ class PlateSolverDialog(QDialog):
         self.status.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Minimum)
         main.addWidget(self.status)
 
-        btn_row = QHBoxLayout()
         self.btn_apply_vbundle = QPushButton(self.tr("Apply to View Bundle…"), self)
         self.btn_apply_vbundle.setToolTip(self.tr(
             "Plate-solve every view in a View Bundle with these settings. Files "
             "in the bundle are solved and saved back over the original file."))
-        btn_row.addWidget(self.btn_apply_vbundle)
-        btn_row.addStretch(1)
         self.btn_go = QPushButton(self.tr("Start"), self)
         self.btn_go.setToolTip(self.tr(
             "Solve with the settings above. In Active View mode the solution is "
@@ -6969,17 +6967,12 @@ class PlateSolverDialog(QDialog):
         from setiastro.saspro.widgets.factory_reset import make_reset_button
         self.btn_reset = make_reset_button(self)
         self.btn_close = QPushButton(self.tr("Close"), self)
-        btn_row.addWidget(self.btn_go)
-        btn_row.addWidget(self.btn_reset)
-        btn_row.addWidget(self.btn_close)
-        main.addLayout(btn_row)
 
         from setiastro.saspro.shortcuts import PresetDragHandle
         try:
             from setiastro.saspro.resources import platesolve_path as _ps_icon
         except Exception:
             _ps_icon = None
-        drag_row = QHBoxLayout()
         self.preset_drag_handle = PresetDragHandle(
             "plate_solve",
             self.current_preset,
@@ -6991,10 +6984,9 @@ class PlateSolverDialog(QDialog):
             ),
             parent=self,
         )
-        drag_row.addWidget(self.preset_drag_handle)
-        drag_row.addStretch(1)
-        drag_row.addWidget(make_help_button("plate_solver", self))
-        main.addLayout(drag_row)
+        ActionBar.dock(self, apply=self.btn_go, cancel=self.btn_close, reset=self.btn_reset,
+                       help=make_help_button("plate_solver", self), grip=self.preset_drag_handle,
+                       right=(self.btn_apply_vbundle,))
 
         # ---------------- Connections ----------------
         self.mode_combo.currentIndexChanged.connect(self.stack.setCurrentIndex)

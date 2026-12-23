@@ -19,7 +19,9 @@ from PyQt6.QtGui import (QImage, QPixmap, QPainter, QColor, QPalette, QLinearGra
 # DATA TYPES
 # =============================================================================
 from setiastro.saspro.widgets.hold_preview import HoldPreview, compare_hint
-from setiastro.saspro.widgets.factory_reset import snapshot_controls, restore_controls
+from setiastro.saspro.common_tr import Buttons
+from setiastro.saspro.widgets.action_bar import ActionBar
+from setiastro.saspro.widgets.factory_reset import make_reset_button, snapshot_controls, restore_controls
 @dataclass
 class Color:
     r: float
@@ -1129,7 +1131,7 @@ class AstroSpikeWindow(QDialog):
         
         self._init_ui()
         self._apply_dark_theme()
-        # Factory brush sizes (Star Size / Eraser) for "↺ Reset"; the spike
+        # Factory brush sizes (Star Size / Eraser) for Reset; the spike
         # parameters reset from SpikeConfig(), the active tool is left alone.
         self._factory_tools = snapshot_controls(
             self, exclude=(self.controls, self.btn_pan, self.btn_brush_add, self.btn_eraser))
@@ -1169,26 +1171,14 @@ class AstroSpikeWindow(QDialog):
         top_layout.setContentsMargins(10, 0, 10, 0)
         top_layout.setSpacing(15)
         
-        # Apply to Document button
-        btn_apply = QPushButton(self.tr("✓ Apply to Document"))
+        btn_apply = QPushButton(Buttons.apply())
         btn_apply.setToolTip(self.tr(
             "Blend the spikes into the image (screen blend, undoable) and close this window."))
         btn_apply.clicked.connect(self.apply_to_document)
-        btn_apply.setStyleSheet("background: #007acc; color: white; font-weight: bold; padding: 8px 16px;")
-        
         btn_save = QPushButton(self.tr("💾 Save Image"))
         btn_save.setToolTip(self.tr(
             "Save an 8-bit copy with the spikes as PNG, JPEG or TIFF. The open image is not changed."))
         btn_save.clicked.connect(self.save_image)
-        
-        top_layout.addWidget(btn_apply)
-        top_layout.addWidget(btn_save)
-        
-        # Separator
-        line1 = QWidget()
-        line1.setFixedWidth(1)
-        line1.setStyleSheet("background: #444;")
-        top_layout.addWidget(line1)
         
         # Undo/Redo
         self.btn_undo = QPushButton(self.tr("↩️ Undo"))
@@ -1330,7 +1320,6 @@ class AstroSpikeWindow(QDialog):
         self.controls = ControlPanel(self.config)
         self.controls.setFixedWidth(340)
         self.controls.config_changed.connect(self.on_config_changed)
-        self.controls.reset_requested.connect(self.reset_config)
         
         controls_container = QWidget()
         controls_container.setObjectName("controlsContainer")
@@ -1342,6 +1331,10 @@ class AstroSpikeWindow(QDialog):
         
         # content_area deve espandersi verticalmente per riempire lo spazio disponibile
         root_layout.addWidget(content_area, stretch=1)
+
+        btn_reset = make_reset_button(self)
+        btn_reset.clicked.connect(self.reset_config)
+        ActionBar.dock(self, apply=btn_apply, reset=btn_reset, right=(btn_save,))
         
         # Style
         self.setStyleSheet("""
@@ -1591,7 +1584,6 @@ class SliderControl(QWidget):
 class ControlPanel(QWidget):
     """Control panel with all spike parameters."""
     config_changed = pyqtSignal(SpikeConfig)
-    reset_requested = pyqtSignal()
 
     def __init__(self, config: SpikeConfig):
         super().__init__()
@@ -1609,11 +1601,6 @@ class ControlPanel(QWidget):
         lbl_title.setStyleSheet("font-weight: bold; color: #888; letter-spacing: 1px;")
         header_layout.addWidget(lbl_title)
         header_layout.addStretch()
-        
-        btn_reset = QPushButton(self.tr("↺ Reset"))
-        btn_reset.setStyleSheet("background: #333; border: 1px solid #555; padding: 4px 8px; font-size: 11px;")
-        btn_reset.clicked.connect(self.reset_requested.emit)
-        header_layout.addWidget(btn_reset)
         
         main_layout.addLayout(header_layout)
         

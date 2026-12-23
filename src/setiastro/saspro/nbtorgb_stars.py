@@ -1,5 +1,7 @@
 #saspro/nbtorgb_stars.py
 from __future__ import annotations
+from setiastro.saspro.common_tr import Buttons
+from setiastro.saspro.widgets.action_bar import ActionBar
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 import os
 import numpy as np
@@ -353,7 +355,6 @@ class NBtoRGBStars(QWidget):
         self.sld_sat.setToolTip(sat_tip)
 
         # Actions
-        act = QHBoxLayout()
         self.btn_preview = QPushButton(self.tr("Preview Combine")); self.btn_preview.clicked.connect(self._preview_combine)
         self.btn_push = QPushButton(self.tr("Push Final to New View")); self.btn_push.clicked.connect(self._push_final)
         self.btn_preview.setToolTip(self.tr(
@@ -361,22 +362,16 @@ class NBtoRGBStars(QWidget):
             "Click again after changing a setting; the preview does not update by itself."))
         self.btn_push.setToolTip(self.tr(
             "Open the last Preview Combine result as a new image window."))
-        act.addWidget(self.btn_preview); act.addWidget(self.btn_push)
-        left.addLayout(act)
 
         from setiastro.saspro.resources import get_resources
 
-        clr_row = QHBoxLayout()
-        self.btn_reset = QPushButton(self.tr("Reset Adjustments"))
+        self.btn_reset = QPushButton(Buttons.reset())
         self.btn_reset.setToolTip(self.tr("Restore ratio, star stretch, stretch factor and\n"
                                   "saturation to their defaults (loaded images are kept)."))
         self.btn_reset.clicked.connect(self._reset_adjustments)
         self.btn_clear = QPushButton(self.tr("Clear Inputs"))
         self.btn_clear.setToolTip(self.tr("Unload all loaded images and clear the preview. Settings stay."))
         self.btn_clear.clicked.connect(self._clear_inputs)
-        clr_row.addWidget(self.btn_reset)
-        clr_row.addWidget(self.btn_clear)
-        left.addLayout(clr_row)
 
         # Spinner (resource-based)
         self.spinner = QLabel(self)
@@ -391,15 +386,8 @@ class NBtoRGBStars(QWidget):
         left.addWidget(self.spinner)
 
         left.addStretch(1)
-        # Grip + help: their own row at the bottom of the left column
         from setiastro.saspro.shortcuts import ShortcutGrip
         self.btn_doc_help = make_help_button("nb_rgb_stars", self)
-        grip_row = QHBoxLayout()
-        grip_row.setContentsMargins(0, 0, 0, 0)
-        grip_row.addWidget(ShortcutGrip("nbtorgb", self))
-        grip_row.addStretch(1)
-        grip_row.addWidget(self.btn_doc_help)
-        left.addLayout(grip_row)
         root.addWidget(left_host, 0)
 
         # -------- right: preview (zoom/pan like PPP)
@@ -433,6 +421,9 @@ class NBtoRGBStars(QWidget):
         self.sld_stretch.valueChanged.connect(lambda *_: None)
         self.sld_sat.valueChanged.connect(lambda *_: None)
         self.setLayout(root)
+
+        ActionBar.dock(self, apply=self.btn_push, preview=self.btn_preview, reset=self.btn_reset,
+                       help=self.btn_doc_help, grip=ShortcutGrip("nbtorgb", self), left=(self.btn_clear,))
         self.setMinimumSize(980, 640)
 
         self.zoom_bar = PreviewZoomBar.under(

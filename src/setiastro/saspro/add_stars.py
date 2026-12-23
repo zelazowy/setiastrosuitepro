@@ -1,5 +1,6 @@
 #saspro/add_stars.py
 from __future__ import annotations
+from setiastro.saspro.widgets.action_bar import ActionBar
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
 import os
 import numpy as np
@@ -556,8 +557,6 @@ class AddStarsDialog(QDialog):
         self._sync_star_row()
 
         # Buttons
-        brow = QHBoxLayout()
-        brow.addStretch(1)
         btn_apply = QPushButton(self.tr("Apply")); btn_apply.clicked.connect(self._apply)
         btn_apply.setToolTip(self.tr(
             "Write the blend into the Starless View image as an undoable Stars Added step, "
@@ -565,18 +564,12 @@ class AddStarsDialog(QDialog):
         self.btn_apply = btn_apply
         self.btn_reset = make_reset_button(self); self.btn_reset.clicked.connect(self._reset_to_factory)
         btn_cancel= QPushButton(self.tr("Cancel")); btn_cancel.clicked.connect(self.reject)
-        brow.addWidget(btn_apply); brow.addWidget(self.btn_reset); brow.addWidget(btn_cancel)
-        layout.addLayout(brow)
 
-        # Grip + help: their own row at the bottom
         from setiastro.saspro.shortcuts import ShortcutGrip
         self.btn_help = make_help_button("add_stars", self)
-        grip_row = QHBoxLayout()
-        grip_row.setContentsMargins(0, 0, 0, 0)
-        grip_row.addWidget(ShortcutGrip("add_stars", self))
-        grip_row.addStretch(1)
-        grip_row.addWidget(self.btn_help)
-        layout.addLayout(grip_row)
+
+        ActionBar.dock(self, apply=btn_apply, cancel=btn_cancel, reset=self.btn_reset,
+                       help=self.btn_help, grip=ShortcutGrip("add_stars", self))
 
         self.setMinimumSize(900, 650)
 

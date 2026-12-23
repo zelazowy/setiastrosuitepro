@@ -1,5 +1,7 @@
 #saspro/continuum_subtract.py
 from __future__ import annotations
+from setiastro.saspro.common_tr import Buttons
+from setiastro.saspro.widgets.action_bar import ActionBar
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
 from setiastro.saspro.main_helpers import non_blocking_sleep
 import os
@@ -401,24 +403,19 @@ class QPreviewDialog(QDialog):
         self._status.setStyleSheet("font-size:11px; color: palette(placeholderText);")
         outer.addWidget(self._status)
 
-        btn_row = QHBoxLayout()
-        btn_row.addStretch(1)
         self._btn_accept = QPushButton(self.tr("Accept — Run Final"))
-        self._btn_accept.setDefault(True)
         self._btn_accept.setToolTip(self.tr("Run the subtraction at full resolution for every filter, each "
                                             "with its own Q, and open the results as new images."))
         self._btn_accept.clicked.connect(self._on_accept)
-        btn_row.addWidget(self._btn_accept)
 
         btn_reset = make_reset_button(self)
         btn_reset.setToolTip(self.tr("Set Q back to {0:.2f} for every filter").format(DEFAULT_Q))
         btn_reset.clicked.connect(self._reset_q)
-        btn_row.addWidget(btn_reset)
 
         btn_cancel = QPushButton(self.tr("Cancel"))
         btn_cancel.clicked.connect(self.reject)
-        btn_row.addWidget(btn_cancel)
-        outer.addLayout(btn_row)
+
+        ActionBar.dock(self, apply=self._btn_accept, cancel=btn_cancel, reset=btn_reset)
 
         self.zoom_bar = PreviewZoomBar.under(
             self,
@@ -1935,7 +1932,7 @@ class ContinuumSubtractTab(QWidget):
         mid_widget.setLayout(mid_col)
         top_cols.addWidget(mid_widget, 2)
 
-        # ── Bottom row ────────────────────────────────────────────────────────
+        # ── Status row, and the buttons for the action bar ────────────────────
         bottom_row = QHBoxLayout()
         self.execute_button = QPushButton(self.tr("Execute"))
         self.execute_button.setToolTip(self.tr(
@@ -1961,33 +1958,26 @@ class ContinuumSubtractTab(QWidget):
             "size; anything ambiguous is left for you."))
         self.fill_button.clicked.connect(lambda: self.autofill_from_open_docs(announce=True))
 
-        bottom_row.addWidget(self.execute_button)
-        bottom_row.addWidget(self.btn_reset)
-        bottom_row.addWidget(self.clear_button)
-        bottom_row.addWidget(self.fill_button)
         bottom_row.addWidget(self.spinnerLabel)
         bottom_row.addWidget(self.statusLabel, 1)
-        # In bottom_row, after clear_button:
         self.wb_diag_button = QPushButton(self.tr("WB Diagnostics…"))
         self.wb_diag_button.clicked.connect(self._show_wb_diagnostics)
         self.wb_diag_button.setEnabled(False)  # enabled after first result
         self.wb_diag_button.setToolTip(self.tr(
             "Show the calibration plots and fit numbers for each filter. They open by themselves beside "
             "the Q Preview; this brings them back once a calibration has run."))
-        bottom_row.addWidget(self.wb_diag_button)
+        close_button = QPushButton(Buttons.close())
+        close_button.clicked.connect(self.close)
         main_layout.addLayout(top_cols)
         main_layout.addLayout(bottom_row)
 
-        # Grip + help: their own row at the bottom
         from setiastro.saspro.shortcuts import ShortcutGrip
         self.btn_help = make_help_button("continuum_subtract", self)
-        grip_row = QHBoxLayout()
-        grip_row.setContentsMargins(0, 0, 0, 0)
-        grip_row.addWidget(ShortcutGrip("contsub", self))
-        grip_row.addStretch(1)
-        grip_row.addWidget(self.btn_help)
-        main_layout.addLayout(grip_row)
         self.setLayout(main_layout)
+
+        ActionBar.dock(self, apply=self.execute_button, cancel=close_button, reset=self.btn_reset,
+                       help=self.btn_help, grip=ShortcutGrip("contsub", self),
+                       left=(self.fill_button, self.clear_button, self.wb_diag_button))
         self.installEventFilter(self)
 
         for _cb in (self.linear_output_checkbox, self.denoise_checkbox,

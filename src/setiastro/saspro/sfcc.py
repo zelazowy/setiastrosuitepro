@@ -213,6 +213,7 @@ from setiastro.saspro.backgroundneutral import background_neutralize_rgb, auto_r
 # --- Gaia XP fallback (optional) ---
 from setiastro.saspro.gaia_downloader import GaiaDownloader, HAS_GAIAXPY
 from setiastro.saspro.help_support import make_help_button
+from setiastro.saspro.widgets.action_bar import ActionBar, primary_sheet as _primary_button_sheet
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
 from setiastro.saspro import cds_health
@@ -1442,7 +1443,6 @@ class _RunButtonState(QObject):
         self._btn.setText(self._done_ui[0])
         self._btn.setToolTip(self._done_ui[1])
         self._btn.setStyleSheet("")
-        self._btn.setDefault(False)
 
     def rearm(self, *_):
         if not self.done:
@@ -1452,7 +1452,6 @@ class _RunButtonState(QObject):
         self._btn.setText(self._idle[0])
         self._btn.setToolTip(self._idle[1])
         self._btn.setStyleSheet(_primary_button_sheet())
-        self._btn.setDefault(True)
 
     def _on_doc_changed(self):
         if self.done and not self._same_image(self._doc):
@@ -1480,19 +1479,6 @@ class _RunButtonState(QObject):
             except Exception:
                 pass
         self._follow_conn = None
-
-
-def _primary_button_sheet() -> str:
-    """The run button: the theme's selection colour, the one thing to press."""
-    from setiastro.saspro.widgets.theme_colors import CONTROL_RADIUS, theme_colors
-    c = theme_colors()
-    return (
-        f"QPushButton {{ background: {c.accent.name()}; color: {c.on_accent.name()};"
-        f" border: 1px solid {c.accent.name()}; border-radius: {CONTROL_RADIUS}px;"
-        f" padding: 5px 18px; font-weight: bold; }}"
-        f" QPushButton:hover {{ background: {c.accent_hover.name()}; }}"
-        f" QPushButton:disabled {{ background: {c.raised.name()}; color: {c.muted.name()};"
-        f" border-color: {c.line.name()}; }}")
 
 
 def _relayout_on_draw(fig, rect=None) -> None:
@@ -2085,7 +2071,7 @@ class SFCCDialog(QDialog):
         self.close()
 
     def _build_ui(self):
-        """One click: the settings on the left, Calibrate under them, and the
+        """One click: the settings on the left, Calibrate in the bottom bar, and the
         results (hidden until the first run) on the right.
 
         NBExtract overrides this with its own one-click window (and keeps
@@ -2246,24 +2232,16 @@ class SFCCDialog(QDialog):
         self.progress_bar.setVisible(False)
         col.addWidget(self.progress_bar)
 
-        actions = QHBoxLayout()
         self.factory_reset_btn = make_reset_button(self)
         self.factory_reset_btn.clicked.connect(self._reset_to_factory)
-        actions.addWidget(self.factory_reset_btn)
-        actions.addStretch(1)
         self.close_btn = QPushButton(self.tr("Close")); self.close_btn.clicked.connect(self.reject)
-        actions.addWidget(self.close_btn)
         self.run_btn = QPushButton(self.tr("Calibrate"))
-        self.run_btn.setDefault(True)
-        self.run_btn.setAutoDefault(True)
         run_tip = self.tr(
             "Find the stars, look up their spectra, measure them and correct the colour\n"
             "of the active view, all in one go.")
         self.run_btn.setToolTip(run_tip)
         self.run_btn.setStyleSheet(_primary_button_sheet())
         self.run_btn.clicked.connect(self.calibrate)
-        actions.addWidget(self.run_btn)
-        col.addLayout(actions)
         # After a run: a quiet "Calibrated ✓" until something changes.
         self._run_state = _RunButtonState(
             self, self.run_btn, self.tr("Calibrate"), self.tr("Calibrated ✓"), run_tip,
@@ -2276,16 +2254,10 @@ class SFCCDialog(QDialog):
                               self.osc_chooser.cam_combo)
         self.finished.connect(self._run_state.shutdown)
 
-        # Grip + help: their own row, last in the controls column. The grip
-        # carries these settings (spectral_calibration_preset).
+        # The grip carries these settings (spectral_calibration_preset).
         from setiastro.saspro.spectral_calibration_preset import make_preset_grip
         self.shortcut_grip = make_preset_grip(self, "sfcc")
         self.btn_help = make_help_button("sfcc", self)
-        grip_row = QHBoxLayout()
-        grip_row.setContentsMargins(0, 0, 0, 0)
-        grip_row.addWidget(self.shortcut_grip)
-        grip_row.addWidget(self.btn_help, 0, Qt.AlignmentFlag.AlignRight)
-        col.addLayout(grip_row)
 
         # ── Results: summary + every chart, after a run ────────────────
         self.results_panel = QWidget()
@@ -2301,6 +2273,10 @@ class SFCCDialog(QDialog):
         rl.addWidget(self.canvas, 1)
         self.results_panel.setVisible(False)
         outer.addWidget(self.results_panel, 1)
+
+        # _RunButtonState colours the button: plain once the image is calibrated.
+        ActionBar.dock(self, apply=self.run_btn, cancel=self.close_btn, reset=self.factory_reset_btn,
+                       help=self.btn_help, grip=self.shortcut_grip, accent=False)
 
         # No 3×3 matrix or gradient controls: both were hidden in the two-step
         # layout too, and run_spcc treats a missing color_matrix_chk as off.
@@ -2321,7 +2297,8 @@ class SFCCDialog(QDialog):
     def _set_running(self, on: bool):
         self._running = bool(on)
         for w in (getattr(self, "run_btn", None), getattr(self, "close_btn", None),
-                  getattr(self, "factory_reset_btn", None), getattr(self, "settings_panel", None)):
+                  getattr(self, "factory_reset_btn", None), getattr(self, "settings_panel", None),
+                  getattr(self, "shortcut_grip", None), getattr(self, "btn_help", None)):
             if w is not None:
                 w.setEnabled(not on)
         pb = getattr(self, "progress_bar", None)

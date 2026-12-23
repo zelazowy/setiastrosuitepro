@@ -16,6 +16,7 @@ from PyQt6.QtWidgets import (
 )
 
 from setiastro.saspro.file_utils import sanitize_filename
+from setiastro.saspro.widgets.action_bar import ActionBar
 from setiastro.saspro.widgets.factory_reset import make_reset_button
 from setiastro.saspro.widgets.guide_hint import point_at
 from setiastro.saspro.widgets.action_prompt import Action, ask_action
@@ -1101,7 +1102,6 @@ class ExportFitsDialog(QDialog):
         v.addLayout(form)
         v.addWidget(_scrolled(self.fmt_section), 1)
 
-        btns = QHBoxLayout()
         btn_apply = QPushButton(self.tr("Apply"))
         btn_apply.setToolTip(self.tr("Save the active view (or all open views) now. The open image "
                                      "itself is not renamed or marked as saved."))
@@ -1114,15 +1114,8 @@ class ExportFitsDialog(QDialog):
         btn_close.clicked.connect(self.close)
         btn_reset = make_reset_button(self)
         btn_reset.clicked.connect(self._reset_to_factory)
-        btns.addWidget(btn_apply)
-        btns.addWidget(self.btn_apply_vbundle)
-        btns.addStretch(1)
-        btns.addWidget(btn_reset)
-        btns.addWidget(btn_close)
-        v.addLayout(btns)
 
         from setiastro.saspro.shortcuts import PresetDragHandle
-        grip = QHBoxLayout()
         icon = QIcon(disk_path) if disk_path else QIcon()
         self.preset_drag_handle = PresetDragHandle(
             COMMAND_ID,
@@ -1134,9 +1127,9 @@ class ExportFitsDialog(QDialog):
             ),
             parent=self,
         )
-        grip.addWidget(self.preset_drag_handle)
-        grip.addStretch(1)
-        v.addLayout(grip)
+        ActionBar.dock(self, apply=btn_apply, cancel=btn_close, reset=btn_reset,
+                       grip=self.preset_drag_handle, right=(self.btn_apply_vbundle,))
+
         self.setMinimumSize(560, 480)
         self.resize(620, 820)
         try:

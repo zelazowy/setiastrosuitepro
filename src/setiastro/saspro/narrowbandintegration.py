@@ -1,6 +1,8 @@
 #saspro/narrowbandintegration.py
 
 from __future__ import annotations
+from setiastro.saspro.common_tr import Buttons
+from setiastro.saspro.widgets.action_bar import ActionBar
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, preview_ratio
 import numpy as np
 
@@ -929,10 +931,9 @@ class NarrowbandIntegrationDialog(QDialog):
         self.cb_small.toggled.connect(self._schedule_preview)
         left_outer.addWidget(self.cb_small)
 
-        btn_row = QHBoxLayout()
-        self.btn_apply     = QPushButton(self.tr("Apply to Current View"))
+        self.btn_apply     = QPushButton(Buttons.apply())
         self.btn_apply_new = QPushButton(self.tr("Apply as New Document"))
-        self.btn_reset     = QPushButton(self.tr("↺ Reset"))
+        self.btn_reset     = QPushButton(Buttons.reset())
         self.btn_apply.setToolTip(self.tr(
             "Write the result into the broadband RGB image chosen at the top."))
         self.btn_apply_new.setToolTip(self.tr(
@@ -940,22 +941,9 @@ class NarrowbandIntegrationDialog(QDialog):
         self.btn_apply.clicked.connect(self._apply_to_current)
         self.btn_apply_new.clicked.connect(self._apply_as_new)
         self.btn_reset.clicked.connect(self._reset_controls)
-        btn_row.addWidget(self.btn_apply)
-        btn_row.addWidget(self.btn_apply_new)
-        btn_row.addWidget(self.btn_reset)
 
-        btn_row.addStretch(1)
-        left_outer.addLayout(btn_row)
-
-        # Grip + help: their own row at the bottom of the controls column
         from setiastro.saspro.shortcuts import ShortcutGrip
         self.btn_help = make_help_button("narrowband_integration", self)
-        grip_row = QHBoxLayout()
-        grip_row.setContentsMargins(0, 0, 0, 0)
-        grip_row.addWidget(ShortcutGrip("narrowband_integration", self))
-        grip_row.addStretch(1)
-        grip_row.addWidget(self.btn_help)
-        left_outer.addLayout(grip_row)
 
         # ── RIGHT PANE ─────────────────────────────────────────────────────
         right_widget = QWidget()
@@ -979,6 +967,9 @@ class NarrowbandIntegrationDialog(QDialog):
         self.lbl_preview.setMinimumSize(10, 10)
         self.scroll.setWidget(self.lbl_preview)
         right.addWidget(self.scroll, 1)
+
+        ActionBar.dock(self, apply=self.btn_apply, reset=self.btn_reset, help=self.btn_help,
+                       grip=ShortcutGrip("narrowband_integration", self), right=(self.btn_apply_new,))
 
         vp = self.scroll.viewport()
         vp.setMouseTracking(True)

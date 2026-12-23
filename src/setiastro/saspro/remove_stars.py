@@ -44,6 +44,7 @@ except Exception:
     cv2 = None
 
 # Shared utilities
+from setiastro.saspro.widgets.action_bar import ActionBar
 from setiastro.saspro.widgets.image_utils import extract_mask_from_document as _active_mask_array_from_doc
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
@@ -1088,7 +1089,6 @@ class SyQonStarlessDialog(QDialog):
         lay.addWidget(self.chk_live_preview)
         lay.addWidget(formw)
 
-        btns = QHBoxLayout()
         self.btn_process = QPushButton(self.tr("Process"), self)
         self.btn_process.setToolTip(self.tr(
             "Remove the stars from the image this window was opened for. An active mask limits "
@@ -1098,13 +1098,9 @@ class SyQonStarlessDialog(QDialog):
         self.btn_process.clicked.connect(self._process)
         self.btn_reset.clicked.connect(self._reset_to_factory)
         self.btn_close.clicked.connect(self.close)
-        btns.addWidget(self.btn_process)
-        btns.addWidget(self.btn_reset)
-        btns.addStretch(1)
-        btns.addWidget(self.btn_close)
-        lay.addLayout(btns)
 
         # --- preset drag handle (grip) ---
+        self.preset_drag_handle = self.btn_help = None
         try:
             from setiastro.saspro.shortcuts import PresetDragHandle
             from setiastro.saspro.help_support import make_help_button
@@ -1112,8 +1108,6 @@ class SyQonStarlessDialog(QDialog):
                 _grip_icon = QIcon(syqon_path)
             except Exception:
                 _grip_icon = QIcon()
-            drag_row = QHBoxLayout()
-            drag_row.setContentsMargins(0, 0, 0, 0)
             self.preset_drag_handle = PresetDragHandle(
                 "remove_stars", self.get_preset, icon=_grip_icon,
                 tooltip=self.tr(
@@ -1123,13 +1117,12 @@ class SyQonStarlessDialog(QDialog):
                 ),
                 parent=self,
             )
-            drag_row.addWidget(self.preset_drag_handle)
-            drag_row.addStretch(1)
             self.btn_help = make_help_button("remove_stars", self)
-            drag_row.addWidget(self.btn_help)
-            lay.addLayout(drag_row)
         except Exception:
             pass
+
+        ActionBar.dock(self, apply=self.btn_process, cancel=self.btn_close, reset=self.btn_reset,
+                       help=self.btn_help, grip=self.preset_drag_handle)
 
         self.cmb_engine.currentIndexChanged.connect(self._on_engine_changed)
         self.edt_cli_path.textChanged.connect(self._refresh_state)

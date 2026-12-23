@@ -6,6 +6,8 @@ import math
 import random
 import sys
 from PyQt6.QtCore import QByteArray
+from setiastro.saspro.common_tr import Buttons
+from setiastro.saspro.widgets.action_bar import ActionBar
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.file_utils import is_appledouble
 from setiastro.saspro.widgets.factory_reset import make_reset_button
@@ -1945,22 +1947,17 @@ class StellarAlignmentDialog(QDialog):
         controls.addWidget(xform_box)
 
         # run + status
-        run_row = QHBoxLayout()
         self.btn_run = QPushButton(self.tr("Run Alignment"))
         self.btn_run.setToolTip(self.tr(
             "Align the target onto the source with these settings. The result appears in the "
             "preview on the right."))
         self.btn_run.clicked.connect(self.run_alignment)
-        run_row.addWidget(self.btn_run, 1)
         self.btn_reset = make_reset_button(self)
         self.btn_reset.clicked.connect(self._reset_to_factory)
-        run_row.addWidget(self.btn_reset)
-        controls.addLayout(run_row)
 
         # Drag-to-canvas grip (PI-style "new instance"). Deferred import
         # avoids an import cycle (shortcuts.py imports things back from this
-        # file). Lives on its own row at the bottom of the controls column
-        # so it's unmistakably a drag handle, not a run button. Dropping on
+        # file). Dropping on
         # empty canvas creates a shortcut carrying the dialog's current
         # settings; dropping on an image view runs the tool headlessly
         # against that view, same wiring every other tool uses.
@@ -1980,8 +1977,6 @@ class StellarAlignmentDialog(QDialog):
             except Exception:
                 _grip_icon = QIcon()
 
-            drag_row = QHBoxLayout()
-            drag_row.setContentsMargins(0, 0, 0, 0)
             self.preset_drag_handle = PresetDragHandle(
                 "star_align",
                 self._collect_preset_for_grip,
@@ -1993,24 +1988,15 @@ class StellarAlignmentDialog(QDialog):
                 ),
                 parent=self,
             )
-            drag_row.addWidget(self.preset_drag_handle)
-            drag_row.addStretch(1)
         except Exception:
             # If shortcuts.py isn't importable in this host (e.g. test
             # harness), silently skip the grip — the rest of the dialog
             # still works.
-            drag_row = None
+            self.preset_drag_handle = None
 
         self.status_label = QLabel(self.tr("Status: Ready"))
         self.status_label.setAlignment(Qt.AlignmentFlag.AlignLeft)
         controls.addWidget(self.status_label)
-
-        # Grip + help: the last row of the controls column
-        if drag_row is None:
-            drag_row = QHBoxLayout()
-            drag_row.addStretch(1)
-        drag_row.addWidget(make_help_button("star_alignment", self))
-        controls.addLayout(drag_row)
 
         L.addLayout(controls)
 
@@ -2032,8 +2018,7 @@ class StellarAlignmentDialog(QDialog):
         rg.addWidget(self.btn_autostretch)
 
         # actions
-        actions_row = QHBoxLayout()
-        self.btn_apply_active = QPushButton(self.tr("Apply to Active View"))
+        self.btn_apply_active = QPushButton(Buttons.apply())
         self.btn_create_view = QPushButton(self.tr("Create New View"))
         self.btn_apply_active.setToolTip(self.tr(
             "Replace the pixels of the active image (the image window you last clicked) with "
@@ -2043,12 +2028,13 @@ class StellarAlignmentDialog(QDialog):
             "close this window."))
         self.btn_apply_active.clicked.connect(self.apply_to_active_view)
         self.btn_create_view.clicked.connect(self.create_new_view)
-        actions_row.addWidget(self.btn_apply_active)
-        actions_row.addWidget(self.btn_create_view)
-        rg.addLayout(actions_row)
 
         right.addWidget(grp)
         L.addLayout(right)
+
+        ActionBar.dock(self, apply=self.btn_apply_active, preview=self.btn_run, reset=self.btn_reset,
+                       help=make_help_button("star_alignment", self), grip=self.preset_drag_handle,
+                       right=(self.btn_create_view,))
 
         # populate combos initially
         self._populate_view_combos()
@@ -3362,7 +3348,7 @@ class StellarAlignmentDialog(QDialog):
     def _output_image(self) -> np.ndarray | None:
         if self.aligned_image is None:
             point_at(self.btn_run, self.tr(
-                "Click Run Alignment first, then send the result with Apply to Active View or "
+                "Click Run Alignment first, then send the result with Apply or "
                 "Create New View."))
             return None
         img = self.aligned_image

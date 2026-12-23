@@ -1,6 +1,8 @@
 # src/setiastro/saspro/narrowband_normalization.py
 from __future__ import annotations
 
+from setiastro.saspro.common_tr import Buttons
+from setiastro.saspro.widgets.action_bar import ActionBar
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 import os
 import numpy as np
@@ -232,30 +234,16 @@ class NarrowbandNormalization(QWidget):
         colA.addWidget(self.grp_sho_extras)
         colA.addStretch(1)
 
-        # Column B: normalization + actions
+        # Column B: normalization, and which view Apply writes to
         colB.addWidget(self.grp_norm)
 
-        actions = QGroupBox(self.tr("Actions"), self)
-        actv = QVBoxLayout(actions); actv.setSpacing(6)
-        for b in (self.btn_clear, self.btn_preview, self.btn_apply, self.btn_push, self.btn_reset):
-            b.setMinimumHeight(28)
-            actv.addWidget(b)
-            if b is self.btn_apply:
-                actv.addWidget(self.lbl_apply_target)
-        colB.addWidget(actions)
+        colB.addWidget(self.lbl_apply_target)
         colB.addStretch(1)
 
         left_row.addLayout(colA, 1)
         left_row.addLayout(colB, 1)
-        # Grip + help: their own row under both control columns
         from setiastro.saspro.shortcuts import ShortcutGrip
         self.btn_doc_help = make_help_button("nb_normalization", self)
-        grip_row = QHBoxLayout()
-        grip_row.setContentsMargins(0, 0, 0, 0)
-        grip_row.addWidget(ShortcutGrip("narrowband_normalization", self))
-        grip_row.addStretch(1)
-        grip_row.addWidget(self.btn_doc_help)
-        left_v.addLayout(grip_row)
 
         # Minimum horizontally so the columns can't be squeezed below their
         # content; the preview takes all remaining width.
@@ -328,6 +316,10 @@ class NarrowbandNormalization(QWidget):
         outer.addWidget(self.lbl_credits, 0)
 
         self.setLayout(outer)
+
+        ActionBar.dock(self, apply=self.btn_apply, preview=self.btn_preview, reset=self.btn_reset,
+                       help=self.btn_doc_help, grip=ShortcutGrip("narrowband_normalization", self),
+                       left=(self.btn_clear,), right=(self.btn_push,))
         self.setMinimumSize(1080, 720)
 
         # Initial state
@@ -403,14 +395,14 @@ class NarrowbandNormalization(QWidget):
         # -------- Actions --------
         self.btn_clear = QPushButton(self.tr("Clear"), self)
         self.btn_preview = QPushButton(self.tr("Preview"), self)
-        self.btn_apply = QPushButton(self.tr("Apply to Current View"), self)
+        self.btn_apply = QPushButton(Buttons.apply(), self)
         self.btn_push = QPushButton(self.tr("Push as New View"), self)
         self.btn_reset = make_reset_button(self)
         self.btn_clear.setToolTip(self.tr("Unload all channels and clear the preview. Settings stay."))
         self.btn_preview.setToolTip(self.tr(
             "Recompute the preview now. It also updates by itself whenever you change a setting."))
         self.btn_apply.setToolTip(self.tr(
-            "Run at full resolution and write the result into the view named below. After a "
+            "Run at full resolution and write the result into the view named under the settings. After a "
             "mapped view import that is the imported image, and clicking another color image "
             "re-imports from it. Otherwise it is the active image."))
         self.lbl_apply_target = QLabel("", self)

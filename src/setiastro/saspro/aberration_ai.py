@@ -41,6 +41,7 @@ from PyQt6.QtWidgets import (
 )
 from PyQt6.QtGui import QIcon
 from setiastro.saspro.config import Config
+from setiastro.saspro.widgets.action_bar import ActionBar
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
 
@@ -1087,17 +1088,15 @@ class AberrationAIDialog(QDialog):
 
         #sasprogress + actions
         self.progress = QProgressBar(); self.progress.setRange(0, 100); v.addWidget(self.progress)
-        row5 = QHBoxLayout()
         self.btn_run = QPushButton(self.tr("Run")); self.btn_run.clicked.connect(self._run)
         self.btn_run.setToolTip(self.tr(
             "Correct the active image (the window closes when done). With no model installed, the "
             "latest is downloaded first. An active mask limits the change to its white areas."))
         btn_close = QPushButton(self.tr("Close")); btn_close.clicked.connect(self.reject)
         btn_reset = make_reset_button(self); btn_reset.clicked.connect(self._reset_to_factory)
-        row5.addStretch(1); row5.addWidget(self.btn_run); row5.addWidget(btn_reset); row5.addWidget(btn_close)
-        v.addLayout(row5)
 
         # --- preset drag handle (grip), pinned lower-left ---
+        self.preset_drag_handle = self.btn_help = None
         try:
             from setiastro.saspro.shortcuts import PresetDragHandle
             try:
@@ -1105,8 +1104,6 @@ class AberrationAIDialog(QDialog):
                 _grip_icon = QIcon(aberration_path)
             except Exception:
                 _grip_icon = QIcon()
-            drag_row = QHBoxLayout()
-            drag_row.setContentsMargins(0, 0, 0, 0)
             self.preset_drag_handle = PresetDragHandle(
                 "aberrationai", self.get_preset, icon=_grip_icon,
                 tooltip=self.tr(
@@ -1114,10 +1111,7 @@ class AberrationAIDialog(QDialog):
                     "Drop directly on an image to apply them headlessly."),
                 parent=self,
             )
-            drag_row.addWidget(self.preset_drag_handle)
-            drag_row.addStretch(1)   # push grip hard to the LEFT edge
-            drag_row.addWidget(make_help_button("aberration_ai", self))
-            v.addLayout(drag_row)
+            self.btn_help = make_help_button("aberration_ai", self)
         except Exception:
             pass
 
@@ -1131,6 +1125,9 @@ class AberrationAIDialog(QDialog):
         info.setWordWrap(True)
         info.setStyleSheet("color:#888; font-size:11px; margin-top:4px;")
         v.addWidget(info)
+
+        ActionBar.dock(self, apply=self.btn_run, cancel=btn_close, reset=btn_reset,
+                       help=self.btn_help, grip=self.preset_drag_handle)
 
         self._model_path = None
         self._refresh_providers()

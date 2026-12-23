@@ -8,9 +8,11 @@ import threading as _threading
 
 from PyQt6.QtCore import QCoreApplication, Qt, QThread, pyqtSignal
 from PyQt6.QtWidgets import (
-    QDialog, QVBoxLayout, QHBoxLayout, QLabel, QComboBox, QDialogButtonBox,
+    QDialog, QVBoxLayout, QHBoxLayout, QLabel, QComboBox, QPushButton,
     QGroupBox, QMessageBox, QProgressBar, QFileDialog
 )
+from setiastro.saspro.common_tr import Buttons
+from setiastro.saspro.widgets.action_bar import ActionBar
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
 
@@ -642,21 +644,15 @@ class DebayerDialog(QDialog):
         v.addWidget(self.status)
         v.addWidget(self.bar)
 
-        btns = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel, parent=self)
-        btns.accepted.connect(self._go)
-        btns.rejected.connect(self.reject)
+        btn_apply = QPushButton(Buttons.apply(), self)
+        btn_apply.clicked.connect(self._go)
+        btn_cancel = QPushButton(Buttons.cancel(), self)
+        btn_cancel.clicked.connect(self.reject)
         btn_reset = make_reset_button(self)
         btn_reset.clicked.connect(self._reset_to_factory)
-        btns.addButton(btn_reset, QDialogButtonBox.ButtonRole.ActionRole)
-        v.addWidget(btns)
-        # Grip + help: their own row at the bottom
         from setiastro.saspro.shortcuts import ShortcutGrip
-        grip_row = QHBoxLayout()
-        grip_row.setContentsMargins(0, 0, 0, 0)
-        grip_row.addWidget(ShortcutGrip("debayer", self))
-        grip_row.addStretch(1)
-        grip_row.addWidget(make_help_button("debayer", self))
-        v.addLayout(grip_row)
+        ActionBar.dock(self, apply=btn_apply, cancel=btn_cancel, reset=btn_reset,
+                       help=make_help_button("debayer", self), grip=ShortcutGrip("debayer", self))
         # CPU/GPU starts on what the optimizer measured here, so Reset re-reads
         # that rather than storing it.
         self._factory = snapshot_controls(self, exclude=(self.combo_backend,))
@@ -757,7 +753,7 @@ class DebayerDialog(QDialog):
         return path or ""
 
     def _go(self):
-        # A second OK/Enter while debayering started a second run, and both
+        # A second Apply while debayering started a second run, and both
         # applied their result to the document.
         if self.worker is not None and self.worker.isRunning():
             return
@@ -797,7 +793,7 @@ class DebayerDialog(QDialog):
         # Bayer path (Numba) with method
         if pat not in _VALID:
             point_at(self.combo_pattern, self.tr(
-                "Auto could not tell the Bayer pattern. Pick RGGB, BGGR, GRBG or GBRG here, then press OK; "
+                "Auto could not tell the Bayer pattern. Pick RGGB, BGGR, GRBG or GBRG here, then press Apply; "
                 "if the colors come out wrong, undo and try another."))
             return
 

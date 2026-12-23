@@ -21,11 +21,12 @@ from PyQt6.QtCore import Qt, QSettings, QThread, pyqtSignal
 from PyQt6.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QFormLayout, QLabel, QListWidget,
     QListWidgetItem, QPushButton, QDoubleSpinBox, QSpinBox, QCheckBox,
-    QComboBox, QDialogButtonBox, QMessageBox,
+    QComboBox, QMessageBox,
 )
 
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.thread_keeper import start_owned_thread, thread_running
+from setiastro.saspro.widgets.action_bar import ActionBar
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
 from setiastro.saspro.widgets.guide_hint import point_at
@@ -1944,19 +1945,17 @@ class HDRCompositionDialog(QDialog):
         self._close_after_apply = None   # close requested while Apply ran
         root.addWidget(self.lbl_status)
 
-        buttons = QDialogButtonBox()
-        self.btn_apply = buttons.addButton(self.tr("Apply"), QDialogButtonBox.ButtonRole.AcceptRole)
+        self.btn_apply = QPushButton(self.tr("Apply"))
         self.btn_apply.setToolTip(self.tr(
             "Combine the listed images into a new view named HDR Composition. The inputs are not changed."))
         self.btn_reset = make_reset_button(self)
-        buttons.addButton(self.btn_reset, QDialogButtonBox.ButtonRole.ActionRole)
         self.btn_reset.clicked.connect(self._reset_to_factory)
-        self.btn_close = buttons.addButton(self.tr("Close"), QDialogButtonBox.ButtonRole.RejectRole)
+        self.btn_close = QPushButton(self.tr("Close"))
         self.btn_help = make_help_button("hdr_composition", self)
         self.btn_close.clicked.connect(self.reject)
         self.btn_apply.clicked.connect(self._apply)
 
-        drag_row = QHBoxLayout()
+        self.preset_drag_handle = None
         try:
             from setiastro.saspro.shortcuts import PresetDragHandle
             from setiastro.saspro.resources import hdrcomposition_path
@@ -1968,16 +1967,11 @@ class HDRCompositionDialog(QDialog):
                         "or onto the shortcut canvas to save these settings."),
                 parent=self,
             )
-            drag_row.addWidget(self.preset_drag_handle)
         except Exception:
             self.preset_drag_handle = None
-        drag_row.addStretch(1)
-        drag_row.addWidget(self.btn_help)
-        btn_row = QHBoxLayout()
-        btn_row.addStretch(1)
-        btn_row.addWidget(buttons)
-        root.addLayout(btn_row)
-        root.addLayout(drag_row)        # grip + help: their own row at the bottom
+
+        ActionBar.dock(self, apply=self.btn_apply, cancel=self.btn_close, reset=self.btn_reset,
+                       help=self.btn_help, grip=self.preset_drag_handle)
 
         self.btn_add.clicked.connect(self._add_selected)
         self.btn_remove.clicked.connect(self._remove_selected)

@@ -1,5 +1,7 @@
 #saspro/blemish_blaster.py
 from __future__ import annotations
+from setiastro.saspro.common_tr import Buttons
+from setiastro.saspro.widgets.action_bar import ActionBar
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 import math
 import numpy as np
@@ -798,34 +800,25 @@ class BlemishBlasterDialogPro(QDialog):
         self.cb_autostretch.toggled.connect(lambda on: (self.s_target_median.setEnabled(on),
                                                         self.cb_linked.setEnabled(on)))
 
-        # buttons / layout (unchanged)
-        bb = QHBoxLayout()
+        # buttons / layout
 
         self.btn_undo  = QPushButton(self.tr("Undo"))
         self.btn_redo  = QPushButton(self.tr("Redo"))
-        self.btn_apply = QPushButton(self.tr("Apply to Document"))
+        self.btn_apply = QPushButton(Buttons.apply())
         self.btn_reset = make_reset_button(self)
-        self.btn_close = QPushButton(self.tr("Close"))
+        self.btn_close = QPushButton(Buttons.cancel())
         self.btn_undo.setToolTip(self.tr(
             "Undo the last heal, line, banding pass, halo or eraser stroke in this "
             "window (Ctrl+Z). Up to 20 steps."))
         self.btn_redo.setToolTip(self.tr("Redo the last undone step (Ctrl+Y)."))
         self.btn_apply.setToolTip(self.tr(
             "Write the edited image back to its image window as one undoable step, "
-            "then close. Close without applying discards the edits.\n\n"
+            "then close. Cancel discards the edits.\n\n"
             "Halo Blaster: Live preview only overlays the correction — use "
             "⚡ Blast Halo first (or choose Blast & Apply when prompted)."))
 
         self.btn_undo.setEnabled(False)
         self.btn_redo.setEnabled(False)
-
-        bb.addStretch()
-        bb.addWidget(self.btn_undo)
-        bb.addWidget(self.btn_redo)
-        bb.addSpacing(12)
-        bb.addWidget(self.btn_apply)
-        bb.addWidget(self.btn_reset)
-        bb.addWidget(self.btn_close)
 
         # ─────────────────────────────────────────────────────────────
         # Layout: Left = Controls, Right = Preview (so preview gets height)
@@ -853,23 +846,14 @@ class BlemishBlasterDialogPro(QDialog):
         left.addWidget(self._halo.panel, 0)
         left.addStretch(1)
 
-        btn_row = QWidget(self)
-        btn_row.setLayout(bb)
-
-        # Grip + help: their own row at the bottom of the controls column
         from setiastro.saspro.shortcuts import ShortcutGrip
         self.btn_help = make_help_button("blemish_blaster", self)
-        grip_row = QHBoxLayout()
-        grip_row.setContentsMargins(0, 0, 0, 0)
-        grip_row.addWidget(ShortcutGrip("blemish_blaster", self))
-        grip_row.addStretch(1)
-        grip_row.addWidget(self.btn_help)
 
         left_widget = QWidget(self)
         left_widget.setLayout(left)
 
         # The settings scroll when the window is too short for them (Halo mode
-        # is tall); the buttons stay below them, and the grip row at the bottom.
+        # is tall); the buttons stay in the bar along the bottom.
         left_scroll = SettingsScroll(self)
         left_scroll.setMinimumWidth(320)   # tweak 300–360
         left_scroll.setWidget(left_widget)
@@ -880,9 +864,7 @@ class BlemishBlasterDialogPro(QDialog):
         _lc.setContentsMargins(0, 0, 0, 0)
         _lc.setSpacing(10)
         _lc.addWidget(left_scroll, 0)
-        _lc.addWidget(btn_row, 0)
         _lc.addStretch(1)
-        _lc.addLayout(grip_row)
 
         # ---- vertical separator ----
         sep = QFrame(self)
@@ -899,6 +881,9 @@ class BlemishBlasterDialogPro(QDialog):
         root.addWidget(sep)
         root.addLayout(right, 1)
 
+        ActionBar.dock(self, apply=self.btn_apply, cancel=self.btn_close, reset=self.btn_reset,
+                       help=self.btn_help, grip=ShortcutGrip("blemish_blaster", self),
+                       left=(self.btn_undo, self.btn_redo))
 
         # behavior
         self._threadpool = QThreadPool.globalInstance()
@@ -1894,7 +1879,7 @@ class BlemishBlasterDialogPro(QDialog):
                 "A halo is marked but has not been blasted into the working image."))
             box.setInformativeText(self.tr(
                 "Live preview only overlays the correction. "
-                "⚡ Blast Halo writes it into the image; Apply to Document then "
+                "⚡ Blast Halo writes it into the image; Apply then "
                 "saves that image back.\n\n"
                 "Blast & Apply does both. Apply without blasting keeps the "
                 "working image as it is (the halo stays)."))

@@ -1,5 +1,7 @@
 # saspro/mask_creation.py
 from __future__ import annotations
+from setiastro.saspro.common_tr import Buttons
+from setiastro.saspro.widgets.action_bar import ActionBar
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 import uuid
 import numpy as np
@@ -24,7 +26,7 @@ from PyQt6.QtGui import (
 from PyQt6.QtWidgets import (
     QApplication,
     QInputDialog, QMessageBox, QFileDialog,
-    QDialog, QDialogButtonBox,
+    QDialog,
     QVBoxLayout, QHBoxLayout, QGridLayout,
     QLabel, QPushButton, QComboBox, QSlider, QCheckBox, QButtonGroup, QGroupBox,
     QSpinBox, QDoubleSpinBox,
@@ -1196,7 +1198,7 @@ class MaskCreationDialog(QDialog):
         self._cached_base_mask_preview = None
         self._cached_base_mask_preview_dirty = True
         # Shapes revision + the last full-resolution mask and its key, so
-        # OK right after Preview Mask (same settings) does not rebuild it.
+        # Apply right after Preview Mask (same settings) does not rebuild it.
         self._shapes_rev = 0
         self._full_mask_cache = None
         self.mask_type = "Binary"
@@ -1232,7 +1234,7 @@ class MaskCreationDialog(QDialog):
             pass
 
     def _build_ui(self):
-        # Two columns over a full-width button row: every control on the left
+        # Two columns over a full-width action bar: every control on the left
         # (scrolls when a group is tall), the drawing tools and the canvas on
         # the right, taking the extra width; the window is wider than tall.
         outer = QVBoxLayout(self)
@@ -1661,23 +1663,19 @@ class MaskCreationDialog(QDialog):
         self._build_star_thresh_controls(layout)
         self.type_dd.currentTextChanged.connect(self._on_type_changed)
 
-
-        # Preview (Undo / Clear Shapes sit with the shape tools, right column)
-        rowb = QHBoxLayout()
+        # Preview, for the action bar (Undo / Clear Shapes sit with the shape
+        # tools, right column)
         b_preview = QPushButton(self.tr("Preview Mask")); b_preview.clicked.connect(self._preview_mask)
         b_preview.setToolTip(self.tr(
             "Build the mask at full resolution and show it in a window, where it can "
             "also be opened as a new image."))
-        rowb.addWidget(b_preview)
-        rowb.addStretch(1)
-        layout.addLayout(rowb)
 
         self.status_label = QLabel("")
         self.status_label.setWordWrap(True)
         layout.addWidget(self.status_label)
         layout.addStretch(1)            # the groups stay at the top of the column
 
-        # ── Bottom row: drag-to-canvas grip (lower-left) + OK/Cancel (right)
+        # ── Action bar: drag-to-canvas grip (lower-left), Apply (lower-right)
         # The grip is a PI-style "new instance" handle. Dragging it onto an
         # image applies the mask with the live UI settings headlessly;
         # dragging onto empty canvas creates a shortcut carrying them.
@@ -1686,8 +1684,8 @@ class MaskCreationDialog(QDialog):
         # (same rule as _create_mask_from_shapes_at_size's empty-shapes
         # fallback). If the user wants a region-restricted mask, that's
         # a UI session, not a draggable preset.
-        bottom_row = QHBoxLayout()
 
+        self.preset_drag_handle = None
         try:
             from setiastro.saspro.shortcuts import PresetDragHandle
             # Prefer the Create Mask toolbar icon so the grip reads as the
@@ -1719,27 +1717,18 @@ class MaskCreationDialog(QDialog):
                 ),
                 parent=self,
             )
-            bottom_row.addWidget(self.preset_drag_handle)
         except Exception:
             # shortcuts module not available in this build; grip simply isn't
-            # shown. Dialog, Preview, OK, etc. all keep working.
+            # shown. Dialog, Preview, Apply, etc. all keep working.
             self.preset_drag_handle = None
 
-        bottom_row.addStretch(1)
-
-        # OK / Cancel
-        btns = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel, parent=self)
-        btns.accepted.connect(self._accept_apply); btns.rejected.connect(self.reject)
+        btn_apply = QPushButton(Buttons.apply()); btn_apply.clicked.connect(self._accept_apply)
+        btn_cancel = QPushButton(Buttons.cancel()); btn_cancel.clicked.connect(self.reject)
         self.btn_reset = make_reset_button(self)
         self.btn_reset.clicked.connect(self._reset_to_factory)
-        btns.addButton(self.btn_reset, QDialogButtonBox.ButtonRole.ActionRole)
-        btn_row = QHBoxLayout()
-        btn_row.addStretch(1)
-        btn_row.addWidget(btns)
-        outer.addLayout(btn_row)
-        # Grip + help: their own row at the bottom (grip left, help right)
-        bottom_row.addWidget(make_help_button("mask_creation", self))
-        outer.addLayout(bottom_row)
+
+        ActionBar.dock(self, apply=btn_apply, preview=b_preview, cancel=btn_cancel, reset=self.btn_reset,
+                       help=make_help_button("mask_creation", self), grip=self.preset_drag_handle)
 
         self._undo_shortcut = QShortcut(QKeySequence("Ctrl+Z"), self)
         self._undo_shortcut.activated.connect(self._undo_shape)
@@ -1750,7 +1739,7 @@ class MaskCreationDialog(QDialog):
         # Space + left-drag pans the canvas (as in Blemish Blaster / Clone
         # Stamp). Filtered at the application level because a focused button
         # (Freehand, Undo Shape...) takes Space as a click. Removed when the
-        # dialog finishes (OK, Cancel, Esc or closing the window).
+        # dialog finishes (Apply, Cancel, Esc or closing the window).
         try:
             QApplication.instance().installEventFilter(self)
         except Exception:
@@ -1915,7 +1904,7 @@ class MaskCreationDialog(QDialog):
         )
         self._btn_trial_detect.setToolTip(
             self.tr("Detect stars with the current threshold, report how many were "
-            "found and show the mask on the image.\nPreview Mask and OK reuse "
+            "found and show the mask on the image.\nPreview Mask and Apply reuse "
             "this detection until the threshold changes.")
         )
         self._btn_trial_detect.clicked.connect(self._run_trial_detect)
@@ -2086,7 +2075,7 @@ class MaskCreationDialog(QDialog):
         # Default to the whole frame so a plain "Green" / "Range Selection"
         # / "Star Mask" workflow produces a usable mask instead of all-black
         # — the usual confused-black-mask bug: user picks a type, hits
-        # Preview or OK, gets nothing, has no idea why. No cv2 needed on
+        # Preview or Apply, gets nothing, has no idea why. No cv2 needed on
         # this branch, so we return before the cv2 guard too.
         if not self.canvas.shapes:
             return np.ones((out_h, out_w), dtype=np.float32)
@@ -2417,7 +2406,7 @@ class MaskCreationDialog(QDialog):
             return fallback
 
     # ---- star detection: one run per threshold, shared by Trial Detect,
-    # the live preview, Preview Mask and OK
+    # the live preview, Preview Mask and Apply
     def _star_threshold(self) -> float:
         return float(self._spin_star_thresh.value())
 
@@ -2537,7 +2526,7 @@ class MaskCreationDialog(QDialog):
         elif t == "Diffuse Structure":
             # The live preview is at most 1000 px wide, so Ultra (native
             # resolution: 65 s per slider move on a 96 MP frame) runs at
-            # Medium's 1400 px here; Preview Mask and OK keep real Ultra.
+            # Medium's 1400 px here; Preview Mask and Apply keep real Ultra.
             processing_limit = int(self.diffuse_quality.currentData()) or 1400
             structure = diffuse_structure_mask(
                 self.image,
@@ -2596,7 +2585,7 @@ class MaskCreationDialog(QDialog):
 
     def generate_mask(self) -> np.ndarray | None:
         """The full-resolution mask. While nothing that shapes it has changed
-        it returns the same array again, so OK right after Preview Mask is
+        it returns the same array again, so Apply right after Preview Mask is
         instant. Callers copy before modifying (they clip into new arrays)."""
         key = self._full_mask_key()
         c = self._full_mask_cache
@@ -2944,7 +2933,7 @@ class MaskCreationDialog(QDialog):
 
     # --- Space + left-drag pan ------------------------------------------------
     def _remove_space_filter(self, *_):
-        """Drop the app-level Space filter (on OK, Cancel, Esc or close)."""
+        """Drop the app-level Space filter (on Apply, Cancel, Esc or close)."""
         self._end_space_pan()
         try:
             QApplication.instance().removeEventFilter(self)
