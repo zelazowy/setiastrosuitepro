@@ -137,7 +137,7 @@ class RescaleDialog(QDialog):
         bb.rejected.connect(self.reject)
         btn_reset = make_reset_button(self)
         btn_reset.clicked.connect(self._reset_to_factory)
-        bb.addButton(btn_reset, QDialogButtonBox.ButtonRole.ActionRole)
+        bb.addButton(btn_reset, QDialogButtonBox.ButtonRole.ResetRole)
         lay.addWidget(bb)
 
         self.cmb_method.currentIndexChanged.connect(self._on_method_changed)
@@ -356,7 +356,7 @@ class ResizeCanvasDialog(QDialog):
         bb.rejected.connect(self.reject)
         btn_reset = make_reset_button(self)
         btn_reset.clicked.connect(self._reset_to_factory)
-        bb.addButton(btn_reset, QDialogButtonBox.ButtonRole.ActionRole)
+        bb.addButton(btn_reset, QDialogButtonBox.ButtonRole.ResetRole)
         lay.addWidget(bb)
 
         # Signals

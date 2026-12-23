@@ -1439,7 +1439,7 @@ class AstrobinExporterDialog(QDialog):
         v.addWidget(self.tab, 1)
         btns = QDialogButtonBox(QDialogButtonBox.StandardButton.Close, parent=self)
         btn_reset = make_reset_button(self)
-        btns.addButton(btn_reset, QDialogButtonBox.ButtonRole.ActionRole)
+        btns.addButton(btn_reset, QDialogButtonBox.ButtonRole.ResetRole)
         btn_reset.clicked.connect(self.tab._reset_to_factory)
         btns.rejected.connect(self.reject)
         btns.accepted.connect(self.accept)

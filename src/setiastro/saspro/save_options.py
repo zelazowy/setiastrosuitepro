@@ -10,6 +10,7 @@ from PyQt6.QtWidgets import (
     QSpinBox, QDoubleSpinBox, QGroupBox, QFormLayout, QCheckBox,
     QRadioButton, QButtonGroup, QWidget, QMessageBox
 )
+from setiastro.saspro.widgets.action_bar import make_primary
 from setiastro.saspro.color_space_manager import (
     COLOR_SPACES,
     DEFAULT_RENDERING_INTENT,
@@ -724,8 +725,9 @@ class ExportDialog(QDialog):
 
         row = QHBoxLayout()
         row.addStretch(1)
-        row.addWidget(btn_ok)
         row.addWidget(btn_cancel)
+        row.addWidget(make_primary(btn_ok))
+        btn_ok.setDefault(True)
         lay.addLayout(row)
 
         # ---- load persisted defaults (optional) ----

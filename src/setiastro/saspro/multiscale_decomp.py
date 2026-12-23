@@ -1,7 +1,7 @@
 # src/setiastro/saspro/multiscale_decomp.py
 from __future__ import annotations
 from setiastro.saspro.common_tr import Buttons
-from setiastro.saspro.widgets.action_bar import ActionBar
+from setiastro.saspro.widgets.action_bar import ActionBar, make_primary
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
 import numpy as np
 import cv2
@@ -1500,7 +1500,7 @@ class MultiscaleDecompDialog(QDialog):
         self.splitter.addWidget(right_widget)
         self.splitter.setStretchFactor(0, 2)
         self.splitter.setStretchFactor(1, 1)
-
+        right_widget.setMinimumWidth(630)        # every column of the layer table stays in view
 
         ActionBar.dock(self, apply=self.btn_apply, cancel=self.btn_close, reset=self.btn_reset,
                        help=make_help_button("multiscale_decomp", self),
@@ -3173,8 +3173,9 @@ class _MultiScaleDecompPresetDialog(QDialog):
         ok = QPushButton(self.tr("OK"))
         cancel = QPushButton(self.tr("Cancel"))
         btns.addStretch(1)
-        btns.addWidget(ok)
         btns.addWidget(cancel)
+        btns.addWidget(make_primary(ok))
+        ok.setDefault(True)
         v.addLayout(btns)
 
         ok.clicked.connect(self.accept)

@@ -2261,6 +2261,7 @@ class CurveDigitizerDialog(QDialog):
         self.status_lbl = QLabel("")
         self.status_lbl.setWordWrap(True)
         # theme colors (the fixed dark teal box was a dark bar on the Light theme)
+        from setiastro.saspro.widgets.action_bar import make_primary
         from setiastro.saspro.widgets.theme_colors import keep_themed, theme_colors
         keep_themed(self.status_lbl, lambda: (
             "color: %s; padding:4px; background: %s; border-radius:3px;"
@@ -2273,16 +2274,16 @@ class CurveDigitizerDialog(QDialog):
         self.keep_btn.setToolTip(self.tr("Store this curve and trace another one from the same chart "
                                          "(e.g. the R, G and B curves of a color sensor)."))
         self.keep_btn.clicked.connect(self._keep_and_continue)
-        bb.addWidget(self.keep_btn)
         self.use_btn = QPushButton(self.tr("Use Curve"))
         self.use_btn.setDefault(True)
         self.use_btn.setToolTip(self.tr(
             "Send this curve, and any kept ones, to the Curve Manager's editor to label and save."))
         self.use_btn.clicked.connect(self._finish)
-        bb.addWidget(self.use_btn)
         b_cancel = QPushButton(self.tr("Cancel"))
         b_cancel.clicked.connect(self.reject)
         bb.addWidget(b_cancel)
+        bb.addWidget(self.keep_btn)
+        bb.addWidget(make_primary(self.use_btn))
         root.addLayout(bb)
 
         QShortcut(QKeySequence.StandardKey.Paste, self, activated=self._paste_image)

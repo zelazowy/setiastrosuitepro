@@ -2518,25 +2518,20 @@ class CosmeticCorrectionBatchDialog(QDialog):
         root.addWidget(self.status_label)
 
         # ---- run / cancel / close ----
-        btn_row = QHBoxLayout()
-        btn_row.addStretch(1)
         self.btn_run = QPushButton(self.tr("Run"))
         self.btn_run.setToolTip(self.tr(
             "Correct every file in the list with these settings and save each one as "
             "chosen under Output."))
         self.btn_run.clicked.connect(self._on_run)
-        self.btn_stop = QPushButton(self.tr("Cancel"))
+        self.btn_stop = QPushButton(Buttons.stop())
         self.btn_stop.clicked.connect(self._on_cancel)
         self.btn_stop.setEnabled(False)
         self.btn_reset = make_reset_button(self)
         self.btn_reset.clicked.connect(self._reset_to_factory)
         self.btn_close = QPushButton(self.tr("Close"))
         self.btn_close.clicked.connect(self.reject)
-        btn_row.addWidget(self.btn_run)
-        btn_row.addWidget(self.btn_reset)
-        btn_row.addWidget(self.btn_stop)
-        btn_row.addWidget(self.btn_close)
-        root.addLayout(btn_row)
+        ActionBar.dock(self, apply=self.btn_run, cancel=self.btn_close, reset=self.btn_reset,
+                       right=(self.btn_stop,))
 
     # ------------------------------------------------------------------
     # Push σ to Stacking Suite settings

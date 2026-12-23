@@ -38,6 +38,7 @@ from setiastro.saspro.skychart_engine import *          # noqa: F401,F403
 from setiastro.saspro.skychart_engine import (           # underscore names
     _PROJ_FOVMAX, _PROJ_TMAX, _kind_label,
 )
+from setiastro.saspro.widgets.action_bar import make_primary
 from setiastro.saspro.widgets.guide_hint import point_at
 from setiastro.saspro.widgets.theme_colors import soft_text
 from setiastro.saspro.view_drop import install_view_drop
@@ -353,8 +354,8 @@ class StarNamesDialog(QDialog):
         ok, cancel = QPushButton(self.tr("OK")), QPushButton(self.tr("Cancel"))
         ok.clicked.connect(self.accept)
         cancel.clicked.connect(self.reject)
-        row.addWidget(ok)
         row.addWidget(cancel)
+        row.addWidget(make_primary(ok))
         v.addLayout(row)
 
     def _set(self, on):
@@ -417,8 +418,8 @@ class DsoStylesDialog(QDialog):
         ok, cancel = QPushButton(self.tr("OK")), QPushButton(self.tr("Cancel"))
         ok.clicked.connect(self.accept)
         cancel.clicked.connect(self.reject)
-        row.addWidget(ok)
         row.addWidget(cancel)
+        row.addWidget(make_primary(ok))
         v.addLayout(row)
 
     def _defaults(self):

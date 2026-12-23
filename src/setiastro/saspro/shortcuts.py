@@ -30,6 +30,7 @@ from setiastro.saspro.dnd_mime import (MIME_VIEWSTATE, MIME_CMD, MIME_MASK,
 
 from pathlib import Path
 import os  # ← NEW
+from setiastro.saspro.widgets.action_bar import make_primary
 from setiastro.saspro.shortcut_registry import declare_key, declare_gesture
 from setiastro.saspro.file_utils import is_appledouble
 
@@ -6426,7 +6427,8 @@ class _HaloBGonPresetDialog(QDialog):
         row = QHBoxLayout(); v.addLayout(row)
         ok = QPushButton(self.tr("OK")); ok.clicked.connect(self.accept)
         ca = QPushButton(self.tr("Cancel")); ca.clicked.connect(self.reject)
-        row.addStretch(1); row.addWidget(ok); row.addWidget(ca)
+        row.addStretch(1); row.addWidget(ca); row.addWidget(make_primary(ok))
+        ok.setDefault(True)
         _label_tips(self)
 
     def result_dict(self) -> dict:
@@ -6721,7 +6723,8 @@ class _StarSpikesPresetDialog(QDialog):
         rowbox = QHBoxLayout(); v.addLayout(rowbox)
         ok = QPushButton(self.tr("OK")); ca = QPushButton(self.tr("Cancel"))
         ok.clicked.connect(self.accept); ca.clicked.connect(self.reject)
-        rowbox.addStretch(1); rowbox.addWidget(ok); rowbox.addWidget(ca)
+        rowbox.addStretch(1); rowbox.addWidget(ca); rowbox.addWidget(make_primary(ok))
+        ok.setDefault(True)
         _label_tips(self)
 
     def result_dict(self) -> dict:

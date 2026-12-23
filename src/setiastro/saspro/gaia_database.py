@@ -239,6 +239,7 @@ from PyQt6.QtGui import QColor, QFont, QFontMetrics
 from PyQt6 import sip
 
 from setiastro.saspro.file_utils import sqlite_uri
+from setiastro.saspro.widgets.action_bar import make_primary
 
 
 def _tr(text: str) -> str:
@@ -2602,13 +2603,13 @@ class _ChangeLocationDialog(QDialog):
         btn_row = QHBoxLayout()
         btn_row.addStretch(1)
         self._btn_ok     = QPushButton(self.tr("Apply"))
-        self._btn_ok.setFixedWidth(90)
+        self._btn_ok.setMinimumWidth(90)
         self._btn_ok.clicked.connect(self._apply)
         self._btn_cancel = QPushButton(self.tr("Cancel"))
-        self._btn_cancel.setFixedWidth(90)
+        self._btn_cancel.setMinimumWidth(90)
         self._btn_cancel.clicked.connect(self.reject)
-        btn_row.addWidget(self._btn_ok)
         btn_row.addWidget(self._btn_cancel)
+        btn_row.addWidget(make_primary(self._btn_ok))
         v.addLayout(btn_row)
 
         self._worker: Optional[_MigrateWorker] = None
@@ -4738,8 +4739,9 @@ class _WedgeDialog(QDialog):
         ok.clicked.connect(self.accept)
         cancel = QPushButton(self.tr("Cancel"))
         cancel.clicked.connect(self.reject)
-        b_row.addWidget(ok)
         b_row.addWidget(cancel)
+        b_row.addWidget(make_primary(ok))
+        ok.setDefault(True)
         v.addLayout(b_row)
 
     def plane_half(self) -> float:

@@ -5023,11 +5023,13 @@ class ImagePeekerDialogPro(QDialog):
         analysis_row.addWidget(self.analyze_btn)
         analysis_row.addStretch(1)
 
-        btns = QHBoxLayout(); btns.addStretch(1)
+        btns = QHBoxLayout()
         ok_btn = QPushButton(self.tr("Save Settings && Exit")); cancel_btn = QPushButton(self.tr("Exit without Saving"))
         self.reset_btn = make_reset_button(self)
         self.reset_btn.clicked.connect(self._reset_to_factory)
-        btns.addWidget(ok_btn); btns.addWidget(self.reset_btn); btns.addWidget(cancel_btn)
+        from setiastro.saspro.widgets.action_bar import make_primary
+        btns.addWidget(self.reset_btn); btns.addStretch(1)
+        btns.addWidget(cancel_btn); btns.addWidget(make_primary(ok_btn))
 
         # One line under the mosaic comparing the panels (centre vs corners).
         self.stats_lbl = QLabel("")

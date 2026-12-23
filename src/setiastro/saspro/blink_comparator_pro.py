@@ -4682,7 +4682,9 @@ class BlinkTab(QWidget):
         btns = QHBoxLayout()
         ok = QPushButton(self.tr("OK"), dlg); cancel = QPushButton(self.tr("Cancel"), dlg)
         ok.clicked.connect(dlg.accept); cancel.clicked.connect(dlg.reject)
-        btns.addWidget(ok); btns.addWidget(cancel)
+        from setiastro.saspro.widgets.action_bar import make_primary
+        btns.addStretch(1); btns.addWidget(cancel); btns.addWidget(make_primary(ok))
+        ok.setDefault(True)
         layout.addLayout(btns, 3, 0, 1, 2)
 
         if dlg.exec() != QDialog.DialogCode.Accepted:

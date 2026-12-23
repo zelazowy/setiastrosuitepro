@@ -3638,7 +3638,7 @@ class DarkStarConfigDialog(QDialog):
         btns.rejected.connect(self.reject)
         self.btn_reset = make_reset_button(self)
         self.btn_reset.clicked.connect(self._reset_to_factory)
-        btns.addButton(self.btn_reset, QDialogButtonBox.ButtonRole.ActionRole)
+        btns.addButton(self.btn_reset, QDialogButtonBox.ButtonRole.ResetRole)
 
         layout = QVBoxLayout(self)
         self.lbl_logo = QLabel(self)
@@ -3654,11 +3654,13 @@ class DarkStarConfigDialog(QDialog):
             pass
 
         layout.addLayout(form)
-        layout.addWidget(btns)
         self.ai_picker.changed.connect(self._apply_ai5)
         self._apply_ai5()
 
         # --- preset drag handle (grip) ---
+        drag_row = QHBoxLayout()
+        drag_row.setContentsMargins(0, 0, 0, 0)
+        layout.addLayout(drag_row)
         try:
             from setiastro.saspro.shortcuts import PresetDragHandle
             from setiastro.saspro.help_support import make_help_button
@@ -3666,8 +3668,6 @@ class DarkStarConfigDialog(QDialog):
                 _grip_icon = QIcon(starnet_path)
             except Exception:
                 _grip_icon = QIcon()
-            drag_row = QHBoxLayout()
-            drag_row.setContentsMargins(0, 0, 0, 0)
             self.preset_drag_handle = PresetDragHandle(
                 "remove_stars", self.get_preset, icon=_grip_icon,
                 tooltip=self.tr(
@@ -3678,12 +3678,11 @@ class DarkStarConfigDialog(QDialog):
                 parent=self,
             )
             drag_row.addWidget(self.preset_drag_handle)
-            drag_row.addStretch(1)
             self.btn_help = make_help_button("remove_stars", self)
             drag_row.addWidget(self.btn_help)
-            layout.addLayout(drag_row)
         except Exception:
             pass
+        drag_row.addWidget(btns, 1)
 
     def _apply_ai5(self, *_):
         """Cosmic Clarity 5 tiles, pads and crops by itself: the rows that only the AI4

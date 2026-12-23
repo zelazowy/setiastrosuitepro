@@ -17,7 +17,7 @@ from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 
 from setiastro.saspro.common_tr import Buttons
-from setiastro.saspro.widgets.action_bar import ActionBar
+from setiastro.saspro.widgets.action_bar import ActionBar, make_primary
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
 
 # ---------------------------------------------------------------------------
@@ -443,7 +443,8 @@ class _ProtectPreviewDialog(QDialog):
         self.btn_cancel = QPushButton(self.tr("Cancel"))
         self.btn_ok.clicked.connect(self.accept)
         self.btn_cancel.clicked.connect(self.reject)
-        btns.addWidget(self.btn_ok); btns.addWidget(self.btn_cancel)
+        btns.addWidget(self.btn_cancel); btns.addWidget(make_primary(self.btn_ok))
+        self.btn_ok.setDefault(True)
         v.addLayout(btns)
 
         # Debounce: rebuild the mask ~120 ms after the last slider movement.
@@ -1157,13 +1158,9 @@ class ABEDialog(QDialog):
         # Buttons
         self.btn_preview = QPushButton(self.tr("Preview"))
         self.btn_apply   = QPushButton(self.tr("Apply"))
-        self.btn_close   = QPushButton(self.tr("Close"))
+        self.btn_close   = QPushButton(Buttons.cancel())
         self.btn_clear   = QPushButton(self.tr("Clear Exclusions"))
-        # Reset all controls to their shipped defaults. Lives on the same row
-        # as Clear Exclusions because both are destructive-ish housekeeping
-        # buttons the user reaches for occasionally, not every run — keeping
-        # them side-by-side and away from Preview/Apply reduces the chance of
-        # a mis-click clobbering tuned settings mid-session.
+        # Reset all controls to their shipped defaults.
         self.btn_reset   = QPushButton(Buttons.reset())
         self.btn_reset.setToolTip(
             self.tr("Restore every ADBE control to its shipped default value "
@@ -1240,8 +1237,6 @@ class ABEDialog(QDialog):
         opts.addWidget(self.chk_make_bg_doc)
         opts.addWidget(self.chk_make_structure_doc)
         opts.addWidget(self.chk_preview_bg)
-
-
 
         # Status: below the scrolling settings, right above the action bar, so
         # progress and completion messages are always in view.
@@ -1353,7 +1348,8 @@ class ABEDialog(QDialog):
         main.setContentsMargins(0, 0, 0, 0)
         main.addWidget(self._main_splitter)
 
-        ActionBar.dock(self, apply=self.btn_apply, preview=self.btn_preview, reset=self.btn_reset,
+        ActionBar.dock(self, apply=self.btn_apply, preview=self.btn_preview, cancel=self.btn_close,
+                       reset=self.btn_reset,
                        help=self.btn_help, grip=self.preset_drag_handle, left=(self.btn_clear,))
 
         self._load_settings()
@@ -1461,7 +1457,7 @@ class ABEDialog(QDialog):
                 "(use 'Clear Exclusions' for that), and the preview "
                 "window size is unchanged."
             ),
-            [Action("reset", self.tr("Reset to Defaults"), "risky",
+            [Action("reset", Buttons.reset(), "risky",
                     self.tr("Your current settings are not kept."))],
             icon="question",
         )

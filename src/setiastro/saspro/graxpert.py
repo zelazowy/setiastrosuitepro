@@ -130,9 +130,8 @@ class GraXpertOperationDialog(QDialog):
         btns.accepted.connect(self.accept)
         btns.rejected.connect(self.reject)
         self.btn_reset = make_reset_button(self)
-        btns.addButton(self.btn_reset, QDialogButtonBox.ButtonRole.ActionRole)   # OK | Reset | Cancel
+        btns.addButton(self.btn_reset, QDialogButtonBox.ButtonRole.ResetRole)
         self.btn_reset.clicked.connect(self._reset_to_factory)
-        root.addWidget(btns)
 
         # ── Drag-to-canvas grip (PI-style "new instance") ─────────────────
         # Deferred import avoids a shortcuts.py <-> graxpert import cycle.
@@ -159,9 +158,9 @@ class GraXpertOperationDialog(QDialog):
             parent=self,
         )
         drag_row.addWidget(self.preset_drag_handle)
-        drag_row.addStretch(1)
         self.btn_help = make_help_button("graxpert", self)
         drag_row.addWidget(self.btn_help)
+        drag_row.addWidget(btns, 1)
         root.addLayout(drag_row)
 
         self._factory = snapshot_controls(self)   # before the saved GPU choice / a preset

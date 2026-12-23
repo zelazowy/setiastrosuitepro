@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import os
+from setiastro.saspro.common_tr import Buttons
+from setiastro.saspro.widgets.action_bar import ActionBar
 from setiastro.saspro.file_utils import is_appledouble
 import re
 import shutil
@@ -17,7 +19,7 @@ from PyQt6.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton, QGroupBox,
     QSplitter, QWidget, QListWidget, QListWidgetItem,
     QTableWidget, QTableWidgetItem, QHeaderView, QAbstractItemView,
-    QDialogButtonBox, QComboBox, QSpinBox, QCheckBox, QFileDialog, QListWidget, QMessageBox
+    QComboBox, QSpinBox, QCheckBox, QFileDialog, QListWidget, QMessageBox
 )
 from PyQt6.QtCore import QSettings
 from setiastro.saspro.widgets.factory_reset import (
@@ -219,12 +221,10 @@ class BatchRenamerDialog(QDialog):
         split.setCollapsible(0, False)
 
         # Buttons
-        btns = QDialogButtonBox(self)
-        self.btn_preview = btns.addButton(self.tr("Preview"), QDialogButtonBox.ButtonRole.ActionRole)
-        self.btn_rename  = btns.addButton(self.tr("Rename"), QDialogButtonBox.ButtonRole.AcceptRole)
+        self.btn_preview = QPushButton(self.tr("Preview"), self)
+        self.btn_rename  = QPushButton(self.tr("Rename"), self)
         self.btn_reset   = make_reset_button(self)
-        btns.addButton(self.btn_reset, QDialogButtonBox.ButtonRole.ActionRole)
-        self.btn_close   = btns.addButton(QDialogButtonBox.StandardButton.Close)
+        self.btn_close   = QPushButton(Buttons.close(), self)
         self.btn_preview.setToolTip(self.tr("Recalculate the new names and their status in the table, "
                                             "for example after files on disk changed. The table "
                                             "already follows every change to the settings above."))
@@ -234,7 +234,8 @@ class BatchRenamerDialog(QDialog):
         self.btn_preview.clicked.connect(self._refresh_preview)
         self.btn_rename.clicked.connect(self._do_rename)
         self.btn_close.clicked.connect(self.close)
-        root.addWidget(btns)
+        ActionBar.dock(self, apply=self.btn_rename, preview=self.btn_preview, cancel=self.btn_close,
+                       reset=self.btn_reset)
 
         self._populate_token_keywords()
 

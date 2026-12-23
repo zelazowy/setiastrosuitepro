@@ -21,6 +21,9 @@ Qt itself keeps maximize off a fixed-size window. Left alone:
   * a dialog class that sets ``min_max_buttons = False`` (ActionPrompt,
     which is a message box).
 
+The same filter puts each dialog's OK / Cancel row in SASpro's order
+(widgets/dialog_buttons.py).
+
 The native window already exists when the dialog is shown, and
 setWindowFlags() would hide and re-create it, so the flags go straight to
 the widget and its native window, before it reaches the screen.
@@ -32,6 +35,8 @@ from PyQt6.QtWidgets import (
     QApplication, QColorDialog, QDialog, QErrorMessage, QFileDialog,
     QFontDialog, QInputDialog, QMessageBox, QProgressDialog,
 )
+
+from .dialog_buttons import arrange
 
 _W = Qt.WindowType
 _STOCK = (QMessageBox, QFileDialog, QInputDialog, QProgressDialog,
@@ -66,6 +71,8 @@ class _WindowButtons(QObject):
         try:
             if ev.type() == QEvent.Type.Show and isinstance(obj, QDialog):
                 add_buttons(obj)
+                if not isinstance(obj, _STOCK):
+                    arrange(obj)
         except Exception:
             pass
         return False

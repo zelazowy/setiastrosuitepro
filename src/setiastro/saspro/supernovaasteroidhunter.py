@@ -4056,9 +4056,10 @@ class SupernovaAsteroidHunterDialog(QDialog):
         layout.addLayout(btn_row)
         btn_row.addStretch(1)
         ok_btn = QPushButton(self.tr("Search"), dlg)
-        ok_btn.setStyleSheet("font-weight: bold;")
         cancel_btn = QPushButton(self.tr("Cancel"), dlg)
-        btn_row.addWidget(ok_btn); btn_row.addWidget(cancel_btn)
+        from setiastro.saspro.widgets.action_bar import make_primary
+        btn_row.addWidget(cancel_btn); btn_row.addWidget(make_primary(ok_btn))
+        ok_btn.setDefault(True)
 
         def on_ok():
             self.minor_H_ast_max = float(ast_H_spin.value())
