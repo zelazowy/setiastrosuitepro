@@ -16,6 +16,8 @@ from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 
+from setiastro.saspro.common_tr import Buttons
+from setiastro.saspro.widgets.action_bar import ActionBar
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
 
 # ---------------------------------------------------------------------------
@@ -1162,7 +1164,7 @@ class ABEDialog(QDialog):
         # buttons the user reaches for occasionally, not every run — keeping
         # them side-by-side and away from Preview/Apply reduces the chance of
         # a mis-click clobbering tuned settings mid-session.
-        self.btn_reset   = QPushButton(self.tr("Reset to Defaults"))
+        self.btn_reset   = QPushButton(Buttons.reset())
         self.btn_reset.setToolTip(
             self.tr("Restore every ADBE control to its shipped default value "
             "(polynomial degree, sample count, multiscale refinement\n"
@@ -1239,30 +1241,12 @@ class ABEDialog(QDialog):
         opts.addWidget(self.chk_make_structure_doc)
         opts.addWidget(self.chk_preview_bg)
 
-        # Housekeeping row — Clear Exclusions + Reset to Defaults — sits
-        # ABOVE Preview/Apply by request. The common run flow is scroll down
-        # → Preview → Apply, so Preview/Apply want to be the LAST buttons the
-        # eye lands on; Clear/Reset are rarer and shouldn't be between
-        # inspection controls and the fire button.
-        housekeeping_row = QHBoxLayout()
-        housekeeping_row.addWidget(self.btn_clear)
-        housekeeping_row.addWidget(self.btn_reset)
-        housekeeping_row.addStretch(1)
-        opts.addLayout(housekeeping_row)
 
-        # Preview / Apply — the "do the thing" row, kept together and placed
-        # directly above the status label so progress/completion messages
-        # appear right under the buttons that triggered them.
-        action_row = QHBoxLayout()
-        action_row.addWidget(self.btn_preview)
-        action_row.addWidget(self.btn_apply)
-        action_row.addStretch(1)
-        opts.addLayout(action_row)
 
-        # ▼ New status label
+        # Status: below the scrolling settings, right above the action bar, so
+        # progress and completion messages are always in view.
         self.status_label = QLabel(self.tr("Ready"))
         self.status_label.setWordWrap(True)
-        opts.addWidget(self.status_label)
 
         opts.addStretch(1)
 
@@ -1277,8 +1261,6 @@ class ABEDialog(QDialog):
         except Exception:
             _icon = QIcon()
 
-        drag_row = QHBoxLayout()
-        drag_row.setContentsMargins(0, 0, 0, 0)
         self.preset_drag_handle = PresetDragHandle(
             "abe",
             self._abe_params,
@@ -1290,11 +1272,7 @@ class ABEDialog(QDialog):
             ),
             parent=self,
         )
-        drag_row.addWidget(self.preset_drag_handle)
-        drag_row.addStretch(1)
         self.btn_help = make_help_button("abe", self)
-        drag_row.addWidget(self.btn_help)
-        opts.addLayout(drag_row)
 
         # ⬇️ Right-side stack: toolbar row ABOVE the preview. Wrapped in its
         # own QWidget so the main QSplitter below can treat it as one pane.
@@ -1334,6 +1312,12 @@ class ABEDialog(QDialog):
         # The splitter below starts the pane at the previous ~360 px width
         # so existing users see no immediate change, but can drag outward.
         self._opts_scroll.setMinimumWidth(280)
+        controls = QWidget()
+        controls_layout = QVBoxLayout(controls)
+        controls_layout.setContentsMargins(0, 0, 0, 0)
+        controls_layout.addWidget(self._opts_scroll, 1)
+        self.status_label.setContentsMargins(8, 0, 4, 0)
+        controls_layout.addWidget(self.status_label)
 
         # Replace the fixed QHBoxLayout with a QSplitter so the user can
         # drag the boundary between the controls column and the preview.
@@ -1343,7 +1327,7 @@ class ABEDialog(QDialog):
         # a splitter the user can give the column a few more pixels on
         # demand instead of being stuck at the old 380 px ceiling.
         self._main_splitter = QSplitter(Qt.Orientation.Horizontal, self)
-        self._main_splitter.addWidget(self._opts_scroll)
+        self._main_splitter.addWidget(controls)
         self._main_splitter.addWidget(right_container)
         # Collapse-prevention: the preview pane can shrink to its minimum
         # but not vanish entirely (nobody wants a one-pixel preview column
@@ -1368,6 +1352,9 @@ class ABEDialog(QDialog):
         main = QHBoxLayout(self)
         main.setContentsMargins(0, 0, 0, 0)
         main.addWidget(self._main_splitter)
+
+        ActionBar.dock(self, apply=self.btn_apply, preview=self.btn_preview, reset=self.btn_reset,
+                       help=self.btn_help, grip=self.preset_drag_handle, left=(self.btn_clear,))
 
         self._load_settings()
         # the toolbar was built before the settings load: show the real state

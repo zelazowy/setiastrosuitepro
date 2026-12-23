@@ -28,6 +28,7 @@ from setiastro.saspro.resources import get_icons
 
 from setiastro.saspro.cosmicclarity_engines.sharpen_engine import sharpen_rgb01
 from setiastro.saspro.help_support import make_help_button
+from setiastro.saspro.widgets.action_bar import ActionBar
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
 from setiastro.saspro.cosmicclarity_engines.denoise_engine import denoise_rgb01
@@ -1590,7 +1591,6 @@ class CosmicClarityDialogPro(QDialog):
         self._body, self._left_col = body, left_col   # _mode_changed: an empty left column takes no width
  
         # ---------------- Buttons ----------------
-        row = QHBoxLayout()
         self.btn_clear_cache = QPushButton(self.tr("Clear AI Cache"))
         self.btn_clear_cache.setToolTip(self.tr(
             "Clears cached AI models from RAM/VRAM.\n"
@@ -1615,14 +1615,9 @@ class CosmicClarityDialogPro(QDialog):
         b_close.clicked.connect(self.reject)
         b_reset = make_reset_button(self)
         b_reset.clicked.connect(self._reset_to_factory)
-        row.addWidget(self.btn_clear_cache)
-        row.addStretch(1)
-        row.addWidget(b_run)
-        row.addWidget(b_reset)
-        row.addWidget(b_close)
-        outer.addLayout(row)
 
         # --- preset drag handle (grip), pinned lower-left ---
+        self.preset_drag_handle = self.btn_help = None
         try:
             from setiastro.saspro.shortcuts import PresetDragHandle
             try:
@@ -1630,8 +1625,6 @@ class CosmicClarityDialogPro(QDialog):
                 _grip_icon = QIcon(cosmic_path)
             except Exception:
                 _grip_icon = QIcon()
-            drag_row = QHBoxLayout()
-            drag_row.setContentsMargins(0, 0, 0, 0)
             self._tip_grip = self.tr(
                 "Drag to the canvas to create a Cosmic Clarity shortcut with these settings.\n"
                 "Drop directly on an image to apply them headlessly.")
@@ -1646,13 +1639,13 @@ class CosmicClarityDialogPro(QDialog):
                 tooltip=self._tip_grip,
                 parent=self,
             )
-            drag_row.addWidget(self.preset_drag_handle)
-            drag_row.addStretch(1)   # push grip hard to the LEFT edge
-            drag_row.addWidget(make_help_button("cosmic_clarity", self))
-            outer.addLayout(drag_row)
+            self.btn_help = make_help_button("cosmic_clarity", self)
         except Exception:
             pass
  
+        ActionBar.dock(self, apply=b_run, cancel=b_close, reset=b_reset, help=self.btn_help,
+                       grip=self.preset_drag_handle, left=(self.btn_clear_cache,))
+
         # Factory state, before any saved setting loads. The correction model
         # defaults to what is installed (Step 3), so it is recorded there.
         # (Reset keeps the AI Model choice: it is which product runs, for every Cosmic Clarity tool.)

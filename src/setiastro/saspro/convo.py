@@ -1,6 +1,8 @@
 # saspro/convo.py
 from __future__ import annotations
 
+from setiastro.saspro.common_tr import Buttons
+from setiastro.saspro.widgets.action_bar import ActionBar
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
 import os
 import math
@@ -365,7 +367,7 @@ class ConvoDeconvoDialog(QDialog):
         self._job = None               # running job: {"id", "spec", "worker", "canceled"}
         self._job_seq = 0
         self._queued_preview = False   # Preview clicked mid-run: rerun with the latest settings
-        self._push_spec = None         # Push clicked with no preview for its settings yet
+        self._push_spec = None         # Apply clicked with no preview for its settings yet
         self._shown = None             # array the pane shows, and its stretch key (None = unstretched)
         self._shown_stretch_key = None
         self._auto_fit = False
@@ -454,26 +456,21 @@ class ConvoDeconvoDialog(QDialog):
         left_layout.addLayout(srow)
 
         # Buttons
-        row1 = QHBoxLayout()
         self.preview_btn = QPushButton(self.tr("Preview"))
         self.undo_btn    = QPushButton(self.tr("Undo"))
         self.reset_btn   = QPushButton(self.tr("Reset"))
-        self.close_btn   = QPushButton(self.tr("Close"))
+        self.close_btn   = QPushButton(Buttons.cancel())
         self.preview_btn.setToolTip(self.tr("Run this tab's operation and show the result on the right. "
-                                            "The image itself changes only when you click Push."))
+                                            "The image itself changes only when you click Apply."))
         self.undo_btn.setToolTip(self.tr("Discard the preview and show the original image"))
         self.reset_btn.setToolTip(self.tr("Restore this tab's settings and Strength to their defaults"))
-        row1.addWidget(self.preview_btn); row1.addWidget(self.undo_btn); row1.addWidget(self.reset_btn)
-        left_layout.addLayout(row1)
 
-        row2 = QHBoxLayout()
-        self.push_btn    = QPushButton(self.tr("Push"))
+        self.push_btn    = QPushButton(Buttons.apply())
         self.push_btn.setToolTip(self.tr("Apply the current settings to the image. "
                                          "Computes them first when there is no preview for them."))
-        row2.addWidget(self.push_btn); row2.addWidget(self.close_btn)
-        left_layout.addLayout(row2)
 
         # --- preset drag handle (grip) ---
+        self.preset_drag_handle = self.btn_help = None
         try:
             from setiastro.saspro.shortcuts import PresetDragHandle
             try:
@@ -481,8 +478,6 @@ class ConvoDeconvoDialog(QDialog):
                 _grip_icon = QIcon(convoicon_path)
             except Exception:
                 _grip_icon = QIcon()
-            drag_row = QHBoxLayout()
-            drag_row.setContentsMargins(0, 0, 0, 0)
             self.preset_drag_handle = PresetDragHandle(
                 "convo", self.get_preset, icon=_grip_icon,
                 tooltip=self.tr(
@@ -492,18 +487,15 @@ class ConvoDeconvoDialog(QDialog):
                 ),
                 parent=self,
             )
-            drag_row.addWidget(self.preset_drag_handle)
             self.btn_help = make_help_button("convo", self)
-            drag_row.addStretch(1)
-            drag_row.addWidget(self.btn_help)
         except Exception:
-            drag_row = None
+            pass
 
         left_layout.addStretch()
         self.rl_status_label = QLabel(""); self.rl_status_label.setStyleSheet("color:#fff;background:#333;padding:4px;")
         self.rl_status_label.setFixedHeight(24)
-        # Cancel for a preview (or Push) still computing; hidden when idle.
-        self.job_cancel_btn = QPushButton(self.tr("Cancel"))
+        # Stop a preview (or Apply) still computing; hidden when idle.
+        self.job_cancel_btn = QPushButton(Buttons.stop())
         self.job_cancel_btn.setToolTip(self.tr("Stop the computation in progress"))
         self.job_cancel_btn.setFixedHeight(24)
         self.job_cancel_btn.setVisible(False)
@@ -512,8 +504,6 @@ class ConvoDeconvoDialog(QDialog):
         status_row.addWidget(self.rl_status_label, stretch=1)
         status_row.addWidget(self.job_cancel_btn)
         left_layout.addLayout(status_row)
-        if drag_row is not None:
-            left_layout.addLayout(drag_row)     # grip + help: the last row of the controls
 
         # Preview (the compare toolbar goes in zrow)
         zrow = QHBoxLayout(); zrow.addStretch()
@@ -527,6 +517,10 @@ class ConvoDeconvoDialog(QDialog):
         self.view.setTransformationAnchor(QGraphicsView.ViewportAnchor.AnchorUnderMouse)
         self.pixmap_item = QGraphicsPixmapItem(); self.scene.addItem(self.pixmap_item)
         preview_layout.addWidget(self.view)
+
+        ActionBar.dock(self, apply=self.push_btn, preview=self.preview_btn, cancel=self.close_btn,
+                       reset=self.reset_btn, help=self.btn_help, grip=self.preset_drag_handle,
+                       left=(self.undo_btn,))
 
         # Before/after comparison: pixmap_item is the "after"; the untouched
         # image goes underneath through the same display stretch.
@@ -616,7 +610,7 @@ class ConvoDeconvoDialog(QDialog):
         Render the preview pane. The preview result (or the original, when
         there is none) is the "after"; the original is the comparison's
         "before". Called whenever stretch parameters change, or after
-        Preview/Undo/Push changes either image.
+        Preview/Undo/Apply changes either image.
 
         Autostretch is measured ONCE, on the original, and applied to both
         sides. Stretching each on its own statistics would shift the result's
@@ -1286,14 +1280,8 @@ class ConvoDeconvoDialog(QDialog):
         )
         status_row.addWidget(self.denoise_status_label, stretch=1)
     
-        self.denoise_cancel_btn = QPushButton(self.tr("Cancel"))
-        self.denoise_cancel_btn.setFixedWidth(60)
+        self.denoise_cancel_btn = QPushButton(Buttons.stop())
         self.denoise_cancel_btn.setVisible(False)
-        self.denoise_cancel_btn.setStyleSheet(
-            "QPushButton { background: rgba(200,80,0,0.25); border: 1px solid rgba(200,80,0,0.5);"
-            " border-radius: 3px; padding: 2px 6px; font-size: 10px; }"
-            "QPushButton:hover { background: rgba(200,80,0,0.45); }"
-        )
         self.denoise_cancel_btn.clicked.connect(self._cancel_jobs)
         status_row.addWidget(self.denoise_cancel_btn)
         outer.addLayout(status_row)
@@ -1341,7 +1329,7 @@ class ConvoDeconvoDialog(QDialog):
         """
         p = self._denoise_params()
         out = _classical_denoise(img, p)
-        # Preset apply only (the dialog's Preview/Push call _classical_denoise).
+        # Preset apply only (the dialog's Preview/Apply call _classical_denoise).
         try:
             _pc_emit(_pc_denoise_lines(p, np.shape(img)))
         except Exception:
@@ -1464,10 +1452,10 @@ class ConvoDeconvoDialog(QDialog):
         return np.clip(m.astype(np.float32, copy=False), 0.0, 1.0)
 
     # ---------------- Core actions ----------------
-    # Preview and Push run the tool on a worker thread (_PreviewWorker), one job
+    # Preview and Apply run the tool on a worker thread (_PreviewWorker), one job
     # at a time. A Preview click while a job runs is never dropped: the job is
     # stopped if it was a preview for other settings, and a fresh one starts
-    # from the settings current when it ends. Push without a preview for the
+    # from the settings current when it ends. Apply without a preview for the
     # current settings computes it first, through the same steps, then pushes.
     def _on_preview(self):
         spec = self._build_job_spec()
@@ -1599,7 +1587,7 @@ class ConvoDeconvoDialog(QDialog):
                 if not hasattr(self.view, "ls_center") or self.view.ls_center is None:
                     point_at(self.view, self.tr(
                         "Hold Shift and click the comet's nucleus in this preview to set the "
-                        "Larson-Sekanina center, then click Preview or Push again."))
+                        "Larson-Sekanina center, then click Preview or Apply again."))
                     return None
 
                 # the view stores the click as (x, y); larson_sekanina takes
@@ -2250,7 +2238,7 @@ class ConvoDeconvoDialog(QDialog):
         return True
 
     def _commit_push(self, result, spec, prebuilt=None):
-        """Apply `result` (computed for `spec`) to the document; HEAD's Push body.
+        """Apply `result` (computed for `spec`) to the document; HEAD's Apply body.
         prebuilt: an unstretched picture of `result` made by its push job."""
         doc = self._active_doc()
         if doc is None:
@@ -2267,7 +2255,7 @@ class ConvoDeconvoDialog(QDialog):
         new_meta = dict(meta)
         new_meta["source"] = "ConvoDeconvo"
 
-        # Settings as they were when Preview/Push was clicked, i.e. what made `result`.
+        # Settings as they were when Preview/Apply was clicked, i.e. what made `result`.
         _cv_preset = spec.preset
         if _cv_preset:
             new_meta["command_id"] = "convo"
@@ -2295,7 +2283,7 @@ class ConvoDeconvoDialog(QDialog):
                     step_name="Convo/Deconvo",
                 )
         except Exception as e:
-            QMessageBox.critical(self, self.tr("Push failed"), str(e))
+            QMessageBox.critical(self, self.tr("Apply failed"), str(e))
             self._refresh_display()
             return
 
@@ -2337,7 +2325,7 @@ class ConvoDeconvoDialog(QDialog):
             # Replay wiring should never break the actual push
             pass
 
-        QMessageBox.information(self, self.tr("Pushed"), self.tr("Result committed to the active document."))
+        QMessageBox.information(self, self.tr("Applied"), self.tr("Result committed to the active document."))
 
 
 
@@ -3572,7 +3560,7 @@ def _display_images(final: np.ndarray, orig, d: dict) -> dict:
     return out
 
 
-# ── Process console: what a Push / preset apply computed ─────────────────────
+# ── Process console: what an Apply / preset apply computed ─────────────────────
 # Lines for process_console.detail(), built from the settings that made the
 # result (never from a preview) and from the small kernels only: no pass over
 # the image. English on purpose (logs aren't translated).

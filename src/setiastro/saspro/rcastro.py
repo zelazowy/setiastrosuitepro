@@ -31,6 +31,7 @@ from PyQt6.QtWidgets import (
 )
 from PyQt6.QtGui import QFont
 
+from setiastro.saspro.widgets.action_bar import ActionBar
 from setiastro.saspro.widgets.image_utils import blend_with_mask, extract_mask_resized
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
@@ -1517,25 +1518,19 @@ class RCAstroDialog(QDialog):
         root.addWidget(common_box)
 
         # ── Run / Close ───────────────────────────────────────────────────────
-        btn_row = QHBoxLayout()
         self.btn_run = QPushButton(self.tr("▶  Run"))
         self.btn_run.setToolTip(self.tr(
             "Runs the product whose tab is open (BlurXTerminator, StarXTerminator or "
             "NoiseXTerminator) on the active image (the image window you clicked last). "
             "The result replaces it; Ctrl+Z undoes it."))
-        self.btn_run.setStyleSheet("font-weight:bold; padding:6px 22px;")
         self.btn_run.clicked.connect(self._run)
         btn_close = QPushButton(self.tr("Close"))
         btn_close.clicked.connect(self.close)
         btn_reset = make_reset_button(self)
         btn_reset.clicked.connect(self._reset_to_factory)
-        btn_row.addWidget(self.btn_run)
-        btn_row.addStretch(1)
-        btn_row.addWidget(btn_reset)
-        btn_row.addWidget(btn_close)
-        root.addLayout(btn_row)
 
         # --- preset drag handle (grip), pinned lower-left ---
+        self.preset_drag_handle = None
         try:
             from PyQt6.QtGui import QIcon
             from setiastro.saspro.shortcuts import PresetDragHandle
@@ -1544,8 +1539,6 @@ class RCAstroDialog(QDialog):
                 _grip_icon = QIcon(rcastro_path)
             except Exception:
                 _grip_icon = QIcon()
-            drag_row = QHBoxLayout()
-            drag_row.setContentsMargins(0, 0, 0, 0)
             self.preset_drag_handle = PresetDragHandle(
                 "rcastro", self.get_preset, icon=_grip_icon,
                 tooltip=self.tr(
@@ -1553,9 +1546,6 @@ class RCAstroDialog(QDialog):
                     "product and settings.\nDrop directly on an image to apply them headlessly."),
                 parent=self,
             )
-            drag_row.addWidget(self.preset_drag_handle)
-            drag_row.addStretch(1)   # push grip hard to the LEFT edge
-            root.addLayout(drag_row)
         except Exception:
             pass
 
@@ -1563,6 +1553,9 @@ class RCAstroDialog(QDialog):
         foot.setAlignment(Qt.AlignmentFlag.AlignCenter)
         foot.setStyleSheet("color:#444; font-size:10px;")
         root.addWidget(foot)
+
+        ActionBar.dock(self, apply=self.btn_run, cancel=btn_close, reset=btn_reset,
+                       grip=self.preset_drag_handle)
 
     # ── Helpers ───────────────────────────────────────────────────────────────
     def _list_devices(self):

@@ -1,4 +1,6 @@
 from __future__ import annotations
+from setiastro.saspro.common_tr import Buttons
+from setiastro.saspro.widgets.action_bar import ActionBar
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, preview_ratio
 import numpy as np
 
@@ -996,7 +998,6 @@ class SelectiveColorCorrection(QDialog):
         self.cb_live.toggled.connect(self._update_preview_pixmap)
 
         # Buttons row (non-scroll)
-        row = QHBoxLayout()
         self.btn_apply = QPushButton(self.tr("Apply"))
         self.btn_apply.setToolTip(self.tr(
             "Apply the correction to the full-resolution image (adds an undo step), "
@@ -1013,7 +1014,7 @@ class SelectiveColorCorrection(QDialog):
             "imported mask is on, limited by any drawn region) as a new grayscale "
             "image, to reuse with Pick mask from view or in other tools."))
         self.btn_export_mask.clicked.connect(self._export_mask_doc)
-        self.btn_reset = QPushButton(self.tr("↺ Reset"))
+        self.btn_reset = QPushButton(Buttons.reset())
         self.btn_reset.setToolTip(self.tr(
             "Set the mask and adjustment controls back to their defaults (preset "
             "Red). A drawn region and an imported mask are kept."))
@@ -1024,25 +1025,10 @@ class SelectiveColorCorrection(QDialog):
             "limited to it."))
         self.btn_clear_region.clicked.connect(self._clear_region_mask)
         self.btn_clear_region.setEnabled(False)        
-        # Reset and Export Mask on the left, the two Applies on the right.
         # Clear Region Mask sits under the preview, by the region readout.
-        row.addWidget(self.btn_reset)
-        row.addWidget(self.btn_export_mask)
-        row.addStretch(1)
-        row.addWidget(self.btn_push)
-        row.addWidget(self.btn_apply)
-        left_outer.addLayout(row)
-        self._left_buttons = row
 
-        # Grip + help: their own row at the bottom of the left column
         from setiastro.saspro.shortcuts import ShortcutGrip
         self.btn_doc_help = make_help_button("selective_color", self)
-        grip_row = QHBoxLayout()
-        grip_row.setContentsMargins(0, 0, 0, 0)
-        grip_row.addWidget(ShortcutGrip("selective_color", self))
-        grip_row.addStretch(1)
-        grip_row.addWidget(self.btn_doc_help)
-        left_outer.addLayout(grip_row)
 
         # ======================================================================
         # RIGHT PANE  (zoom toolbar + preview scroller + picked hue readout)
@@ -1111,6 +1097,10 @@ class SelectiveColorCorrection(QDialog):
         region_row.addWidget(self.lbl_region_readout, 1)
         region_row.addWidget(self.btn_clear_region)
         right.addLayout(region_row)
+
+        ActionBar.dock(self, apply=self.btn_apply, reset=self.btn_reset, help=self.btn_doc_help,
+                       grip=ShortcutGrip("selective_color", self), left=(self.btn_export_mask,),
+                       right=(self.btn_push,))
         # Splitter stretch: make preview greedy
         self.splitter.setStretchFactor(0, 0)  # left
         self.splitter.setStretchFactor(1, 1)  # right
@@ -1189,8 +1179,8 @@ class SelectiveColorCorrection(QDialog):
         is clipped or needs sideways scrolling, in any language."""
         try:
             sbw = self._left_scroll.verticalScrollBar().sizeHint().width()
-            need = max(self._controls_container.minimumSizeHint().width() + sbw + 6,
-                       self._left_buttons.minimumSize().width())
+            # 440: enough for sliders that can be set by eye
+            need = max(440, self._controls_container.minimumSizeHint().width() + sbw + 6)
             self._left_widget.setMinimumWidth(need)
         except Exception:
             pass

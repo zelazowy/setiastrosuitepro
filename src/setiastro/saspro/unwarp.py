@@ -75,6 +75,8 @@ except Exception:                       # pragma: no cover
     unwarp_path = None
 
 from setiastro.saspro.help_support import make_help_button
+from setiastro.saspro.common_tr import Buttons
+from setiastro.saspro.widgets.action_bar import ActionBar
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
 from setiastro.saspro.view_drop import install_combo_view_drop
@@ -827,39 +829,27 @@ class UnwarpDialog(QDialog):
         v.addWidget(self._status)
 
         # Buttons
-        btns = QHBoxLayout()
-        self._btn_apply = QPushButton(self.tr("Apply (in place)"))
+        self._btn_apply = QPushButton(Buttons.apply())
         self._btn_apply.setToolTip(self.tr("Replace the source image with the unwarped "
                                            "result (undoable)."))
         self._btn_apply.clicked.connect(lambda: self._run("apply"))
-        btns.addWidget(self._btn_apply)
 
         self._btn_new = QPushButton(self.tr("New View"))
         self._btn_new.setToolTip(self.tr("Open the unwarped result as a new image."))
         self._btn_new.clicked.connect(lambda: self._run("new"))
-        btns.addWidget(self._btn_new)
 
         self._btn_save = QPushButton(self.tr("Save FITS…"))
         self._btn_save.setToolTip(self.tr("Write the unwarped result straight to a FITS file."))
         self._btn_save.clicked.connect(lambda: self._run("save"))
-        btns.addWidget(self._btn_save)
 
-        btns.addStretch(1)
         self._btn_reset = make_reset_button(self)
         self._btn_reset.clicked.connect(self._reset_to_factory)
-        btns.addWidget(self._btn_reset)
-        self._btn_cancel = QPushButton(self.tr("Cancel"))
+        self._btn_cancel = QPushButton(Buttons.stop())
         self._btn_cancel.setVisible(False)
         self._btn_cancel.clicked.connect(self._cancel)
-        btns.addWidget(self._btn_cancel)
         self._btn_close = QPushButton(self.tr("Close"))
         self._btn_close.clicked.connect(self.close)
-        btns.addWidget(self._btn_close)
-        v.addLayout(btns)
 
-        # Preset drag grip — its own row, pinned to the bottom-left, below the buttons
-        grip_row = QHBoxLayout()
-        grip_row.setContentsMargins(0, 4, 0, 0)
         if _HAS_PRESET and PresetDragHandle is not None:
             try:
                 self.preset_drag_handle = PresetDragHandle(
@@ -874,14 +864,14 @@ class UnwarpDialog(QDialog):
                     parent=self,
                 )
                 self.preset_drag_handle.setFixedSize(28, 28)
-                grip_row.addWidget(self.preset_drag_handle)
             except Exception:
                 self.preset_drag_handle = None
         else:
             self.preset_drag_handle = None
-        grip_row.addStretch(1)          # push the grip hard to the left
-        grip_row.addWidget(make_help_button("unwarp", self))
-        v.addLayout(grip_row)
+
+        ActionBar.dock(self, apply=self._btn_apply, cancel=self._btn_close, reset=self._btn_reset,
+                       help=make_help_button("unwarp", self), grip=self.preset_drag_handle,
+                       right=(self._btn_save, self._btn_new, self._btn_cancel))
 
         if not (_HAS_ASTROPY and _HAS_SCIPY):
             miss = []

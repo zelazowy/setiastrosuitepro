@@ -42,6 +42,8 @@ def _tr(text: str) -> str:
     return QCoreApplication.translate("CosmeticCorrection", text)
 
 # ---------- shared helpers ----------
+from setiastro.saspro.common_tr import Buttons
+from setiastro.saspro.widgets.action_bar import ActionBar
 from setiastro.saspro.widgets.image_utils import (
     to_float01 as _to_float01,
     extract_mask_from_document as _active_mask_array_from_doc,
@@ -1243,7 +1245,7 @@ class CosmeticCorrectionDialog(QDialog):
         root.addWidget(self.status_label)
 
         # Buttons
-        row = QHBoxLayout()
+        extra = ()
         if not self._tuning_mode:
             self.btn_batch = QPushButton(self.tr("Batch…"))
             self.btn_batch.setToolTip(self.tr(
@@ -1252,7 +1254,6 @@ class CosmeticCorrectionDialog(QDialog):
                 "using these settings."
             ))
             self.btn_batch.clicked.connect(self._open_batch)
-            row.addWidget(self.btn_batch)
 
             self.btn_pixelmap = QPushButton(self.tr("Pixel map →"))
             self.btn_pixelmap.setToolTip(self.tr(
@@ -1265,7 +1266,7 @@ class CosmeticCorrectionDialog(QDialog):
                 "gets flagged and how many."
             ))
             self.btn_pixelmap.clicked.connect(self._make_pixel_map)
-            row.addWidget(self.btn_pixelmap)
+            extra = (self.btn_batch, self.btn_pixelmap)
         else:
             self.btn_batch = None
             # In tuning mode the "Push σ to Stacking Suite" button is
@@ -1296,10 +1297,9 @@ class CosmeticCorrectionDialog(QDialog):
             "Close without touching the image."
         ))
         self.btn_cancel.clicked.connect(self.reject)
-        row.addStretch(1); row.addWidget(self.btn_apply); row.addWidget(self.btn_reset); row.addWidget(self.btn_cancel)
-        root.addLayout(row)
 
         # Preset drag handle (grip) — skipped in tuning mode (no doc target)
+        self.preset_drag_handle = self.btn_help = None
         if not self._tuning_mode:
             try:
                 from setiastro.saspro.shortcuts import PresetDragHandle
@@ -1310,8 +1310,6 @@ class CosmeticCorrectionDialog(QDialog):
                     grip_icon = QIcon(cosmeticcorrection_path)
                 except Exception:
                     grip_icon = QIcon()
-                drag_row = QHBoxLayout()
-                drag_row.setContentsMargins(0, 0, 0, 0)
                 self.preset_drag_handle = PresetDragHandle(
                     "cosmetic_correction", self.get_preset, icon=grip_icon,
                     tooltip=self.tr(
@@ -1320,13 +1318,12 @@ class CosmeticCorrectionDialog(QDialog):
                     ),
                     parent=self,
                 )
-                drag_row.addWidget(self.preset_drag_handle)
-                drag_row.addStretch(1)
                 self.btn_help = make_help_button("cosmetic_correction", self)
-                drag_row.addWidget(self.btn_help)
-                root.addLayout(drag_row)
             except Exception:
                 pass
+
+        ActionBar.dock(self, apply=self.btn_apply, cancel=self.btn_cancel, reset=self.btn_reset,
+                       help=self.btn_help, grip=self.preset_drag_handle, left=extra)
 
         # Restore last-used detection settings BEFORE wiring the change
         # signals, so seeding doesn't fire a preview refresh per widget.
@@ -1473,7 +1470,7 @@ class CosmeticCorrectionDialog(QDialog):
         """Relabel Cancel -> Close once the document has been modified."""
         self._applied = True
         try:
-            self.btn_cancel.setText(self.tr("Close"))
+            self.btn_cancel.setText(Buttons.close())
             self.btn_cancel.setToolTip(self.tr(
                 "Close the dialog.  The correction has already been applied —\n"
                 "use Undo on the image to revert it."

@@ -27,6 +27,7 @@ from PyQt6.QtWidgets import (
 )
 
 # Import centralized widgets
+from setiastro.saspro.widgets.action_bar import ActionBar
 from setiastro.saspro.widgets.graphics_views import ZoomableGraphicsView
 from setiastro.saspro.widgets.image_utils import extract_mask_resized as _get_active_mask_resized
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
@@ -258,6 +259,9 @@ class CLAHEDialogPro(QDialog):
         self.splitter.setCollapsible(0, True)
         self.splitter.setCollapsible(1, False)
 
+        ActionBar.dock(self, apply=self.btn_apply, cancel=self.btn_close, reset=self.btn_reset,
+                       help=self.btn_help, grip=self.preset_drag_handle)
+
         self._timer = QTimer(self); self._timer.setSingleShot(True)
         self._timer.timeout.connect(self._update_preview)
         self._zoom_timer = QTimer(self); self._zoom_timer.setInterval(300)
@@ -377,19 +381,15 @@ class CLAHEDialogPro(QDialog):
 
         v.addStretch(1)
 
-        row = QHBoxLayout()
         self.btn_apply = QPushButton(self.tr("Apply"));  self.btn_apply.clicked.connect(self._apply)
         self.btn_reset = QPushButton(self.tr("Reset"));  self.btn_reset.clicked.connect(self._reset)
         self.btn_close = QPushButton(self.tr("Cancel")); self.btn_close.clicked.connect(self.reject)
         self.btn_apply.setToolTip(self.tr(
             "Applies CLAHE to the image (only the masked area if it has an active mask). "
             "The window stays open and switches to the active image, ready for another run."))
-        for b in (self.btn_apply, self.btn_reset, self.btn_close):
-            b.setAutoDefault(False); b.setDefault(False)
-        row.addStretch(1); row.addWidget(self.btn_apply); row.addWidget(self.btn_reset); row.addWidget(self.btn_close)
-        v.addLayout(row)
 
         # --- preset drag handle (grip), pinned lower-left ---
+        self.preset_drag_handle = self.btn_help = None
         try:
             from setiastro.saspro.shortcuts import PresetDragHandle
             try:
@@ -397,8 +397,6 @@ class CLAHEDialogPro(QDialog):
                 _grip_icon = QIcon(clahe_path)
             except Exception:
                 _grip_icon = QIcon()
-            drag_row = QHBoxLayout()
-            drag_row.setContentsMargins(0, 0, 0, 0)
             self.preset_drag_handle = PresetDragHandle(
                 "clahe", self.get_preset, icon=_grip_icon,
                 tooltip=self.tr(
@@ -407,11 +405,7 @@ class CLAHEDialogPro(QDialog):
                 ),
                 parent=self,
             )
-            drag_row.addWidget(self.preset_drag_handle)
-            drag_row.addStretch(1)
             self.btn_help = make_help_button("clahe", self)
-            drag_row.addWidget(self.btn_help)
-            v.addLayout(drag_row)
         except Exception:
             pass
 

@@ -15,6 +15,7 @@
 # You should have received a copy of the GNU General Public License along with
 # this program. If not, see <https://www.gnu.org/licenses/>.
 
+from setiastro.saspro.widgets.action_bar import ActionBar
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, preview_ratio
 from PyQt6.QtCore import (Qt, QEvent, QPointF, QTimer, QSettings, QByteArray,
                           QSize, pyqtSignal)
@@ -790,19 +791,14 @@ class GhsDialogPro(QDialog):
         left.addLayout(toggle_row)
 
         # ── Buttons ──────────────────────────────────────────────────────
-        rowb = QHBoxLayout()
         self.btn_apply = QPushButton(self.tr("Apply"))
-        self.btn_reset = QToolButton(); self.btn_reset.setText(self.tr("Reset"))
-        self.btn_hist  = QToolButton(); self.btn_hist.setText(self.tr("Histogram"))
+        self.btn_reset = QPushButton(self.tr("Reset"))
+        self.btn_hist  = QPushButton(self.tr("Histogram"))
         self.btn_hist.setToolTip(self.tr("Open a Histogram for this image.\n"
                                          "Ctrl+Click on the histogram to set the pivot."))
         self.btn_apply.setToolTip(self.tr(
             "Applies the stretch to the image (only the masked area if it has an active mask). "
             "The window stays open with the sliders reset, ready for another pass."))
-        rowb.addWidget(self.btn_apply)
-        rowb.addWidget(self.btn_reset)
-        rowb.addWidget(self.btn_hist)
-        left.addLayout(rowb)
         left.addStretch(1)
 
         # ── Drag-to-canvas grip (PI-style "new instance") ─────────────────
@@ -816,8 +812,6 @@ class GhsDialogPro(QDialog):
         except Exception:
             _ghs_icon = QIcon()
 
-        drag_row = QHBoxLayout()
-        drag_row.setContentsMargins(0, 0, 0, 0)
         self.preset_drag_handle = PresetDragHandle(
             "ghs",
             self._ghs_params,
@@ -829,11 +823,7 @@ class GhsDialogPro(QDialog):
             ),
             parent=self,
         )
-        drag_row.addWidget(self.preset_drag_handle)
-        drag_row.addStretch(1)
         self.btn_help = make_help_button("ghs", self)
-        drag_row.addWidget(self.btn_help)
-        left.addLayout(drag_row)
 
         self._left_panel.setMinimumWidth(300)
         self._left_panel.setMaximumWidth(620)
@@ -875,6 +865,9 @@ class GhsDialogPro(QDialog):
         self.splitter.setStretchFactor(0, 0)   # left keeps its width on resize
         self.splitter.setStretchFactor(1, 1)   # preview absorbs the change
         self.splitter.setSizes([360, 900])
+
+        ActionBar.dock(self, apply=self.btn_apply, reset=self.btn_reset, help=self.btn_help,
+                       grip=self.preset_drag_handle, left=(self.btn_hist,))
 
         # ---------- wiring ----------
         self._suppress_editor_preview = False

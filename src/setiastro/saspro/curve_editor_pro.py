@@ -19,6 +19,8 @@ from PyQt6.QtGui import (
     QPixmap, QImage, QWheelEvent, QPainter, QPainterPath, QPen, QColor, QBrush,
     QIcon, QKeyEvent, QCursor, QFont, QLinearGradient
 )
+from setiastro.saspro.common_tr import Buttons
+from setiastro.saspro.widgets.action_bar import ActionBar
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
 from setiastro.saspro.widgets.factory_reset import snapshot_controls, restore_controls
 from setiastro.saspro.widgets.theme_colors import soft_text
@@ -31,7 +33,6 @@ from setiastro.saspro.curves_preset import (
     list_custom_presets, save_custom_preset, _points_norm_to_scene, _norm_mode,
     _shape_points_norm, open_curves_with_preset, _lut_from_preset
 )
-from PyQt6.QtWidgets import QFrame
 from scipy.interpolate import PchipInterpolator
 from setiastro.saspro.curves_preset import _sanitize_scene_points, _norm_mode
 from setiastro.saspro.histogram_transform_pro import HistogramWidget
@@ -1815,27 +1816,18 @@ class CurvesDialogPro(QDialog):
         self.lbl_status = QLabel("", self)
         self.lbl_status.setStyleSheet("color: gray;")
 
-        rowb = QHBoxLayout()
-        self.btn_preview = QToolButton(self)
-        self.btn_preview.setText(self.tr("Toggle Preview"))
+        self.btn_preview = QPushButton(self.tr("Toggle Preview"), self)
         self.btn_preview.setCheckable(True)
         self.btn_preview.setToolTip(self.tr(
             "Switches the preview between the curves result (on) and the original image (off)."))
-        self.btn_apply   = QPushButton(self.tr("Apply to Document"))
+        self.btn_apply   = QPushButton(Buttons.apply())
         self.btn_apply.setToolTip(self.tr(
             "Applies the curves of all channels to the image (only the masked area if it has an active mask). "
             "The window stays open with the curves reset, so you can keep refining."))
-        self.btn_undo = QToolButton(self)
-        self.btn_undo.setText(self.tr("Undo Apply"))
+        self.btn_undo = QPushButton(self.tr("Undo Apply"), self)
         self.btn_undo.setToolTip(self.tr("Undo the last Apply made in this Curves window only"))
         self.btn_undo.setEnabled(False)
-        self.btn_reset   = QToolButton()
-        self.btn_reset.setText(self.tr("Reset"))
-        rowb.addWidget(self.btn_preview)
-        rowb.addWidget(self.btn_apply)
-        rowb.addWidget(self.btn_undo)
-        rowb.addWidget(self.btn_reset)
-        left.addLayout(rowb)
+        self.btn_reset   = QPushButton(self.tr("Reset"))
         self.chk_full_bg = QCheckBox(self.tr('Precompute full resolution (uses more RAM)'), self)
         self.chk_full_bg.setChecked(self._full_bg_enabled)
         self.chk_full_bg.setToolTip(self.tr(
@@ -1861,8 +1853,6 @@ class CurvesDialogPro(QDialog):
         except Exception:
             _cv_icon = QIcon()
 
-        drag_row = QHBoxLayout()
-        drag_row.setContentsMargins(0, 0, 0, 0)
         self.preset_drag_handle = PresetDragHandle(
             "curves",
             self._curves_params,
@@ -1873,11 +1863,7 @@ class CurvesDialogPro(QDialog):
             ),
             parent=self,
         )
-        drag_row.addWidget(self.preset_drag_handle)
-        drag_row.addStretch(1)
         self.btn_help = make_help_button("curves", self)
-        drag_row.addWidget(self.btn_help)
-        left.addLayout(drag_row)
 
         self._top_row = top
         top.addWidget(self.curve_panel, 0)
@@ -1930,11 +1916,6 @@ class CurvesDialogPro(QDialog):
         top.addLayout(right, 1)
         main.addLayout(top, 1)
 
-        sep = QFrame(self)
-        sep.setFrameShape(QFrame.Shape.HLine)
-        sep.setFrameShadow(QFrame.Shadow.Sunken)
-        main.addWidget(sep)
-
         status_row = QHBoxLayout()
         self.lbl_status = QLabel("", self)
         self.lbl_status.setObjectName("curvesStatus")
@@ -1946,6 +1927,9 @@ class CurvesDialogPro(QDialog):
         self.lbl_status.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Maximum)
         status_row.addWidget(self.lbl_status, 1)
         main.addLayout(status_row, 0)
+
+        ActionBar.dock(self, apply=self.btn_apply, preview=self.btn_preview, reset=self.btn_reset,
+                       help=self.btn_help, grip=self.preset_drag_handle, left=(self.btn_undo,))
 
         # wire
         self.btn_preview.clicked.connect(self._run_preview)

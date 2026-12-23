@@ -80,7 +80,7 @@ _STEPS = {
         QT_TRANSLATE_NOOP("FirstStepsTour", "4 of 4"), QT_TRANSLATE_NOOP("FirstStepsTour", "Add contrast with Curves"),
         QT_TRANSLATE_NOOP("FirstStepsTour", "Curves is under Functions → Stretching & Tone → Curves Editor. "
         "Lift the middle of the curve a little to bring out faint detail, or "
-        "make a gentle S-curve for contrast, then click Apply to Document."),
+        "make a gentle S-curve for contrast, then click Apply."),
         QT_TRANSLATE_NOOP("FirstStepsTour", "Open Curves Editor"), "curves"),
     "done": (
         QT_TRANSLATE_NOOP("FirstStepsTour", "Done"), QT_TRANSLATE_NOOP("FirstStepsTour", "You've processed your first image"),

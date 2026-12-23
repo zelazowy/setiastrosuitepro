@@ -60,6 +60,8 @@
 # fetch fast and keeps the fit well conditioned.
 # -----------------------------------------------------------------------------
 from __future__ import annotations
+from setiastro.saspro.common_tr import Buttons
+from setiastro.saspro.widgets.action_bar import ActionBar, primary_sheet
 from setiastro.saspro.widgets.preview_gestures import pan_touchpad, view_native_gesture
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 
@@ -104,7 +106,7 @@ from PyQt6.QtCore import QCoreApplication, QT_TRANSLATE_NOOP
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
 from setiastro.saspro.widgets.theme_colors import (
-    CONTROL_RADIUS, keep_themed, restyle, soft_text, theme_colors)
+    keep_themed, restyle, soft_text)
 from setiastro.saspro.widgets.collapsible_section import CollapsibleSection
 from setiastro.saspro.widgets.guide_hint import point_at
 from setiastro.saspro.view_drop import install_combo_view_drop
@@ -5593,7 +5595,7 @@ class SurveyGradientDialog(QDialog):
             "dead host from a rejected request from a genuine footprint miss,\n"
             "which all look the same from the main error.")
         )
-        self.btn_close = QPushButton(self.tr("Close"))
+        self.btn_close = QPushButton(Buttons.cancel())
         self.btn_reset = make_reset_button(self)
         self.btn_reset.clicked.connect(self._reset_to_factory)
         self.btn_apply.setEnabled(False)
@@ -5606,26 +5608,16 @@ class SurveyGradientDialog(QDialog):
         self.status = QLabel(self.tr("Ready"))
         self.status.setWordWrap(True)
 
-
-        # The three steps, one per row so every label fits in every
-        # language, with the one to take next in the theme's accent colour
+        # The three steps, in the bar along the bottom, with the one to
+        # take next in the theme's accent colour
         # (_refresh_step). Change something that makes the reference or the
         # model out of date and the highlight goes back to that step.
         self._step_btn = None
         self._ref_stale = False
         self._model_stale = False
         self._applied = False
-        rowb = QVBoxLayout()
-        rowb.setSpacing(4)
         for _b in (self.btn_fetch, self.btn_run, self.btn_apply):
-            _b.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
             keep_themed(_b, functools.partial(self._step_sheet, _b))
-            rowb.addWidget(_b)
-
-        rowc = QHBoxLayout()
-        rowc.addWidget(self.btn_reset)
-        rowc.addStretch(1)
-        rowc.addWidget(self.btn_close)
 
         # PI-style grip: drag onto the canvas for a shortcut carrying these
         # exact settings, or straight onto an image to run them headlessly.
@@ -5667,32 +5659,16 @@ class SurveyGradientDialog(QDialog):
         left = QVBoxLayout()
         left.addWidget(self._settings_scroll)
         left.addSpacing(4)
-        left.addLayout(rowb)
         left.addLayout(rowd)
-        left.addLayout(rowc)
         left.addWidget(self.status)
         left.addStretch(1)
 
-        # Bottom row, AFTER the stretch so it pins to the lower corners
-        # rather than floating wherever the controls above happen to end:
-        # grip at the far left, help at the far right. Same arrangement
-        # Statistical Stretch uses.
         self.btn_help = None
         try:
             from setiastro.saspro.help_support import make_help_button
             self.btn_help = make_help_button("srgc", self)
         except Exception as _e:
             _log(f"help button unavailable: {_brief(_e)}")
-
-        if self.preset_drag_handle is not None or self.btn_help is not None:
-            grip_row = QHBoxLayout()
-            grip_row.setContentsMargins(0, 0, 0, 0)
-            if self.preset_drag_handle is not None:
-                grip_row.addWidget(self.preset_drag_handle)
-            grip_row.addStretch(1)
-            if self.btn_help is not None:
-                grip_row.addWidget(self.btn_help)
-            left.addLayout(grip_row)
 
         # The status label wraps, and a wrapping QLabel still reports the
         # full unwrapped text as its hint unless the column is bounded.
@@ -5709,6 +5685,11 @@ class SurveyGradientDialog(QDialog):
         lw.addLayout(left)
         main.addWidget(_lwrap, 0)
         main.addWidget(self.tabs, 1)
+
+        # The step to take next carries the accent colour, not always the last.
+        ActionBar.dock(self, apply=self.btn_apply, preview=(self.btn_fetch, self.btn_run),
+                       cancel=self.btn_close, reset=self.btn_reset, help=self.btn_help,
+                       grip=self.preset_drag_handle, accent=False)
 
         self.resize(1000, 620)
         # Factory state for Reset, before saved settings load. A first open
@@ -5821,24 +5802,8 @@ class SurveyGradientDialog(QDialog):
             restyle(_b, self._step_sheet(_b))
 
     def _step_sheet(self, btn) -> str:
-        """A step button: the next one in the theme's accent colour, the
-        others a shade off the window, all with the same box so the column
-        does not jump when the highlight moves."""
-        c = theme_colors()
-        box = (f"border-radius: {CONTROL_RADIUS}px; padding: 6px 12px; "
-               f"text-align: left;")
-        if btn is getattr(self, "_step_btn", None):
-            return (f"QPushButton {{ background: {c.accent.name()}; color: {c.on_accent.name()};"
-                    f" border: 1px solid {c.accent.name()}; {box} font-weight: bold; }}"
-                    f" QPushButton:hover {{ background: {c.accent_hover.name()}; }}"
-                    f" QPushButton:focus {{ border: 1px solid {c.on_accent.name()}; }}"
-                    f" QPushButton:disabled {{ background: {c.raised.name()};"
-                    f" color: {c.muted.name()}; border-color: {c.line.name()}; }}")
-        return (f"QPushButton {{ background: {c.raised.name()}; color: {c.text.name()};"
-                f" border: 1px solid {c.line.name()}; {box} }}"
-                f" QPushButton:hover {{ background: {c.hover.name()}; }}"
-                f" QPushButton:focus {{ border: 1px solid {c.accent.name()}; }}"
-                f" QPushButton:disabled {{ color: {c.muted.name()}; }}")
+        """A step button: the next one filled with the theme's accent colour."""
+        return primary_sheet() if btn is getattr(self, "_step_btn", None) else ""
 
     def _adv_controls(self) -> list:
         """The controls under Advanced, dust mote ones included."""

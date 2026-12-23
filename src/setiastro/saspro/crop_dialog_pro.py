@@ -1,6 +1,8 @@
 #saspro/crop_dialog_pro.py
 from __future__ import annotations
 
+from setiastro.saspro.common_tr import Buttons
+from setiastro.saspro.widgets.action_bar import ActionBar
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 import math
 import os
@@ -2088,7 +2090,6 @@ class CropDialogPro(QDialog):
 
 
         # buttons row
-        btn_row = QHBoxLayout()
         self.btn_autostretch = QPushButton(self.tr("Toggle Autostretch"))
         self.btn_prev        = QPushButton(self.tr("Load Previous Crop"))
         self.btn_clear_box   = QPushButton(self.tr("Clear Box"))
@@ -2117,7 +2118,7 @@ class CropDialogPro(QDialog):
             "Select which open images to composite together so you can\n"
             "find the best shared crop region before applying.")
         )
-        self.btn_close = QToolButton(); self.btn_close.setText(self.tr("Close"))
+        self.btn_close = QPushButton(Buttons.cancel())
         # PI-style "new instance" grip (far left): drag to the canvas to mint a
         # Crop shortcut carrying the current rectangle/angle, or drop on an image
         # to apply the crop headlessly.
@@ -2132,19 +2133,9 @@ class CropDialogPro(QDialog):
                 ),
                 parent=self,
             )
-            btn_row.addWidget(self.preset_drag_handle)
-            btn_row.addSpacing(10)
         except Exception:
             self.preset_drag_handle = None
-        for b in (self.btn_autostretch, self.btn_prev, self.btn_clear_box, self.btn_apply, self.btn_reset,
-                  self.btn_batch, self.btn_overlap, self.btn_close):
-            btn_row.addWidget(b)
-        # small in-app documentation button at the far right (across the dialog
-        # from the grip, near the resize grip)
-        btn_row.addStretch(1)
         self.btn_help = make_help_button("crop", self)
-        btn_row.addWidget(self.btn_help)
-        main.addLayout(btn_row)
 
         # composite status label (hidden when not in composite mode)
         self._lbl_composite_status = QLabel()
@@ -2154,6 +2145,11 @@ class CropDialogPro(QDialog):
         self._lbl_composite_status.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self._lbl_composite_status.setVisible(False)
         main.addWidget(self._lbl_composite_status)
+
+        ActionBar.dock(self, apply=self.btn_apply, cancel=self.btn_close, reset=self.btn_reset,
+                       help=self.btn_help, grip=self.preset_drag_handle,
+                       left=(self.btn_autostretch, self.btn_prev, self.btn_clear_box, self.btn_overlap),
+                       right=(self.btn_batch,))
 
         # wire
         self.cmb_ar.currentIndexChanged.connect(self._on_ar_changed)

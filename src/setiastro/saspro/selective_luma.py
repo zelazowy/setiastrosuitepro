@@ -1,5 +1,7 @@
 #src/setiastro/saspro/selective_luma.py
 from __future__ import annotations
+from setiastro.saspro.common_tr import Buttons
+from setiastro.saspro.widgets.action_bar import ActionBar
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, preview_ratio
 import numpy as np
 
@@ -917,11 +919,10 @@ class SelectiveLuminanceCorrection(QDialog):
         self.cb_live.toggled.connect(self._update_preview_pixmap)
 
         # Buttons
-        btn_row = QHBoxLayout()
         self.btn_apply        = QPushButton(self.tr("Apply"))
         self.btn_push         = QPushButton(self.tr("Apply as New Document"))
         self.btn_export_mask  = QPushButton(self.tr("Export Mask"))
-        self.btn_reset        = QPushButton(self.tr("↺ Reset"))
+        self.btn_reset        = QPushButton(Buttons.reset())
         self.btn_apply.setToolTip(self.tr(
             "Apply the correction to the full-resolution image (adds an undo step). "
             "The adjustment sliders and Intensity then reset; the band settings stay "
@@ -939,13 +940,7 @@ class SelectiveLuminanceCorrection(QDialog):
         self.btn_push.clicked.connect(self._apply_as_new_doc)
         self.btn_export_mask.clicked.connect(self._export_mask_doc)
         self.btn_reset.clicked.connect(self._reset_controls)
-        # Reset and Export Mask on the left, the two Applies on the right.
         # Clear Region Mask sits under the preview, by the region readout.
-        btn_row.addWidget(self.btn_reset)
-        btn_row.addWidget(self.btn_export_mask)
-        btn_row.addStretch(1)
-        btn_row.addWidget(self.btn_push)
-        btn_row.addWidget(self.btn_apply)
 
         self.btn_clear_region = QPushButton(self.tr("✕ Clear Region Mask"))
         self.btn_clear_region.setToolTip(self.tr(
@@ -954,18 +949,8 @@ class SelectiveLuminanceCorrection(QDialog):
         self.btn_clear_region.clicked.connect(self._clear_region_mask)
         self.btn_clear_region.setEnabled(False)
 
-        left_outer.addLayout(btn_row)
-        self._left_buttons = btn_row
-
-        # Grip + help: their own row at the bottom of the left column (above the footer)
         from setiastro.saspro.shortcuts import ShortcutGrip
         self.btn_doc_help = make_help_button("selective_luma", self)
-        grip_row = QHBoxLayout()
-        grip_row.setContentsMargins(0, 0, 0, 0)
-        grip_row.addWidget(ShortcutGrip("selective_lum", self))
-        grip_row.addStretch(1)
-        grip_row.addWidget(self.btn_doc_help)
-        left_outer.addLayout(grip_row)
 
         # Footer
         footer_label = QLabel(self.tr("""
@@ -1045,6 +1030,10 @@ class SelectiveLuminanceCorrection(QDialog):
         region_row.addWidget(self.lbl_region_readout, 1)
         region_row.addWidget(self.btn_clear_region)
         right.addLayout(region_row)
+
+        ActionBar.dock(self, apply=self.btn_apply, reset=self.btn_reset, help=self.btn_doc_help,
+                       grip=ShortcutGrip("selective_lum", self), left=(self.btn_export_mask,),
+                       right=(self.btn_push,))
         # Splitter stretch
         self.splitter.setStretchFactor(0, 0)
         self.splitter.setStretchFactor(1, 1)
@@ -1122,8 +1111,8 @@ class SelectiveLuminanceCorrection(QDialog):
         is clipped or needs sideways scrolling, in any language."""
         try:
             sbw = self._left_scroll.verticalScrollBar().sizeHint().width()
-            need = max(self._controls_container.minimumSizeHint().width() + sbw + 6,
-                       self._left_buttons.minimumSize().width())
+            # 440: enough for sliders that can be set by eye
+            need = max(440, self._controls_container.minimumSizeHint().width() + sbw + 6)
             self._left_widget.setMinimumWidth(need)
         except Exception:
             pass
@@ -1935,7 +1924,7 @@ class SelectiveLuminanceCorrection(QDialog):
 
     def _reset_controls(self):
         """
-        Full reset — called by the ↺ Reset button.
+        Full reset — called by the Reset button.
         Every setting back to what the dialog opened with (luminance range
         back to Shadows); the snapshot is taken in __init__.
         """
