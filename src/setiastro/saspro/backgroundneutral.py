@@ -6,12 +6,14 @@ from PyQt6.QtCore import Qt, QPointF, QRectF, QEvent, QTimer, QCoreApplication
 from PyQt6.QtGui import QImage, QPixmap, QPen, QColor, QIcon, QPainter
 from PyQt6.QtWidgets import (
     QDialog, QVBoxLayout, QLabel, QGraphicsView, QGraphicsScene,
-    QHBoxLayout, QPushButton, QMessageBox, QGraphicsRectItem
+    QPushButton, QMessageBox, QGraphicsRectItem
 )
 
 # Reuse existing helpers + autostretch
 from setiastro.saspro.imageops.stretch import stretch_color_image
 # Shared utilities
+from setiastro.saspro.common_tr import Buttons
+from setiastro.saspro.widgets.action_bar import ActionBar
 from setiastro.saspro.widgets.image_utils import extract_mask_from_document as _active_mask_array_from_doc
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
 from setiastro.saspro.widgets.image_utils import run_row_blocks, rgb_mean_f32
@@ -116,7 +118,7 @@ class BackgroundNeutralizationDialog(QDialog):
             "Left-click and drag on the preview below to draw a box over empty sky "
             "(no stars or nebula), or click Find Background to pick one automatically. "
             "Middle-drag or hold %1 while dragging to pan. Use the mouse wheel to zoom. "
-            "Then click Apply Neutralization."
+            "Then click Apply."
         ).replace("%1", "⌘" if platform.system() == "Darwin" else self.tr("Ctrl")))
         instruction.setWordWrap(True)
         soft_text(instruction)
@@ -124,16 +126,10 @@ class BackgroundNeutralizationDialog(QDialog):
         layout.addWidget(self.graphics_view, 1)
 
         # Buttons row
-        btn_row = QHBoxLayout()
-        self.btn_apply = QPushButton(self.tr("Apply Neutralization"))
+        self.btn_apply = QPushButton(Buttons.apply())
         self.btn_cancel = QPushButton(self.tr("Cancel"))
         self.btn_toggle_stretch = QPushButton(self.tr("Toggle Auto-Stretch"))
         self.btn_find_bg = QPushButton(self.tr("Find Background"))
-        btn_row.addWidget(self.btn_apply)
-        btn_row.addWidget(self.btn_cancel)
-        btn_row.addWidget(self.btn_toggle_stretch)
-        btn_row.addWidget(self.btn_find_bg)
-        layout.addLayout(btn_row)
         self.btn_apply.setToolTip(self.tr(
             "Make the sky inside the box neutral gray across the whole image, then close "
             "this window. Bright stars and highlights keep their color."))
@@ -154,6 +150,7 @@ class BackgroundNeutralizationDialog(QDialog):
         layout.insertWidget(2, self.zoom_bar)
 
         # --- preset drag handle (grip) ---
+        self.preset_drag_handle = self.btn_help = None
         try:
             from setiastro.saspro.shortcuts import PresetDragHandle
             from setiastro.saspro.help_support import make_help_button
@@ -162,8 +159,6 @@ class BackgroundNeutralizationDialog(QDialog):
                 _grip_icon = QIcon(neutral_path)
             except Exception:
                 _grip_icon = QIcon()
-            drag_row = QHBoxLayout()
-            drag_row.setContentsMargins(0, 0, 0, 0)
             self.preset_drag_handle = PresetDragHandle(
                 "background_neutral", self.get_preset, icon=_grip_icon,
                 tooltip=self.tr(
@@ -173,13 +168,12 @@ class BackgroundNeutralizationDialog(QDialog):
                 ),
                 parent=self,
             )
-            drag_row.addWidget(self.preset_drag_handle)
-            drag_row.addStretch(1)
             self.btn_help = make_help_button("background_neutral", self)
-            drag_row.addWidget(self.btn_help)
-            layout.addLayout(drag_row)
         except Exception:
             pass
+
+        ActionBar.dock(self, apply=self.btn_apply, cancel=self.btn_cancel, help=self.btn_help,
+                       grip=self.preset_drag_handle, left=(self.btn_find_bg, self.btn_toggle_stretch))
 
         # Events
         self.btn_apply.clicked.connect(self._on_apply)
@@ -518,7 +512,7 @@ class BackgroundNeutralizationDialog(QDialog):
         except Exception:
             point_at(self.graphics_view, self.tr(
                 "No sample box yet. Left-click and drag a box over empty sky on this "
-                "preview, or click Find Background. Then click Apply Neutralization again."))
+                "preview, or click Find Background. Then click Apply again."))
             return
 
         img = self._doc_image_normalized()

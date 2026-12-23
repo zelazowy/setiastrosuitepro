@@ -13,6 +13,7 @@ except Exception:
     cv2 = None
 
 # ---------- utils (now imported from shared location) ----------
+from setiastro.saspro.widgets.action_bar import ActionBar
 from setiastro.saspro.widgets.image_utils import (
     to_float01 as _to_float01,
     extract_mask_from_document as _active_mask_array_from_doc
@@ -192,14 +193,12 @@ class RemoveGreenDialog(QDialog):
         self.cb_preserve.toggled.connect(lambda _=None: self.status_label.clear())
 
         # buttons
-        row = QHBoxLayout()
         btn_apply = QPushButton(self.tr("Apply")); btn_apply.clicked.connect(self._apply)
         btn_cancel= QPushButton(self.tr("Cancel")); btn_cancel.clicked.connect(self.reject)
         btn_reset = make_reset_button(self); btn_reset.clicked.connect(self._reset_to_factory)
-        row.addStretch(1); row.addWidget(btn_apply); row.addWidget(btn_reset); row.addWidget(btn_cancel)
-        lay.addLayout(row)
 
         # --- preset drag handle (grip) ---
+        self.preset_drag_handle = self.btn_help = None
         try:
             from PyQt6.QtGui import QIcon
             from setiastro.saspro.shortcuts import PresetDragHandle
@@ -208,8 +207,6 @@ class RemoveGreenDialog(QDialog):
                 _grip_icon = QIcon(green_path)
             except Exception:
                 _grip_icon = QIcon()
-            drag_row = QHBoxLayout()
-            drag_row.setContentsMargins(0, 0, 0, 0)
             self.preset_drag_handle = PresetDragHandle(
                 "remove_green", self.get_preset, icon=_grip_icon,
                 tooltip=self.tr(
@@ -219,14 +216,13 @@ class RemoveGreenDialog(QDialog):
                 ),
                 parent=self,
             )
-            drag_row.addWidget(self.preset_drag_handle)
             self.btn_help = make_help_button("remove_green", self)
-            drag_row.addStretch(1)
-            drag_row.addWidget(self.btn_help)
-            lay.addLayout(drag_row)
             
         except Exception:
             pass
+
+        ActionBar.dock(self, apply=btn_apply, cancel=btn_cancel, reset=btn_reset,
+                       help=self.btn_help, grip=self.preset_drag_handle)
 
         self.resize(460, 220)
         self._factory = snapshot_controls(self)     # before any preset seeds the controls

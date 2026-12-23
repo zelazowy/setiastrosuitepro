@@ -1,6 +1,7 @@
 # src/setiastro/saspro/histogram_transform_pro.py
 from __future__ import annotations
 
+from setiastro.saspro.widgets.action_bar import ActionBar
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, preview_ratio
 import numpy as np
 
@@ -551,7 +552,6 @@ class HistogramTransformDialogPro(QDialog):
         left.addWidget(self.curve, 1)
 
         # buttons
-        brow = QHBoxLayout()
         self.btn_apply = QPushButton(self.tr("Apply"), self)
         self.btn_apply.setToolTip(self.tr(
             "Applies the levels to the image (only the masked area if it has an active mask). "
@@ -560,10 +560,6 @@ class HistogramTransformDialogPro(QDialog):
         self.btn_new.setToolTip(self.tr(
             "Puts the result in a new image window and leaves the original image unchanged."))
         self.btn_reset = QPushButton(self.tr("Reset"), self)
-        brow.addWidget(self.btn_apply)
-        brow.addWidget(self.btn_new)
-        brow.addWidget(self.btn_reset)
-        left.addLayout(brow)
 
         left.addStretch(0)
 
@@ -578,8 +574,6 @@ class HistogramTransformDialogPro(QDialog):
         except Exception:
             _lv_icon = QIcon()
 
-        drag_row = QHBoxLayout()
-        drag_row.setContentsMargins(0, 0, 0, 0)
         # NOTE: command_id is "levels", NOT "histogram_transform" — the drop
         # dispatcher and replay both key on "levels".
         self.preset_drag_handle = PresetDragHandle(
@@ -592,11 +586,7 @@ class HistogramTransformDialogPro(QDialog):
             ),
             parent=self,
         )
-        drag_row.addWidget(self.preset_drag_handle)
-        drag_row.addStretch(1)
         self.btn_help = make_help_button("levels", self)
-        drag_row.addWidget(self.btn_help)
-        left.addLayout(drag_row)
 
         root.addWidget(left_host, 0)
 
@@ -625,6 +615,9 @@ class HistogramTransformDialogPro(QDialog):
         right_host = QWidget(self)
         right_host.setLayout(right)
         root.addWidget(right_host, 1)
+
+        ActionBar.dock(self, apply=self.btn_apply, reset=self.btn_reset, help=self.btn_help,
+                       grip=self.preset_drag_handle, right=(self.btn_new,))
 
         # wiring
         for w in (self.sp_black, self.sp_mid, self.sp_white):

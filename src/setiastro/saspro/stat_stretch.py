@@ -11,6 +11,9 @@ from PyQt6 import sip
 from PyQt6.QtCore import QObject, QThread, pyqtSignal, pyqtSlot, Qt, QSize, QEvent, QTimer, QSettings, QByteArray, QMimeData, QPoint
 from PyQt6.QtWidgets import QProgressDialog, QApplication
 from .doc_manager import ImageDocument
+from setiastro.saspro.widgets.factory_reset import make_reset_button
+from setiastro.saspro.common_tr import Buttons
+from setiastro.saspro.widgets.action_bar import ActionBar
 from setiastro.saspro.widgets.hold_preview import HoldPreview, compare_hint
 # use your existing stretch code
 from setiastro.saspro.imageops.stretch import (
@@ -460,8 +463,8 @@ class StatisticalStretchDialog(QDialog):
         # ── Buttons ───────────────────────────────────────────────────────
         self.btn_preview = QPushButton(self.tr("Preview"))
         self.btn_apply   = QPushButton(self.tr("Apply"))
-        self.btn_close   = QPushButton(self.tr("Close"))
-        self.btn_reset   = QPushButton(self.tr("Reset ⟳"))
+        self.btn_close   = QPushButton(Buttons.cancel())
+        self.btn_reset   = make_reset_button(self)
 
         self.btn_preview.setToolTip(self.tr(
             "Shows the stretch in the preview on the right. The image is not changed until you click Apply."
@@ -525,11 +528,7 @@ class StatisticalStretchDialog(QDialog):
         left.addLayout(form)
 
         btn_row = QHBoxLayout()
-        btn_row.addWidget(self.btn_preview)
-        btn_row.addWidget(self.btn_apply)
         btn_row.addWidget(self.btn_clipstats)
-        btn_row.addStretch(1)
-        btn_row.addWidget(self.btn_reset)
         btn_row.addStretch(1)
         left.addLayout(btn_row)
 
@@ -576,8 +575,6 @@ class StatisticalStretchDialog(QDialog):
         left.addStretch(1)
 
         # ── Drag-to-canvas grip (PI-style "new instance") ─────────────────
-        drag_row = QHBoxLayout()
-        drag_row.setContentsMargins(0, 0, 0, 0)
         self.preset_drag_handle = PresetDragHandle(
             "stat_stretch",
             self._stretch_params,
@@ -588,11 +585,7 @@ class StatisticalStretchDialog(QDialog):
             ),
             parent=self,
         )
-        drag_row.addWidget(self.preset_drag_handle)
-        drag_row.addStretch(1)
         self.btn_help = make_help_button("stat_stretch", self)
-        drag_row.addWidget(self.btn_help)
-        left.addLayout(drag_row)
 
         right = QVBoxLayout()
         right.addWidget(self.preview_scroll, 1)
@@ -609,6 +602,9 @@ class StatisticalStretchDialog(QDialog):
         main_lay = QHBoxLayout(self)
         main_lay.addLayout(left, 0)
         main_lay.addLayout(right, 1)
+
+        ActionBar.dock(self, apply=self.btn_apply, preview=self.btn_preview, cancel=self.btn_close,
+                       reset=self.btn_reset, help=self.btn_help, grip=self.preset_drag_handle)
 
         # ──────────────────────────────────────────────────────────────────
         # Wiring

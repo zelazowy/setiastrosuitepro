@@ -22,6 +22,8 @@ same settings (get_preset) to a shortcut or, dropped on an image, to
 run_recombine_luminance_via_preset.
 """
 from __future__ import annotations
+from setiastro.saspro.common_tr import Buttons
+from setiastro.saspro.widgets.action_bar import ActionBar
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 
 import math
@@ -729,24 +731,16 @@ class RecombineLuminanceDialog(QDialog):
         right.setContentsMargins(0, 0, 0, 0)
         right.addWidget(self._settings_scroll, 1)
 
-        buttons = QHBoxLayout()
-        buttons.addStretch(1)
         self.btn_apply = QPushButton(self.tr("Apply"))
         self.btn_apply.setToolTip(self.tr(
             "Recombine the full-resolution image as one undoable step, then close."))
-        self.btn_apply.setDefault(True)
         self.btn_apply.clicked.connect(self._apply)
         self.btn_reset = make_reset_button(self)
         self.btn_reset.clicked.connect(self._reset_to_factory)
-        self.btn_close = QPushButton(self.tr("Close"))
+        self.btn_close = QPushButton(Buttons.cancel())
         self.btn_close.clicked.connect(self.reject)
-        for b in (self.btn_apply, self.btn_reset, self.btn_close):
-            buttons.addWidget(b)
-        right.addLayout(buttons)
 
-        # Grip (left) and help (right) on their own row under the buttons
-        help_row = QHBoxLayout()
-        help_row.setContentsMargins(0, 0, 0, 0)
+        self.preset_drag_handle = self.btn_help = None
         try:
             from setiastro.saspro.shortcuts import PresetDragHandle   # here: no import cycle
             self.preset_drag_handle = PresetDragHandle(
@@ -757,17 +751,17 @@ class RecombineLuminanceDialog(QDialog):
                     "Drop directly on an image to apply them headlessly."),
                 parent=self,
             )
-            help_row.addWidget(self.preset_drag_handle)
         except Exception:
             self.preset_drag_handle = None
-        help_row.addStretch(1)
         try:
             from setiastro.saspro.help_support import make_help_button
-            help_row.addWidget(make_help_button("luminance_recombine", self))
+            self.btn_help = make_help_button("luminance_recombine", self)
         except Exception:
             pass
-        right.addLayout(help_row)
         root.addWidget(right_w)
+
+        ActionBar.dock(self, apply=self.btn_apply, cancel=self.btn_close, reset=self.btn_reset,
+                       help=self.btn_help, grip=self.preset_drag_handle)
 
         self.src_combo.currentIndexChanged.connect(self._on_source_changed)
         self.profile_combo.activated.connect(self._on_profile_user_changed)   # user only

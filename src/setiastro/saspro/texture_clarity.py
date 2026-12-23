@@ -1,5 +1,6 @@
 #saspro/texture_clarity.py
 from __future__ import annotations
+from setiastro.saspro.widgets.action_bar import ActionBar
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, preview_ratio
 from setiastro.saspro.widgets.preview_gestures import is_image_zoom_wheel
 import numpy as np
@@ -305,7 +306,6 @@ class TextureClarityDialog(QDialog):
         left.addStretch(1)
 
         # action buttons
-        btn_row = QHBoxLayout()
         self.btn_apply  = QPushButton(self.tr("Apply"))
         self.btn_apply.setToolTip(self.tr(
             "Apply these settings to the full image as one undoable step, then close."))
@@ -314,11 +314,9 @@ class TextureClarityDialog(QDialog):
         self.btn_apply.clicked.connect(self._apply)
         self.btn_reset.clicked.connect(self._reset)
         self.btn_cancel.clicked.connect(self.close)
-        for b in (self.btn_apply, self.btn_reset, self.btn_cancel):
-            btn_row.addWidget(b)
-        left.addLayout(btn_row)
 
         # --- preset drag handle (grip), pinned lower-left ---
+        self.preset_drag_handle = self.btn_help = None
         try:
             from PyQt6.QtGui import QIcon
             from setiastro.saspro.shortcuts import PresetDragHandle
@@ -327,8 +325,6 @@ class TextureClarityDialog(QDialog):
                 _grip_icon = QIcon(texture_clarity_path)
             except Exception:
                 _grip_icon = QIcon()
-            drag_row = QHBoxLayout()
-            drag_row.setContentsMargins(0, 0, 0, 0)
             self.preset_drag_handle = PresetDragHandle(
                 "texture_clarity", self.get_preset, icon=_grip_icon,
                 tooltip=self.tr(
@@ -338,11 +334,7 @@ class TextureClarityDialog(QDialog):
                 ),
                 parent=self,
             )
-            drag_row.addWidget(self.preset_drag_handle)
-            drag_row.addStretch(1)
             self.btn_help = make_help_button("texture_clarity", self)
-            drag_row.addWidget(self.btn_help)            
-            left.addLayout(drag_row)
         except Exception:
             pass
 
@@ -371,6 +363,9 @@ class TextureClarityDialog(QDialog):
         right.addWidget(self.scroll, 1)
 
         root.addLayout(right, 1)
+
+        ActionBar.dock(self, apply=self.btn_apply, cancel=self.btn_cancel, reset=self.btn_reset,
+                       help=self.btn_help, grip=self.preset_drag_handle)
         self.resize(1050, 620)
 
         # wire signals

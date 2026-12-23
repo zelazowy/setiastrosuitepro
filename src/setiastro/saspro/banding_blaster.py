@@ -47,6 +47,8 @@ from PyQt6.QtWidgets import (
     QRadioButton, QVBoxLayout, QWidget,
 )
 
+from setiastro.saspro.common_tr import Buttons
+from setiastro.saspro.widgets.action_bar import ActionBar
 from setiastro.saspro.widgets.image_utils import (
     to_float01 as _to_float01,
     extract_mask_resized as _mask_resized,
@@ -336,10 +338,7 @@ class BandingBlasterDialog(QDialog):
         info.addWidget(credit, 0, Qt.AlignmentFlag.AlignRight)
         lay.addLayout(info)
 
-        bottom = QHBoxLayout()
-        # Grip + help: their own row under the buttons
-        grip_row = QHBoxLayout()
-        grip_row.setContentsMargins(0, 0, 0, 0)
+        self.preset_drag_handle = self.btn_help = None
         try:
             from setiastro.saspro.shortcuts import PresetDragHandle
             from setiastro.saspro.help_support import make_help_button
@@ -351,26 +350,20 @@ class BandingBlasterDialog(QDialog):
                     "Drop directly on an image to apply them headlessly."),
                 parent=self,
             )
-            grip_row.addWidget(self.preset_drag_handle)
-            grip_row.addStretch(1)
-            grip_row.addWidget(make_help_button(COMMAND_ID, self))
+            self.btn_help = make_help_button(COMMAND_ID, self)
         except Exception:
             pass
-        bottom.addStretch(1)
         self.btn_apply = QPushButton(self.tr("Apply"))
         self.btn_apply.setToolTip(self.tr(
             "Apply the correction to the active image as one undoable step, then close."))
-        self.btn_apply.setDefault(True)
         self.btn_apply.clicked.connect(self._apply)
         self.btn_reset = make_reset_button(self)
         self.btn_reset.clicked.connect(self._reset_to_factory)
-        self.btn_close = QPushButton(self.tr("Close"))
+        self.btn_close = QPushButton(Buttons.cancel())
         self.btn_close.clicked.connect(self.reject)
-        bottom.addWidget(self.btn_apply)
-        bottom.addWidget(self.btn_reset)
-        bottom.addWidget(self.btn_close)
-        lay.addLayout(bottom)
-        lay.addLayout(grip_row)
+
+        ActionBar.dock(self, apply=self.btn_apply, cancel=self.btn_close, reset=self.btn_reset,
+                       help=self.btn_help, grip=self.preset_drag_handle)
 
         for sig in (self.rb_horiz.toggled, self.cb_protect.toggled):
             sig.connect(lambda *_: self._on_controls_changed())

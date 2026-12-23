@@ -21,6 +21,7 @@ from setiastro.saspro.imageops.starbasedwhitebalance import (
 from setiastro.saspro.imageops.stretch import stretch_color_image
 
 # Shared utilities
+from setiastro.saspro.widgets.action_bar import ActionBar
 from setiastro.saspro.widgets.image_utils import (
     to_float01 as _to_float01,
     extract_mask_from_document as _active_mask_array_from_doc
@@ -880,20 +881,15 @@ class WhiteBalanceDialog(QDialog):
         self.main_layout.addWidget(self.star_group)
 
         # Buttons
-        btn_row = QHBoxLayout()
-        btn_row.addStretch()
         self.btn_apply = QPushButton(self.tr("Apply"))
         self.btn_apply.setToolTip(self.tr(
             "Apply the selected white balance to the active image and close. Star-Based "
             "also opens a before/after plot of the star colors."))
         self.btn_reset = make_reset_button(self)
         self.btn_cancel = QPushButton(self.tr("Cancel"))
-        btn_row.addWidget(self.btn_apply)
-        btn_row.addWidget(self.btn_reset)
-        btn_row.addWidget(self.btn_cancel)
-        self.main_layout.addLayout(btn_row)
 
         # --- preset drag handle (grip) ---
+        self.preset_drag_handle = self.btn_help = None
         try:
             from setiastro.saspro.shortcuts import PresetDragHandle
             from setiastro.saspro.help_support import make_help_button
@@ -902,8 +898,6 @@ class WhiteBalanceDialog(QDialog):
                 _grip_icon = QIcon(whitebalance_path)
             except Exception:
                 _grip_icon = QIcon()
-            drag_row = QHBoxLayout()
-            drag_row.setContentsMargins(0, 0, 0, 0)
             self.preset_drag_handle = PresetDragHandle(
                 "white_balance", self.get_preset, icon=_grip_icon,
                 tooltip=self.tr(
@@ -913,15 +907,14 @@ class WhiteBalanceDialog(QDialog):
                 ),
                 parent=self,
             )
-            drag_row.addWidget(self.preset_drag_handle)
-            drag_row.addStretch(1)
             self.btn_help = make_help_button("white_balance", self)
-            drag_row.addWidget(self.btn_help)
-            self.main_layout.addLayout(drag_row)
         except Exception:
             pass
 
         self.setLayout(self.main_layout)
+
+        ActionBar.dock(self, apply=self.btn_apply, cancel=self.btn_cancel, reset=self.btn_reset,
+                       help=self.btn_help, grip=self.preset_drag_handle)
 
         # Debounce: wait for slider to settle before firing detection
         self._debounce = QTimer(self)

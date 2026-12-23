@@ -1,5 +1,7 @@
 #saspro/star_stretch.py
 from __future__ import annotations
+from setiastro.saspro.common_tr import Buttons
+from setiastro.saspro.widgets.action_bar import ActionBar
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, preview_ratio
 import os
 import numpy as np
@@ -120,7 +122,7 @@ class StarStretchDialog(QDialog):
     Star Stretch for SASpro.
     - Works on active ImageDocument (passed in).
     - Preview is computed in background thread.
-    - 'Apply to Document' records history via doc.apply_edit(..., step_name="Star Stretch").
+    - 'Apply' records history via doc.apply_edit(..., step_name="Star Stretch").
 
     Auto-refresh pipeline (when enabled):
       - any control change -> _auto_timer (_AUTO_REFRESH_MS) -> full-res preview
@@ -233,21 +235,16 @@ class StarStretchDialog(QDialog):
         left.addWidget(self.chk_auto)
 
         # Buttons row
-        rowb = QHBoxLayout()
         self.btn_preview = QPushButton(self.tr("Preview"))
-        self.btn_apply = QPushButton(self.tr("Apply to Document"))
+        self.btn_apply = QPushButton(Buttons.apply())
         self.btn_reset = make_reset_button(self)
         self.btn_preview.setToolTip(self.tr(
-            "Shows the result in the preview on the right. The image is not changed until you click Apply to Document."
+            "Shows the result in the preview on the right. The image is not changed until you click Apply."
         ))
         self.btn_apply.setToolTip(self.tr(
             "Stretches the active image (only the masked area if it has an active mask) and closes this window. "
             "Undo brings it back."
         ))
-        rowb.addWidget(self.btn_preview)
-        rowb.addWidget(self.btn_apply)
-        rowb.addWidget(self.btn_reset)
-        left.addLayout(rowb)
 
         # Spinner
         self.lbl_spin = QLabel()
@@ -265,8 +262,6 @@ class StarStretchDialog(QDialog):
         left.addStretch(1)
 
         # ── Drag-to-canvas grip (PI-style "new instance") ─────────────────
-        drag_row = QHBoxLayout()
-        drag_row.setContentsMargins(0, 0, 0, 0)
         self.preset_drag_handle = PresetDragHandle(
             "star_stretch",
             self._star_stretch_params,
@@ -277,11 +272,7 @@ class StarStretchDialog(QDialog):
             ),
             parent=self,
         )
-        drag_row.addWidget(self.preset_drag_handle)
-        drag_row.addStretch(1)
         self.btn_help = make_help_button("star_stretch", self)
-        drag_row.addWidget(self.btn_help)
-        left.addLayout(drag_row)
 
         main.addLayout(left, 0)
 
@@ -310,6 +301,9 @@ class StarStretchDialog(QDialog):
 
         right.addWidget(self.scroll, 1)
         main.addLayout(right, 1)
+
+        ActionBar.dock(self, apply=self.btn_apply, preview=self.btn_preview, reset=self.btn_reset,
+                       help=self.btn_help, grip=self.preset_drag_handle)
 
         # signals
         # NOTE: clicked(bool) would bind to _run_preview's `interactive` arg,

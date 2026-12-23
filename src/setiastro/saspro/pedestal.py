@@ -1,5 +1,7 @@
 # saspro/pedestal.py
 from __future__ import annotations
+from setiastro.saspro.common_tr import Buttons
+from setiastro.saspro.widgets.action_bar import ActionBar
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, preview_ratio, zoom_step
 import os
 import numpy as np
@@ -184,7 +186,7 @@ class RemovePedestalDialog(QDialog):
     Remove Pedestal for SASpro.
     - Works on the active ImageDocument (passed in).
     - Live preview (op is cheap, computed on the UI thread).
-    - 'Apply to Document' records history via doc.apply_edit(step_name="Pedestal Removal").
+    - 'Apply' records history via doc.apply_edit(step_name="Pedestal Removal").
     - Carries a PI-style drag grip so settings can be dropped onto the canvas
       (make a shortcut) or onto an image (headless apply).
     """
@@ -311,9 +313,8 @@ class RemovePedestalDialog(QDialog):
         left.addWidget(self.lbl_vals)
 
         # Buttons row
-        rowb = QHBoxLayout()
         self.btn_preview = QPushButton(self.tr("Preview"))
-        self.btn_apply = QPushButton(self.tr("Apply to Document"))
+        self.btn_apply = QPushButton(Buttons.apply())
         self.btn_reset = make_reset_button(self)
         self.btn_preview.setToolTip(self.tr(
             "Recompute the preview now. It also updates by itself when you change a "
@@ -321,16 +322,10 @@ class RemovePedestalDialog(QDialog):
         self.btn_apply.setToolTip(self.tr(
             "Subtract the pedestal from the image as one undoable step, then close. "
             "An active mask limits the change to the masked area."))
-        rowb.addWidget(self.btn_preview)
-        rowb.addWidget(self.btn_apply)
-        rowb.addWidget(self.btn_reset)
-        left.addLayout(rowb)
 
         left.addStretch(1)
 
         # ── Drag-to-canvas grip (PI-style "new instance") ─────────────────
-        drag_row = QHBoxLayout()
-        drag_row.setContentsMargins(0, 0, 0, 0)
         self.preset_drag_handle = PresetDragHandle(
             "pedestal",
             self._pedestal_params,
@@ -342,11 +337,7 @@ class RemovePedestalDialog(QDialog):
             ),
             parent=self,
         )
-        drag_row.addWidget(self.preset_drag_handle)
-        drag_row.addStretch(1)
         self.btn_help = make_help_button("pedestal", self)
-        drag_row.addWidget(self.btn_help)
-        left.addLayout(drag_row)
 
         main.addLayout(left, 0)
 
@@ -368,6 +359,9 @@ class RemovePedestalDialog(QDialog):
 
         right.addWidget(self.scroll, 1)
         main.addLayout(right, 1)
+
+        ActionBar.dock(self, apply=self.btn_apply, preview=self.btn_preview, reset=self.btn_reset,
+                       help=self.btn_help, grip=self.preset_drag_handle)
 
         # signals
         self.btn_preview.clicked.connect(self._start_preview_job)

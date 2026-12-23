@@ -20,6 +20,8 @@
 # ============================================================
 from __future__ import annotations
 
+from setiastro.saspro.common_tr import Buttons
+from setiastro.saspro.widgets.action_bar import ActionBar
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, preview_ratio, zoom_step
 import math
 from typing import List, Optional, Tuple
@@ -33,7 +35,7 @@ from PyQt6.QtCore import (
     QPoint, QPointF, QRectF, QSettings, QSize, Qt, QTimer, QThread, QObject, pyqtSignal,
 )
 from PyQt6.QtWidgets import (
-    QApplication, QCheckBox, QComboBox, QDialog, QDoubleSpinBox, QFrame,
+    QApplication, QCheckBox, QComboBox, QDialog, QDoubleSpinBox,
     QHBoxLayout, QLabel, QMessageBox, QPushButton,
     QSizePolicy, QSlider, QSplitter, QVBoxLayout, QWidget,
 )
@@ -741,21 +743,13 @@ class SatChromaTool(QDialog):
         opt_row.addWidget(self.chk_mask)
         opt_row.addStretch(1)
         opt_row.addWidget(self.chk_live)
-        opt_row.addWidget(self.btn_prev)
         left_lay.addLayout(opt_row)
 
         self.lbl_status = QLabel(self.tr("Ready."), self)
         self.lbl_status.setStyleSheet("color: #777; font-size: 10px;")
         left_lay.addWidget(self.lbl_status)
 
-        line = QFrame(self)
-        line.setFrameShape(QFrame.Shape.HLine)
-        line.setStyleSheet("color: rgba(255,255,255,18);")
-        left_lay.addWidget(line)
-
-        btn_row = QHBoxLayout()
-        self.btn_apply = QPushButton(self.tr("Apply to Document"))
-        self.btn_apply.setDefault(True)
+        self.btn_apply = QPushButton(Buttons.apply())
         self.btn_apply.setToolTip(self.tr(
             "Process the full-resolution image (the preview is a reduced copy) and "
             "add the result as an undoable step. The dialog stays open."))
@@ -764,11 +758,6 @@ class SatChromaTool(QDialog):
         self.btn_cancel.clicked.connect(self.close)
         self.btn_reset = make_reset_button(self)
         self.btn_reset.clicked.connect(self._reset_to_factory)
-        btn_row.addStretch(1)
-        btn_row.addWidget(self.btn_apply)
-        btn_row.addWidget(self.btn_reset)
-        btn_row.addWidget(self.btn_cancel)
-        left_lay.addLayout(btn_row)
 
         # ── Drag-to-canvas grip (PI-style "new instance") ─────────────────
         # Reuses the dialog's existing get_preset() as the single source of
@@ -783,8 +772,6 @@ class SatChromaTool(QDialog):
         except Exception:
             _sc_icon = QIcon()
 
-        drag_row = QHBoxLayout()
-        drag_row.setContentsMargins(0, 0, 0, 0)
         self.preset_drag_handle = PresetDragHandle(
             "satchroma",
             self.get_preset,
@@ -796,11 +783,7 @@ class SatChromaTool(QDialog):
             ),
             parent=self,
         )
-        drag_row.addWidget(self.preset_drag_handle)
-        drag_row.addStretch(1)
         self.btn_help = make_help_button("satchroma", self)
-        drag_row.addWidget(self.btn_help)
-        left_lay.addLayout(drag_row)
 
         splitter.addWidget(left)
 
@@ -835,6 +818,9 @@ class SatChromaTool(QDialog):
         splitter.setSizes([380, 340])
         splitter.setStretchFactor(0, 0)
         splitter.setStretchFactor(1, 1)
+
+        ActionBar.dock(self, apply=self.btn_apply, preview=self.btn_prev, cancel=self.btn_cancel,
+                       reset=self.btn_reset, help=self.btn_help, grip=self.preset_drag_handle)
 
         def ratio():
             return preview_ratio(self._preview_src, self._source)

@@ -1,5 +1,7 @@
 #saspro/wavescalede.py
 from __future__ import annotations
+from setiastro.saspro.common_tr import Buttons
+from setiastro.saspro.widgets.action_bar import ActionBar
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
 import functools
 import math
@@ -371,9 +373,9 @@ class WaveScaleDarkEnhancerDialogPro(QDialog):
         self.btn_toggle  = QPushButton(self.tr("Show Original")); self.btn_toggle.setCheckable(True)
         self.btn_preview.setToolTip(self.tr(
             "Run WaveScale Dark Enhancer on the whole image in the background and show the result above. "
-            "Apply to Document becomes available once a preview exists."))
+            "Apply becomes available once a preview exists."))
         self.btn_toggle.setToolTip(self.tr("Switch the view between the original and the preview."))
-        row.addWidget(self.btn_preview); row.addWidget(self.btn_toggle)
+        row.addWidget(self.btn_toggle)
         form.addRow(row)
 
         #sasprogress
@@ -384,14 +386,12 @@ class WaveScaleDarkEnhancerDialogPro(QDialog):
         vprog.addWidget(self.lbl_step); vprog.addWidget(self.bar)
 
         # bottom
-        bot = QHBoxLayout()
-        self.btn_apply = QPushButton(self.tr("Apply to Document")); self.btn_apply.setEnabled(False)
+        self.btn_apply = QPushButton(Buttons.apply()); self.btn_apply.setEnabled(False)
         self.btn_apply.setToolTip(self.tr(
             "Write the preview, at the current Amount, to the image as one undoable step and close. "
             "Click Preview first."))
         self.btn_reset = QPushButton(self.tr("Reset"))
-        self.btn_close = QPushButton(self.tr("Close"))
-        bot.addStretch(1); bot.addWidget(self.btn_apply); bot.addWidget(self.btn_reset); bot.addWidget(self.btn_close)
+        self.btn_close = QPushButton(Buttons.cancel())
 
         # layout
         main = QVBoxLayout(self)
@@ -401,9 +401,9 @@ class WaveScaleDarkEnhancerDialogPro(QDialog):
         h.addWidget(self.grp, 3)
         h.addWidget(self.prog_grp, 1)
         main.addLayout(h)
-        main.addLayout(bot)
 
         # --- preset drag handle (grip), pinned lower-left ---
+        self.preset_drag_handle = self.btn_help = None
         try:
             from setiastro.saspro.shortcuts import PresetDragHandle
             try:
@@ -411,8 +411,6 @@ class WaveScaleDarkEnhancerDialogPro(QDialog):
                 _grip_icon = QIcon(dse_icon_path)
             except Exception:
                 _grip_icon = QIcon()
-            drag_row = QHBoxLayout()
-            drag_row.setContentsMargins(0, 0, 0, 0)
             self.preset_drag_handle = PresetDragHandle(
                 "wavescale_dark_enhance", self.get_preset, icon=_grip_icon,
                 tooltip=self.tr(
@@ -422,14 +420,13 @@ class WaveScaleDarkEnhancerDialogPro(QDialog):
                 ),
                 parent=self,
             )
-            drag_row.addWidget(self.preset_drag_handle)
-            drag_row.addStretch(1)
             self.btn_help = make_help_button("wavescale_dark_enhance", self)
-            drag_row.addWidget(self.btn_help)
             
-            main.addLayout(drag_row)
         except Exception:
             pass
+
+        ActionBar.dock(self, apply=self.btn_apply, preview=self.btn_preview, cancel=self.btn_close,
+                       reset=self.btn_reset, help=self.btn_help, grip=self.preset_drag_handle)
 
         # mask window (show immediately)
         self.mask_win = _MaskWindow(self); self.mask_win.show()

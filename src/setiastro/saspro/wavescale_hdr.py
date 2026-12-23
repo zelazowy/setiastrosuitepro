@@ -1,5 +1,7 @@
 #saspro/wavescale_hdr.py
 from __future__ import annotations
+from setiastro.saspro.common_tr import Buttons
+from setiastro.saspro.widgets.action_bar import ActionBar
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
 import functools
 import numpy as np
@@ -511,9 +513,9 @@ class WaveScaleHDRDialogPro(QDialog):
         self.btn_toggle  = QPushButton(self.tr("Show Original")); self.btn_toggle.setCheckable(True)
         self.btn_preview.setToolTip(self.tr(
             "Run WaveScale HDR on the whole image in the background and show the result above. "
-            "Apply to Document becomes available once a preview exists."))
+            "Apply becomes available once a preview exists."))
         self.btn_toggle.setToolTip(self.tr("Switch the view between the original and the preview."))
-        row.addWidget(self.btn_preview); row.addWidget(self.btn_toggle)
+        row.addWidget(self.btn_toggle)
         form.addRow(row)
 
         #sasprogress group (unchanged)
@@ -523,15 +525,13 @@ class WaveScaleHDRDialogPro(QDialog):
         self.bar = QProgressBar(); self.bar.setRange(0, 100); self.bar.setValue(0)
         vprog.addWidget(self.lbl_step); vprog.addWidget(self.bar)
 
-        # bottom buttons (unchanged)
-        bot = QHBoxLayout()
-        self.btn_apply = QPushButton(self.tr("Apply to Document")); self.btn_apply.setEnabled(False)
+        # buttons for the action bar
+        self.btn_apply = QPushButton(Buttons.apply()); self.btn_apply.setEnabled(False)
         self.btn_apply.setToolTip(self.tr(
             "Write the preview, at the current Amount, to the image as one undoable step and close. "
             "Click Preview first."))
         self.btn_reset = QPushButton(self.tr("Reset"))
-        self.btn_close = QPushButton(self.tr("Close"))
-        bot.addStretch(1); bot.addWidget(self.btn_apply); bot.addWidget(self.btn_reset); bot.addWidget(self.btn_close)
+        self.btn_close = QPushButton(Buttons.cancel())
 
         # layout (unchanged)
         main = QVBoxLayout(self)
@@ -540,9 +540,9 @@ class WaveScaleHDRDialogPro(QDialog):
         h.addWidget(self.grp, 3)
         h.addWidget(self.prog_grp, 1)
         main.addLayout(h)
-        main.addLayout(bot)
 
         # --- preset drag handle (grip), pinned lower-left ---
+        self.preset_drag_handle = self.btn_help = None
         try:
             from setiastro.saspro.shortcuts import PresetDragHandle
             try:
@@ -550,8 +550,6 @@ class WaveScaleHDRDialogPro(QDialog):
                 _grip_icon = QIcon(hdr_path)
             except Exception:
                 _grip_icon = QIcon()
-            drag_row = QHBoxLayout()
-            drag_row.setContentsMargins(0, 0, 0, 0)
             self.preset_drag_handle = PresetDragHandle(
                 "wavescale_hdr", self.get_preset, icon=_grip_icon,
                 tooltip=self.tr(
@@ -561,14 +559,13 @@ class WaveScaleHDRDialogPro(QDialog):
                 ),
                 parent=self,
             )
-            drag_row.addWidget(self.preset_drag_handle)
-            drag_row.addStretch(1)
             self.btn_help = make_help_button("wavescale_hdr", self)
-            drag_row.addWidget(self.btn_help)
             
-            main.addLayout(drag_row)
         except Exception:
             pass
+
+        ActionBar.dock(self, apply=self.btn_apply, preview=self.btn_preview, cancel=self.btn_close,
+                       reset=self.btn_reset, help=self.btn_help, grip=self.preset_drag_handle)
 
         # mask window
         self.mask_win = MaskDisplayWindow(self)
@@ -889,7 +886,7 @@ class WaveScaleHDRDialogPro(QDialog):
         self.btn_apply.setEnabled(True)
         self.btn_toggle.setChecked(False); self.btn_toggle.setText(self.tr("Show Original"))
         self.lbl_step.setText(self.tr("Preview ready")); self.bar.setValue(100)
-        # Headless: apply immediately (exactly like clicking "Apply to Document")
+        # Headless: apply immediately (exactly like clicking "Apply")
         if self._headless:
             QTimer.singleShot(0, self._apply_to_doc)
 

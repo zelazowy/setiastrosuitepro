@@ -1,5 +1,6 @@
 #saspro/fx_module.py
 from __future__ import annotations
+from setiastro.saspro.widgets.action_bar import ActionBar
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, preview_ratio
 from setiastro.saspro.widgets.preview_gestures import is_image_zoom_wheel
 import colorsys
@@ -791,7 +792,6 @@ class FXDialog(QDialog):
         left.addStretch(1)
 
         # action buttons
-        btn_row = QHBoxLayout()
         self.btn_apply  = QPushButton(self.tr("Apply"))
         self.btn_reset  = QPushButton(self.tr("Reset"))
         self.btn_cancel = QPushButton(self.tr("Cancel"))
@@ -801,11 +801,9 @@ class FXDialog(QDialog):
         self.btn_apply.clicked.connect(self._apply)
         self.btn_reset.clicked.connect(self._reset)
         self.btn_cancel.clicked.connect(self.close)
-        for b in (self.btn_apply, self.btn_reset, self.btn_cancel):
-            btn_row.addWidget(b)
-        left.addLayout(btn_row)
 
         # --- preset drag handle (grip), pinned lower-left in the controls column ---
+        self.preset_drag_handle = self.btn_help = None
         try:
             from PyQt6.QtGui import QIcon
             from setiastro.saspro.shortcuts import PresetDragHandle
@@ -814,8 +812,6 @@ class FXDialog(QDialog):
                 _grip_icon = QIcon(fx_path)
             except Exception:
                 _grip_icon = QIcon()
-            drag_row = QHBoxLayout()
-            drag_row.setContentsMargins(0, 0, 0, 0)
             self.preset_drag_handle = PresetDragHandle(
                 "fx", self.get_preset, icon=_grip_icon,
                 tooltip=self.tr(
@@ -823,11 +819,7 @@ class FXDialog(QDialog):
                     "Drop directly on an image to apply them headlessly."),
                 parent=self,
             )
-            drag_row.addWidget(self.preset_drag_handle)
-            drag_row.addStretch(1)   # push grip hard to the LEFT edge
             self.btn_help = make_help_button("fx", self)
-            drag_row.addWidget(self.btn_help)            
-            left.addLayout(drag_row)
         except Exception:
             pass
 
@@ -855,6 +847,9 @@ class FXDialog(QDialog):
         right.addWidget(self.scroll, 1)
 
         root.addLayout(right, 1)
+
+        ActionBar.dock(self, apply=self.btn_apply, cancel=self.btn_cancel, reset=self.btn_reset,
+                       help=self.btn_help, grip=self.preset_drag_handle)
         self.resize(1050, 620)
 
         def ratio():

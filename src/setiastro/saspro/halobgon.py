@@ -1,5 +1,6 @@
 #saspro/halobgon.py
 from __future__ import annotations
+from setiastro.saspro.widgets.action_bar import ActionBar
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 from setiastro.saspro.widgets.preview_gestures import is_image_zoom_wheel
 import numpy as np
@@ -279,18 +280,15 @@ class HaloBGonDialogPro(QDialog):
         row.addStretch(1)
         v.addLayout(row)
 
-
-        row2 = QHBoxLayout()
         b_apply = QPushButton(self.tr("Apply")); b_apply.clicked.connect(self._apply)
         b_apply.setToolTip(self.tr(
             "Apply to the target chosen in Apply to. The dialog stays open and then works on "
             "the active image (the new one, if you created one)."))
         b_reset = QPushButton(self.tr("Reset")); b_reset.clicked.connect(self._reset)
         b_cancel= QPushButton(self.tr("Cancel")); b_cancel.clicked.connect(self.reject)
-        row2.addStretch(1); row2.addWidget(b_apply); row2.addWidget(b_reset); row2.addWidget(b_cancel)
-        v.addLayout(row2)
 
         # --- preset drag handle (grip), pinned lower-left ---
+        self.preset_drag_handle = self.btn_doc_help = None
         try:
             from setiastro.saspro.shortcuts import PresetDragHandle
             try:
@@ -298,8 +296,6 @@ class HaloBGonDialogPro(QDialog):
                 _grip_icon = QIcon(halo_path)
             except Exception:
                 _grip_icon = QIcon()
-            drag_row = QHBoxLayout()
-            drag_row.setContentsMargins(0, 0, 0, 0)
             self.preset_drag_handle = PresetDragHandle(
                 "halo_b_gon", self.get_preset, icon=_grip_icon,
                 tooltip=self.tr(
@@ -307,13 +303,12 @@ class HaloBGonDialogPro(QDialog):
                     "Drop directly on an image to apply them headlessly."),
                 parent=self,
             )
-            drag_row.addWidget(self.preset_drag_handle)
-            drag_row.addStretch(1)   # push grip hard to the LEFT edge
             self.btn_doc_help = make_help_button("halo_b_gon", self)
-            drag_row.addWidget(self.btn_doc_help)            
-            v.addLayout(drag_row)
         except Exception:
             pass
+
+        ActionBar.dock(self, apply=b_apply, cancel=b_cancel, reset=b_reset,
+                       help=self.btn_doc_help, grip=self.preset_drag_handle)
 
         self._timer = QTimer(self); self._timer.setSingleShot(True); self._timer.timeout.connect(self._update_preview)
 

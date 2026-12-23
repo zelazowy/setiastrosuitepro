@@ -1,5 +1,7 @@
 # src/setiastro/saspro/multiscale_decomp.py
 from __future__ import annotations
+from setiastro.saspro.common_tr import Buttons
+from setiastro.saspro.widgets.action_bar import ActionBar
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
 import numpy as np
 import cv2
@@ -1462,8 +1464,7 @@ class MultiscaleDecompDialog(QDialog):
         right.addWidget(gb_edit)
 
         # Buttons...
-        btn_row = QHBoxLayout()
-        self.btn_apply = QPushButton(self.tr("Apply to Document"))
+        self.btn_apply = QPushButton(Buttons.apply())
         self.btn_detail_new = QPushButton(self.tr("Send to New Document"))
         self.btn_split_layers = QPushButton(self.tr("Split Layers to Documents"))
         self.btn_apply.setToolTip(self.tr(
@@ -1477,7 +1478,7 @@ class MultiscaleDecompDialog(QDialog):
             self.tr("Restore layer count, base sigma, mode, Linked RGB and every layer's\n"
             "settings to the defaults. Preview options are left as they are.")
         )
-        self.btn_close = QPushButton(self.tr("Close"))
+        self.btn_close = QPushButton(Buttons.cancel())
 
         # ── Drag-to-canvas grip (PI-style "new instance") ─────────────────
         # Captures the live UI via _multiscale_params(). Dropped on empty
@@ -1494,27 +1495,16 @@ class MultiscaleDecompDialog(QDialog):
             ),
             parent=self,
         )
-        btn_row.addStretch(1)
-        btn_row.addWidget(self.btn_apply)
-        btn_row.addWidget(self.btn_detail_new)
-        btn_row.addWidget(self.btn_split_layers)
-        btn_row.addWidget(self.btn_reset)
-        btn_row.addWidget(self.btn_close)
-        btn_row.addStretch(1)
-        right.addLayout(btn_row)
 
         self.splitter.addWidget(left_widget)
         self.splitter.addWidget(right_widget)
         self.splitter.setStretchFactor(0, 2)
         self.splitter.setStretchFactor(1, 1)
 
-        # Grip + help: their own row along the bottom (grip at the lower left)
-        grip_row = QHBoxLayout()
-        grip_row.setContentsMargins(0, 0, 0, 0)
-        grip_row.addWidget(self.preset_drag_handle)
-        grip_row.addStretch(1)
-        grip_row.addWidget(make_help_button("multiscale_decomp", self))
-        root.addLayout(grip_row)
+
+        ActionBar.dock(self, apply=self.btn_apply, cancel=self.btn_close, reset=self.btn_reset,
+                       help=make_help_button("multiscale_decomp", self),
+                       grip=self.preset_drag_handle, right=(self.btn_split_layers, self.btn_detail_new))
 
         # ----- Signals -----
         self.spin_layers.valueChanged.connect(self._on_layers_changed)

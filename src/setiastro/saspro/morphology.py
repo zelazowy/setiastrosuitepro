@@ -1,5 +1,6 @@
 #saspro/morphology.py
 from __future__ import annotations
+from setiastro.saspro.widgets.action_bar import ActionBar
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
 import numpy as np
 import cv2
@@ -7,7 +8,7 @@ import cv2
 from PyQt6.QtCore import Qt, QTimer, QThread, pyqtSignal, QCoreApplication
 from PyQt6.QtGui import QImage, QPixmap, QIcon
 from PyQt6.QtWidgets import (
-    QDialog, QVBoxLayout, QHBoxLayout, QGroupBox, QGridLayout, QFormLayout,
+    QDialog, QVBoxLayout, QGroupBox, QGridLayout, QFormLayout,
     QLabel, QPushButton, QSlider, QComboBox,
     QGraphicsScene, QGraphicsPixmapItem, QMessageBox, QSpinBox, QDialogButtonBox
 )
@@ -175,18 +176,16 @@ class MorphologyDialogPro(QDialog):
                                  and self._pv_result[0] is self.orig))
         v.addWidget(self.view, 1)
 
-        # ---- Buttons (unchanged) ----
-        row = QHBoxLayout()
+        # ---- Buttons ----
         btn_apply = QPushButton(self.tr("Apply"));  btn_apply.clicked.connect(self._apply)
         btn_apply.setToolTip(self.tr(
             "Apply to the image as one undoable step. The dialog stays open and then follows the "
             "active image, so you can apply the same settings to another one."))
         btn_reset = QPushButton(self.tr("Reset"));  btn_reset.clicked.connect(self._reset)
         btn_cancel= QPushButton(self.tr("Cancel")); btn_cancel.clicked.connect(self.reject)
-        row.addStretch(1); row.addWidget(btn_apply); row.addWidget(btn_reset); row.addWidget(btn_cancel)
-        v.addLayout(row)
 
         # --- preset drag handle (grip), pinned lower-left ---
+        self.preset_drag_handle = self.btn_help = None
         try:
             from setiastro.saspro.shortcuts import PresetDragHandle
             try:
@@ -194,8 +193,6 @@ class MorphologyDialogPro(QDialog):
                 _grip_icon = QIcon(morpho_path)
             except Exception:
                 _grip_icon = QIcon()
-            drag_row = QHBoxLayout()
-            drag_row.setContentsMargins(0, 0, 0, 0)
             self.preset_drag_handle = PresetDragHandle(
                 "morphology", self.get_preset, icon=_grip_icon,
                 tooltip=self.tr(
@@ -203,13 +200,12 @@ class MorphologyDialogPro(QDialog):
                     "Drop directly on an image to apply them headlessly."),
                 parent=self,
             )
-            drag_row.addWidget(self.preset_drag_handle)
-            drag_row.addStretch(1)   # push grip hard to the LEFT edge
             self.btn_help = make_help_button("morphology", self)
-            drag_row.addWidget(self.btn_help)            
-            v.addLayout(drag_row)
         except Exception:
             pass
+
+        ActionBar.dock(self, apply=btn_apply, cancel=btn_cancel, reset=btn_reset,
+                       help=self.btn_help, grip=self.preset_drag_handle)
 
         self._timer = QTimer(self); self._timer.setSingleShot(True); self._timer.timeout.connect(self._update_preview)
 
