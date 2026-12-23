@@ -45,8 +45,8 @@ baking the result back into the image.</p>
 <p>The dialog is non-modal and designed around a scene / preview model:
 your overlays live as free-floating objects on a canvas on top of the
 base image, you drag, rotate, scale, and snap them until you like what
-you see, then <b>Affix Inserts</b> flattens everything into the
-document. Nothing is destructive until you affix.</p>
+you see, then <b>Apply</b> flattens everything into the
+document. Nothing is destructive until you apply.</p>
 
 <h2>1. Dialog layout</h2>
 <p>Two columns separated by a draggable splitter whose position is
@@ -55,7 +55,7 @@ remembered across sessions:</p>
   <li><b>Left</b> &mdash; a scrollable panel of <i>collapsible sections</i>
       (click the arrow / title to collapse or expand): Load / Add, Text,
       Technical Card, Transform, Bounding Box Style, Inset Callout,
-      Position / Align, Zoom, Apply / Clear.</li>
+      Position / Align, Zoom, Clear.</li>
   <li><b>Right</b> &mdash; the preview view (QGraphicsView) showing the
       base image and your overlays. Left-drag pans; <code>Ctrl + wheel</code>
       zooms with the cursor as the anchor. Right-click on an overlay
@@ -370,9 +370,9 @@ zoom (0.10&times; to 10&times;) and left-click-drag anywhere empty for
 pan.</p>
 
 <h2>11. Apply / Clear</h2>
-<p>The Apply / Clear section has three actions:</p>
+<p><b>Apply</b> is at the bottom right of the window; the Clear section has the other two:</p>
 <ul>
-  <li><b>Affix Inserts</b> &mdash; the main one. Flattens every overlay
+  <li><b>Apply</b> &mdash; the main one. Flattens every overlay
       (pixmaps, text, tech card, visible callout rectangles and lines,
       and bounding boxes if those are enabled) into the base image via
       <code>QGraphicsScene.render()</code>. The result replaces the
@@ -384,9 +384,9 @@ pan.</p>
   <li><b>Clear All</b> &mdash; remove every overlay, resetting the
       canvas to just the base image.</li>
 </ul>
-<p class="tip"><b>Non-destructive until you affix.</b> Loading, moving,
+<p class="tip"><b>Non-destructive until you apply.</b> Loading, moving,
 styling, deleting individual overlays, closing and reopening the
-dialog &mdash; none of that changes the document. Only Affix Inserts
+dialog &mdash; none of that changes the document. Only Apply
 commits.</p>
 
 <p class="warn"><b>Overlays can extend past the base image.</b> If an
@@ -497,7 +497,7 @@ corners:</p>
 in pixels, not scene units &mdash; zooming the preview doesn't change
 how thick the lines look on screen.</p>
 
-<h3>13.6 Baking (Affix Inserts)</h3>
+<h3>13.6 Baking (Apply)</h3>
 <p>Flattening the scene to the output image works in these steps:</p>
 <ol>
   <li>Deselect every item so no selection highlights paint through.

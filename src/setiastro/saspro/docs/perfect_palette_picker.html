@@ -256,16 +256,16 @@ this opens the <b>Adjust Palette Intensities</b> dialog:</p>
   <li>Zoom and pan work exactly like the main preview (Ctrl+wheel,
       zoom buttons, Fit, click-drag pan).</li>
   <li><b>Reset</b> returns all three sliders to 100%.</li>
-  <li><b>Accept</b> commits the adjusted palette as the final result
+  <li><b>Apply</b> commits the adjusted palette as the final result
       and opens it as a new document in SASpro titled after the
       palette (e.g. &ldquo;SHO&rdquo;, &ldquo;Dynamic Inverse&rdquo;).</li>
-  <li><b>Discard</b> closes without pushing.</li>
+  <li><b>Cancel</b> closes without pushing.</li>
 </ul>
 <p>If you never touch the sliders, uncheck <b>Open balancing preview
 when pushing</b> (just below the Push button). Push Final then creates
 the new document straight away with the palette exactly as previewed
 &mdash; the same image you would get by opening the dialog and clicking
-<b>Accept</b> without moving a slider. The setting is remembered
+<b>Apply</b> without moving a slider. The setting is remembered
 between sessions.</p>
 
 <p>This is where you tune the balance between emission lines without
@@ -466,7 +466,7 @@ the <i>same</i> prepared Ha / OIII / SII buffers the palette build
 used. The sliders multiply each channel before the palette formula
 runs, and the formula runs again from scratch on every slider move
 (debounced at 150&nbsp;ms, computed off the GUI thread). The
-&ldquo;Accept&rdquo; path writes the
+&ldquo;Apply&rdquo; path writes the
 adjusted result back into the main preview and creates a new
 document through DocManager with the palette name as the title. If
 DocManager isn't available (unusual &mdash; standalone usage), a

@@ -73,8 +73,8 @@ p { margin: 6px 0; }
 </ul>
 
 <h2>5. Preview, apply, and iterate</h2>
-<p>Press <b>Generate Spikes</b> to run detection and compositing. The result shows in the preview on the right (which has <b>Zoom In</b>, <b>Zoom Out</b>, and <b>Fit to Preview</b> controls — drag to pan). If you like it, press <b>Apply to Active Document</b> to commit it as a document edit (undoable from the history panel). If you don't, tweak settings and press Generate Spikes again.</p>
-<p>The dialog is non-modal — you can keep working elsewhere while it's open — and <b>Apply to Active Document</b> leaves the dialog open so you can iterate further on top of the result if you want layered effects (e.g., first pass with the circular pupil for the main spikes, second pass with a wider blur for atmospheric diffusion).</p>
+<p>Press <b>Generate Spikes</b> to run detection and compositing. The result shows in the preview on the right (which has <b>Zoom In</b>, <b>Zoom Out</b>, and <b>Fit to Preview</b> controls — drag to pan). If you like it, press <b>Apply</b> to commit it as a document edit (undoable from the history panel). If you don't, tweak settings and press Generate Spikes again.</p>
+<p>The dialog is non-modal — you can keep working elsewhere while it's open — and <b>Apply</b> leaves the dialog open so you can iterate further on top of the result if you want layered effects (e.g., first pass with the circular pupil for the main spikes, second pass with a wider blur for atmospheric diffusion).</p>
 
 <h2>6. Mask protection</h2>
 <p>If the active document has an active mask, it's respected automatically: <b>white = apply spikes</b>, <b>black = protect the original</b>. Useful for keeping spikes off galaxies and nebulosity, or confining them to one quadrant of the field. The blend happens <i>after</i> the full spike synthesis — the un-masked region gets the fully-spiked result, the masked region gets the untouched input.</p>

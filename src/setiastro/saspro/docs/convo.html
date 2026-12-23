@@ -44,7 +44,7 @@ Wiener, Larson&ndash;Sekanina (comet feature enhancer), and Van Cittert.
 <b>PSF Estimator</b> extracts a real stellar PSF from the frame with SEP
 and feeds it back to RL/Wiener. <b>Classical Denoise</b> hosts six
 denoisers (TV, NLM, Bilateral, Gaussian, Median, Wavelet) running on a
-background thread with a Cancel button.</p>
+background thread with a Stop button.</p>
 
 <h2>1. Shared controls (always visible)</h2>
 
@@ -80,7 +80,7 @@ mode, as long as you click on the result side.</p>
 <p>The checkbox above the view applies a statistical stretch <i>to the
 preview only</i> &mdash; the underlying pixel data is never modified by
 this control. It exists so you can judge denoise/deconv results on
-linear data without having to Push and then Undo a dedicated stretch.
+linear data without having to Apply and then Undo a dedicated stretch.
 <b>Target median</b> picks the stretch strength (0.01&ndash;0.60, default
 0.25). <b>Linked</b> keeps the three RGB channels tied together; uncheck
 to stretch each channel independently (useful when the image has a
@@ -108,13 +108,13 @@ at the end of every Preview on every tab:</p>
 than having to re-run with weaker parameters. The slider accepts values
 from 0.00 (no change) to 1.00 (full effect).</p>
 
-<h3>Preview / Undo / Reset / Push</h3>
+<h3>Preview / Undo / Reset / Apply</h3>
 <ul>
   <li><b>Preview</b> &mdash; runs the current tab's operation and shows
       the result in the view. The result lives in the dialog only; the
       document isn't modified yet. On the Classical Denoise tab, the
       Preview runs on a background thread, lights the status line, and
-      shows a Cancel button next to it &mdash; the other controls stay
+      shows a Stop button next to it &mdash; the other controls stay
       responsive while it works.</li>
   <li><b>Undo</b> &mdash; swap the view back to the original image. Does
       not touch the document; the Preview is just dropped.</li>
@@ -124,10 +124,10 @@ from 0.00 (no change) to 1.00 (full effect).</p>
       Deconvolution tab Reset also turns off an active stellar PSF, because
       the default PSF is the one built from the sliders. Reset is disabled
       while a Classical Denoise preview is running.</li>
-  <li><b>Push</b> &mdash; commits the current preview to the active
+  <li><b>Apply</b> &mdash; commits the current preview to the active
       document as an undoable edit, step-named &ldquo;Convo/Deconvo&rdquo;.
-      The dialog then rebases on the pushed result so you can iterate
-      (Push, tweak sliders, Preview, Push again).</li>
+      The dialog then rebases on the applied result so you can iterate
+      (Apply, tweak sliders, Preview, Apply again).</li>
 </ul>
 
 <h3>Masks</h3>
@@ -348,7 +348,7 @@ writes the kernel to FITS (float32, no header) or TIFF
 
 <h2>5. Classical Denoise tab</h2>
 <p>Six classical denoisers under one roof, selected from a dropdown.
-Preview runs on a background thread with a Cancel button next to the
+Preview runs on a background thread with a Stop button next to the
 status line &mdash; the dialog stays responsive and you can abort a
 too-slow run without force-killing SASpro. The strength and mask blends
 from &sect;&nbsp;1 apply on the GUI thread once the worker finishes.</p>

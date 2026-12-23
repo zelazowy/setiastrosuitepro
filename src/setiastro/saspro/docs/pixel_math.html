@@ -86,13 +86,13 @@ dialog itself.</p>
   <li><b>Examples</b> dropdown inserts a ready-made recipe (&sect;&nbsp;11).</li>
   <li><b>Favorites</b> dropdown + Save as Favorite / Delete Favorite
       buttons persist your own expressions across sessions.</li>
-  <li><b>OK / Cancel / Help</b> at the bottom.</li>
+  <li><b>Help / Cancel / Preview / Apply</b> at the bottom of the window.</li>
   <li>Draggable splitter between the two columns.</li>
 </ul>
 <p>Right column (preview):</p>
 <ul>
-  <li><b>Preview</b> button runs the current expression and shows the result
-      without committing.</li>
+  <li>Shows the result of <b>Preview</b> (in the bar at the bottom), which runs
+      the current expression without committing.</li>
   <li><b>Auto-stretch</b> button is a toggle with a dropdown menu for the
       preview's display stretch (&sect;&nbsp;6). Non-destructive &mdash;
       affects only what you see.</li>
@@ -188,7 +188,7 @@ mismatches raise a shape error.</p>
 <p>The <b>Preview</b> button runs the current expression and shows the
 result in the right-hand panel without committing. Everything you see is
 exactly what Apply will produce.</p>
-<p>The <b>Auto-stretch</b> button beside Preview toggles a non-destructive
+<p>The <b>Auto-stretch</b> button above the preview toggles a non-destructive
 display stretch on the preview panel &mdash; it's only for making the
 preview readable, especially for linear data. It never changes what
 Apply writes. The dropdown menu offers:</p>
@@ -214,7 +214,7 @@ preview is on screen and you change any auto-stretch setting, the preview
 is re-rendered automatically.</p>
 
 <h2>7. Output routing</h2>
-<p>The <b>Output</b> group picks what happens when you click OK:</p>
+<p>The <b>Output</b> group picks what happens when you click Apply:</p>
 <ul>
   <li><b>Overwrite active</b> (default) &mdash; the result replaces the
       active document's image as an undoable edit named

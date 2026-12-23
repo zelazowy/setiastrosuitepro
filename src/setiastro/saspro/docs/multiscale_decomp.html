@@ -150,14 +150,14 @@
 
 <h2>6. Applying your result</h2>
 
-<p>The buttons at the bottom of the right pane finish the session:</p>
+<p>The buttons at the bottom of the window finish the session:</p>
 
 <ul>
-  <li><b>Apply to Document</b> — writes the full-image reconstruction back to the current document as a new history step named "Multiscale Decomposition" and closes the dialog. Full image, full precision, mask-aware. The preset dict and the active mask id are stored in the step metadata so Replay and Shortcuts can reproduce it later.</li>
+  <li><b>Apply</b> — writes the full-image reconstruction back to the current document as a new history step named "Multiscale Decomposition" and closes the dialog. Full image, full precision, mask-aware. The preset dict and the active mask id are stored in the step metadata so Replay and Shortcuts can reproduce it later.</li>
   <li><b>Send to New Document</b> — creates a brand-new document containing the reconstruction and leaves the source untouched. The new doc inherits the source's bit depth and headers but is unlinked from the file (no file_path, no ROI/preview flags).</li>
   <li><b>Split Layers to Documents</b> — creates one new document per detail layer plus one for the residual. Detail layers are visualized mid-gray (0.5 + 4w, clipped) so positive and negative detail are both visible; the residual document holds the raw residual image. Very useful for frequency-separation-style retouching workflows where you want to edit a layer by hand in another tool and then bring it back.</li>
   <li><b>Reset</b> — returns Layers, Base sigma, Mode, Linked RGB, the residual toggle and every layer's Gain / Thr / Amt / NR to the defaults the dialog opens with. Preview options (Layer preview, Fast ROI, Auto-stretch) are left alone.</li>
-  <li><b>Close</b> — discard preview, don't touch the document.</li>
+  <li><b>Cancel</b> — discard preview, don't touch the document.</li>
 </ul>
 
 <h2>7. Residual off: the high-pass trick</h2>

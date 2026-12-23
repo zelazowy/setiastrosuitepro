@@ -73,7 +73,7 @@
   <li><b>Choose interpolation</b> — Bicubic (default, best quality), Bilinear (faster), or Nearest (for mask-like data where interpolation would be wrong).</li>
   <li><b>Decide on canvas expansion</b> — leave on by default. Turn off only if you absolutely need the output to be the same size as the input and accept that distortion-corrected corners may fall outside the frame.</li>
   <li><b>Pick fill behavior</b> — black (default) or NaN (preserves "no data" information through downstream processing).</li>
-  <li><b>Deliver.</b> Apply (in place) to overwrite the current doc with undo, New View for a side-by-side comparison, or Save FITS to write straight to disk.</li>
+  <li><b>Deliver.</b> Apply to overwrite the current doc with undo, New View for a side-by-side comparison, or Save FITS to write straight to disk.</li>
 </ol>
 
 <h2>3. The info readout</h2>
@@ -99,7 +99,7 @@
 
 <table>
 <tr><th>Mode</th><th>What happens</th><th>Best for</th></tr>
-<tr><td><b>Apply (in place)</b></td><td>The source image is replaced with the unwarped version. The source document's WCS and header are updated. Fully undoable.</td><td>Normal workflow — commit the correction and keep processing.</td></tr>
+<tr><td><b>Apply</b></td><td>The source image is replaced with the unwarped version. The source document's WCS and header are updated. Fully undoable.</td><td>Normal workflow — commit the correction and keep processing.</td></tr>
 <tr><td><b>New View</b></td><td>Opens the unwarped image as a new document, leaving the source untouched.</td><td>Comparing before/after, keeping the SIP-tagged version as a reference, or branching your workflow.</td></tr>
 <tr><td><b>Save FITS…</b></td><td>Writes straight to disk as a FITS file with the rewritten linear WCS. The current doc is not modified.</td><td>Exporting to another program (DS9, Aladin, AstroImageJ) or archiving a corrected frame separately.</td></tr>
 </table>

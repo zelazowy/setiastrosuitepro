@@ -51,7 +51,7 @@
 </div>
 
 <div class="workflow"><b>Workflow</b><br>
-Pick a broadband RGB image &rarr; enable one or more NB channels &rarr; choose a source image for each &rarr; tune hue, levels, saturation and amount against the live preview &rarr; <b>Apply to Current View</b> or <b>Apply as New Document</b>.
+Pick a broadband RGB image &rarr; enable one or more NB channels &rarr; choose a source image for each &rarr; tune hue, levels, saturation and amount against the live preview &rarr; <b>Apply</b> or <b>Apply as New Document</b>.
 </div>
 
 <h2>1. The preview area</h2>
@@ -126,9 +126,9 @@ Zoom range is 5% to 1600%.
 
 <h2>7. Applying</h2>
 <ul>
-  <li><b>Apply to Current View</b> &mdash; replaces the selected RGB document's pixels in place via <code>set_image()</code>. Falls back to opening a new document if the target doesn't support in-place updates.</li>
+  <li><b>Apply</b> &mdash; replaces the selected RGB document's pixels in place via <code>set_image()</code>. Falls back to opening a new document if the target doesn't support in-place updates.</li>
   <li><b>Apply as New Document</b> &mdash; always opens a new document titled <code>&lt;rgb-name&gt; [NB Integration]</code>, leaving your source untouched.</li>
-  <li><b>&#8634;&nbsp;Reset</b> &mdash; disables every fixed channel, returns defaults for hue (per table in &sect;3), amount (1.0), saturation (1.0), and levels (0 / 0.5 / 1); every dynamic row is reset the same way (but not removed).</li>
+  <li><b>Reset</b> &mdash; disables every fixed channel, returns defaults for hue (per table in &sect;3), amount (1.0), saturation (1.0), and levels (0 / 0.5 / 1); every dynamic row is reset the same way (but not removed).</li>
 </ul>
 
 <p>Both Apply buttons compute at full input resolution regardless of the Small-preview toggle. The dialog remembers its geometry, splitter position and small-preview preference across sessions.</p>

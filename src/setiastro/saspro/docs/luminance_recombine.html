@@ -252,7 +252,7 @@ brighter than the target's own L. See &sect;&nbsp;8.6 for the compression
 curve &mdash; above k&nbsp;&asymp;&nbsp;0.3 the knee becomes
 visible; most work is fine at 0.00.</p>
 
-<h2>6. Apply / Reset / Close</h2>
+<h2>6. Apply / Reset / Cancel</h2>
 <p><b>Apply</b> persists the chosen profile as the new default, runs the
 recombine on the full-resolution target (the same function the headless
 command uses) and closes the dialog. The resulting edit shows up in Undo
@@ -260,7 +260,7 @@ History as &ldquo;Recombine Luminance&rdquo;; the log records source title,
 target title, profile, and all four Advanced values. <b>Reset</b> puts
 every slider back to its default and re-picks the profile for the chosen
 source; the source, the Advanced fold and the preview settings stay as
-they are. <b>Close</b> discards every slider state &mdash; nothing is
+they are. <b>Cancel</b> discards every slider state &mdash; nothing is
 persisted except through Apply.</p>
 <p>Apply also records its settings, so <b>Replay Last Action</b> and the
 replay history can run the same recombine again (on the full image behind
