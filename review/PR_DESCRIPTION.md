@@ -7,13 +7,14 @@ Each tool had its own place and order for Apply, Preview, Reset and Close: top b
 Apply (or Run, Calibrate, …) is always in the bottom-right corner and is the only button filled with the theme's selection colour, so Cancel is not clicked by accident.
 
 - New `widgets/action_bar.py`: a tool makes its own buttons and calls `ActionBar.dock(self, apply=…, preview=…, cancel=…, reset=…, help=…, grip=…)`. 62 tools use it.
-- Labels come from the existing `common_tr.Buttons`. The main button is Apply where it said OK, Push, Accept or Affix Inserts; tools that do long jobs keep Run, Start, Execute and so on. Cancel means that settings or a preview that were not applied are dropped; Close means nothing is lost. The button that stops a running job says Stop.
+- Labels come from the existing `common_tr.Buttons`. The main button is Apply where it said OK, Push, Accept or Affix Inserts; tools that do long jobs keep Run, Start, Execute and so on. The button that stops a running job says Stop.
+- Cancel means that Apply closes the window as well. Where the window stays open after Apply (20 tools: Curves, GHS, Levels, CLAHE, Selective Color, …) the button says Close, and closing (button, title bar or Esc) asks first when something was changed since the last Apply. No question when nothing changed. `widgets/unapplied.py`; a tool passes `settings=` and calls `applied()`.
 - Enter in a number field no longer applies a tool. Space still presses the focused button. OK / Cancel dialogs keep Enter.
 - `widgets/dialog_buttons.py`: OK / Cancel boxes (preset dialogs and others) show Cancel, then OK in the corner, on every OS, with OK filled. Message boxes keep the platform's order.
 - The in-app help uses the new labels.
 
 What each button does, and whether a tool closes after Apply, is unchanged. The Stacking Suite, WIMI, WIMS, Planetary and Live Stacking windows keep their own button rows; only their small OK / Cancel dialogs follow the new order.
 
-**Tested:** opened all 62 tools offscreen at 100% and 200% scaling and checked that the bar spans the bottom, Apply is in the corner, labels fit and Enter presses nothing; more than 50 OK / Cancel dialogs were checked before and after.
+**Tested:** opened all 62 tools offscreen at 100% and 200% scaling and checked that the bar spans the bottom, Apply is in the corner, labels fit and Enter presses nothing; closing with and without unapplied changes in the 20 tools that stay open; more than 50 OK / Cancel dialogs were checked before and after.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
