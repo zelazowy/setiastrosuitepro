@@ -2,6 +2,7 @@
 from __future__ import annotations
 from setiastro.saspro.common_tr import Buttons
 from setiastro.saspro.widgets.action_bar import ActionBar
+from setiastro.saspro.widgets.window_size import open_large
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
 import numpy as np
 import cv2
@@ -208,6 +209,7 @@ class MorphologyDialogPro(QDialog):
         self.action_bar = ActionBar.dock(self, apply=btn_apply, cancel=btn_cancel, reset=btn_reset,
                                          help=self.btn_help, grip=self.preset_drag_handle,
                                          settings=self.get_preset)
+        open_large(self)
 
         self._timer = QTimer(self); self._timer.setSingleShot(True); self._timer.timeout.connect(self._update_preview)
 

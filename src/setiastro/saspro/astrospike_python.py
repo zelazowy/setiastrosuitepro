@@ -21,6 +21,7 @@ from PyQt6.QtGui import (QImage, QPixmap, QPainter, QColor, QPalette, QLinearGra
 from setiastro.saspro.widgets.hold_preview import HoldPreview, compare_hint
 from setiastro.saspro.common_tr import Buttons
 from setiastro.saspro.widgets.action_bar import ActionBar
+from setiastro.saspro.widgets.window_size import open_large
 from setiastro.saspro.widgets.factory_reset import make_reset_button, snapshot_controls, restore_controls
 @dataclass
 class Color:
@@ -1335,6 +1336,7 @@ class AstroSpikeWindow(QDialog):
         btn_reset = make_reset_button(self)
         btn_reset.clicked.connect(self.reset_config)
         ActionBar.dock(self, apply=btn_apply, reset=btn_reset, right=(btn_save,))
+        open_large(self)
         
         # Style
         self.setStyleSheet("""

@@ -1,6 +1,7 @@
 from __future__ import annotations
 from setiastro.saspro.common_tr import Buttons
 from setiastro.saspro.widgets.action_bar import ActionBar
+from setiastro.saspro.widgets.window_size import open_large
 from setiastro.saspro.widgets.unapplied import control_values
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, preview_ratio
 import numpy as np
@@ -11,7 +12,7 @@ except Exception:
     cv2 = None
 
 from PyQt6.QtCore import Qt, QTimer, QSettings, QByteArray
-from PyQt6.QtGui import QImage, QPixmap, QIcon, QGuiApplication
+from PyQt6.QtGui import QImage, QPixmap, QIcon
 from PyQt6.QtWidgets import (
     QDialog, QWidget, QLabel, QPushButton, QComboBox, QCheckBox, QSlider, QGroupBox,
     QVBoxLayout, QHBoxLayout, QGridLayout, QMessageBox, QSpinBox, QDoubleSpinBox,
@@ -1114,14 +1115,7 @@ class SelectiveColorCorrection(QDialog):
 
         # Clamp dialog height and add size grip
         self.setSizeGripEnabled(True)
-        try:
-            g = QGuiApplication.primaryScreen().availableGeometry()
-            max_h = int(g.height() * 0.9)
-            self.resize(min(1280, int(g.width() * 0.9)), min(780, max_h))
-            # No setMaximumHeight: Windows greys out Maximize on any window
-            # with a maximum size. max_h only sets how tall it opens.
-        except Exception:
-            self.resize(1280, 780)
+        open_large(self)
         self._fit_left_pane()
 
         # ---- Wiring that depends on built widgets ----------------------------

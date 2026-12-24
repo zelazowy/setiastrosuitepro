@@ -21,6 +21,7 @@ from PyQt6.QtGui import (
 )
 from setiastro.saspro.common_tr import Buttons
 from setiastro.saspro.widgets.action_bar import ActionBar
+from setiastro.saspro.widgets.window_size import open_large
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
 from setiastro.saspro.widgets.factory_reset import snapshot_controls, restore_controls
 from setiastro.saspro.widgets.theme_colors import soft_text
@@ -1931,6 +1932,7 @@ class CurvesDialogPro(QDialog):
         self.action_bar = ActionBar.dock(self, apply=self.btn_apply, preview=self.btn_preview, reset=self.btn_reset,
                                          help=self.btn_help, grip=self.preset_drag_handle, left=(self.btn_undo,),
                                          settings=self._curves_state)
+        open_large(self)
 
         # wire
         self.btn_preview.clicked.connect(self._run_preview)

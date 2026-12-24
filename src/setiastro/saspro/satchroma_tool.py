@@ -22,6 +22,7 @@ from __future__ import annotations
 
 from setiastro.saspro.common_tr import Buttons
 from setiastro.saspro.widgets.action_bar import ActionBar
+from setiastro.saspro.widgets.window_size import open_large
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, preview_ratio, zoom_step
 import math
 from typing import List, Optional, Tuple
@@ -573,7 +574,7 @@ class SatChromaTool(QDialog):
         self.setWindowFlag(Qt.WindowType.Window, True)
         self.setModal(False)
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)
-        self.resize(1000, 620)
+        open_large(self)
 
         # Debounce timer for live preview
         self._preview_timer = QTimer(self)

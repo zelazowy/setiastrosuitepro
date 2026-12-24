@@ -1,6 +1,7 @@
 #saspro/add_stars.py
 from __future__ import annotations
 from setiastro.saspro.widgets.action_bar import ActionBar
+from setiastro.saspro.widgets.window_size import open_large
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
 import os
 import numpy as np
@@ -570,6 +571,7 @@ class AddStarsDialog(QDialog):
 
         ActionBar.dock(self, apply=btn_apply, cancel=btn_cancel, reset=self.btn_reset,
                        help=self.btn_help, grip=ShortcutGrip("add_stars", self))
+        open_large(self)
 
         self.setMinimumSize(900, 650)
 

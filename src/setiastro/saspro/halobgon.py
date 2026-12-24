@@ -2,6 +2,7 @@
 from __future__ import annotations
 from setiastro.saspro.common_tr import Buttons
 from setiastro.saspro.widgets.action_bar import ActionBar
+from setiastro.saspro.widgets.window_size import open_large
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 from setiastro.saspro.widgets.preview_gestures import is_image_zoom_wheel
 import numpy as np
@@ -317,7 +318,7 @@ class HaloBGonDialogPro(QDialog):
         # First preview on the worker once the event loop runs (seed_from_preset
         # starts it at once instead).
         self._timer.start(0)
-        self.resize(900, 620)
+        open_large(self)
         self._factory = snapshot_controls(self)   # before any preset seeds the controls
 
         self.zoom_bar = PreviewZoomBar.under(

@@ -29,6 +29,7 @@ from PyQt6.QtWidgets import (
 # Import centralized widgets
 from setiastro.saspro.common_tr import Buttons
 from setiastro.saspro.widgets.action_bar import ActionBar
+from setiastro.saspro.widgets.window_size import open_large
 from setiastro.saspro.widgets.graphics_views import ZoomableGraphicsView
 from setiastro.saspro.widgets.image_utils import extract_mask_resized as _get_active_mask_resized
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
@@ -586,12 +587,7 @@ class CLAHEDialogPro(QDialog):
             if geo is not None:
                 self.restoreGeometry(geo)
             else:
-                scr = self.screen() or QApplication.primaryScreen()
-                if scr is not None:
-                    ag = scr.availableGeometry()
-                    self.resize(int(ag.width() * 0.82), int(ag.height() * 0.82))
-                    self.move(ag.center().x() - self.width() // 2,
-                              ag.center().y() - self.height() // 2)
+                open_large(self)
             st = s.value(f"{self._SKEY}/splitter")
             if st is not None:
                 self.splitter.restoreState(st)

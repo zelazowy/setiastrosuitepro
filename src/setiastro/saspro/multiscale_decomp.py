@@ -2,6 +2,7 @@
 from __future__ import annotations
 from setiastro.saspro.common_tr import Buttons
 from setiastro.saspro.widgets.action_bar import ActionBar, make_primary
+from setiastro.saspro.widgets.window_size import open_large
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
 import numpy as np
 import cv2
@@ -1506,6 +1507,7 @@ class MultiscaleDecompDialog(QDialog):
         ActionBar.dock(self, apply=self.btn_apply, cancel=self.btn_close, reset=self.btn_reset,
                        help=make_help_button("multiscale_decomp", self),
                        grip=self.preset_drag_handle, right=(self.btn_detail_new,))
+        open_large(self)
 
         # ----- Signals -----
         self.spin_layers.valueChanged.connect(self._on_layers_changed)

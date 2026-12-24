@@ -49,6 +49,7 @@ from PyQt6.QtWidgets import (
 
 from setiastro.saspro.common_tr import Buttons
 from setiastro.saspro.widgets.action_bar import ActionBar
+from setiastro.saspro.widgets.window_size import open_large
 from setiastro.saspro.widgets.image_utils import (
     to_float01 as _to_float01,
     extract_mask_resized as _mask_resized,
@@ -370,7 +371,7 @@ class BandingBlasterDialog(QDialog):
         for sb in (self.sb_amount, self.sb_sigma):
             sb.valueChanged.connect(lambda *_: self._on_controls_changed())
 
-        self.resize(1000, 720)
+        open_large(self)
         # Factory defaults, before the opener seeds a preset. The before/after
         # compare toolbar is view state and keeps its mode.
         self._factory = snapshot_controls(self, exclude=(self._cmp.toolbar,))

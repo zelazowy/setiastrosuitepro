@@ -62,6 +62,7 @@
 from __future__ import annotations
 from setiastro.saspro.common_tr import Buttons
 from setiastro.saspro.widgets.action_bar import ActionBar, primary_sheet
+from setiastro.saspro.widgets.window_size import open_large
 from setiastro.saspro.widgets.preview_gestures import pan_touchpad, view_native_gesture
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 
@@ -5692,7 +5693,7 @@ class SurveyGradientDialog(QDialog):
                                          grip=self.preset_drag_handle, accent=False,
                                          settings=lambda: (self._srgc_params(), id(self._result)))
 
-        self.resize(1000, 620)
+        open_large(self)
         # Factory state for Reset, before saved settings load. A first open
         # shows DEFAULT_SURVEY (not the first list entry), so select it first.
         # Left alone: the reference-image picker, the preview stretch / scale

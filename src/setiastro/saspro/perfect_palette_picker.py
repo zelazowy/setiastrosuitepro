@@ -2,6 +2,7 @@
 from __future__ import annotations
 from setiastro.saspro.common_tr import Buttons
 from setiastro.saspro.widgets.action_bar import ActionBar
+from setiastro.saspro.widgets.window_size import open_large
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 import os
 import re
@@ -766,6 +767,7 @@ class PaletteAdjustDialog(QDialog):
         reset   = QPushButton(self.tr("Reset"),  self); reset.clicked.connect(self._on_reset)
         discard = QPushButton(Buttons.cancel(), self); discard.clicked.connect(self.reject)
         ActionBar.dock(self, apply=accept, cancel=discard, reset=reset)
+        open_large(self)
 
         self._btn_accept = accept
         self._btn_reset = reset
@@ -1319,6 +1321,7 @@ class PerfectPalettePicker(QWidget):
         self.action_bar = ActionBar.dock(self, apply=self.btn_push, preview=self.btn_create, reset=self.btn_reset,
                                          help=self.btn_doc_help, grip=ShortcutGrip("ppp", self),
                                          settings=self._picked_state)
+        open_large(self)
         self.chk_linear.stateChanged.connect(lambda *_: self._save_ui_state())
         self.setLayout(root)
         self.setMinimumSize(left_host.width() + 480, 560)

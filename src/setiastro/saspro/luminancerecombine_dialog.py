@@ -24,6 +24,7 @@ run_recombine_luminance_via_preset.
 from __future__ import annotations
 from setiastro.saspro.common_tr import Buttons
 from setiastro.saspro.widgets.action_bar import ActionBar
+from setiastro.saspro.widgets.window_size import open_large
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 
 import math
@@ -769,7 +770,7 @@ class RecombineLuminanceDialog(QDialog):
         for sp in (self.blend_spin, self.sat_spin, self.cnr_spin, self.ped_spin, self.knee_spin):
             sp.valueChanged.connect(lambda *_: self._schedule_preview())
 
-        self.resize(1180, 760)
+        open_large(self)
         # Factory defaults: the slider values above. The source, the profile
         # (Reset re-picks it), the Advanced fold and the preview's display
         # choices stay as they are.

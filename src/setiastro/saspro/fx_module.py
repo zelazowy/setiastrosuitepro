@@ -1,6 +1,7 @@
 #saspro/fx_module.py
 from __future__ import annotations
 from setiastro.saspro.widgets.action_bar import ActionBar
+from setiastro.saspro.widgets.window_size import open_large
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, preview_ratio
 from setiastro.saspro.widgets.preview_gestures import is_image_zoom_wheel
 import colorsys
@@ -850,7 +851,7 @@ class FXDialog(QDialog):
 
         ActionBar.dock(self, apply=self.btn_apply, cancel=self.btn_cancel, reset=self.btn_reset,
                        help=self.btn_help, grip=self.preset_drag_handle)
-        self.resize(1050, 620)
+        open_large(self)
 
         def ratio():
             return preview_ratio(

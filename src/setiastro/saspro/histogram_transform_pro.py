@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from setiastro.saspro.widgets.action_bar import ActionBar
+from setiastro.saspro.widgets.window_size import open_large
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, preview_ratio
 import numpy as np
 
@@ -635,7 +636,7 @@ class HistogramTransformDialogPro(QDialog):
         self.btn_reset.clicked.connect(self._reset)
         self.curve.paramsChanged.connect(self._on_curve_drag)
         # initial
-        self.resize(1100, 720)
+        open_large(self)
 
         def ratio():
             return preview_ratio(

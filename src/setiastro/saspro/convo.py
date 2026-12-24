@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from setiastro.saspro.common_tr import Buttons
 from setiastro.saspro.widgets.action_bar import ActionBar
+from setiastro.saspro.widgets.window_size import open_large
 from setiastro.saspro.widgets.unapplied import control_values
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
 import os
@@ -354,7 +355,7 @@ class ConvoDeconvoDialog(QDialog):
             self.setWindowFlag(Qt.WindowType.Tool, True)  
         self.setWindowModality(Qt.WindowModality.NonModal)
         self.setModal(False)
-        self.resize(1000, 650)
+        open_large(self)
         self._use_custom_psf = False
         self._custom_psf: Optional[np.ndarray] = None
         self._last_stellar_psf: Optional[np.ndarray] = None

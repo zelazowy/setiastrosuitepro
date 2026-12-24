@@ -2,6 +2,7 @@
 from __future__ import annotations
 from setiastro.saspro.common_tr import Buttons
 from setiastro.saspro.widgets.action_bar import ActionBar
+from setiastro.saspro.widgets.window_size import open_large
 from setiastro.saspro.widgets.unapplied import control_values
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 import os
@@ -427,6 +428,7 @@ class NBtoRGBStars(QWidget):
         self.action_bar = ActionBar.dock(self, apply=self.btn_push, preview=self.btn_preview, reset=self.btn_reset,
                                          help=self.btn_doc_help, grip=ShortcutGrip("nbtorgb", self),
                                          settings=self._settings_state)
+        open_large(self)
         self.setMinimumSize(980, 640)
 
         self.zoom_bar = PreviewZoomBar.under(

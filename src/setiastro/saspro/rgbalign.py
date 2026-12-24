@@ -17,6 +17,7 @@ from setiastro.saspro import astroalign
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.common_tr import Buttons
 from setiastro.saspro.widgets.action_bar import ActionBar
+from setiastro.saspro.widgets.window_size import open_large
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
 from setiastro.saspro.thread_keeper import start_owned_thread, thread_running
@@ -841,6 +842,7 @@ class RGBAlignManualDialog(QDialog):
         self.btn_apply = QPushButton(self.tr("Apply"))
         self.btn_close = QPushButton(Buttons.cancel())
         ActionBar.dock(self, apply=self.btn_apply, cancel=self.btn_close, reset=self.btn_reset)
+        open_large(self)
 
         self.btn_reset.setToolTip(self.tr("Set both offsets back to 0."))
         self.btn_apply.setToolTip(self.tr(

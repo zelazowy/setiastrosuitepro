@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from setiastro.saspro.common_tr import Buttons
 from setiastro.saspro.widgets.action_bar import ActionBar
+from setiastro.saspro.widgets.window_size import open_large
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 import math
 import os
@@ -2172,7 +2173,7 @@ class CropDialogPro(QDialog):
         # seed image
         self._load_from_doc()
         self._update_margin_spin_ranges()
-        self.resize(1100, 720)
+        open_large(self)
         self._deferred_fit()
         # Factory settings: aspect ratio and the overlap blend / colorize.
         # The crop box itself (margins, angle) is the user's selection on this
