@@ -206,7 +206,11 @@ class NarrowbandNormalization(QWidget):
         # Column A: loaders
         colA.addWidget(self.grp_import)
 
-        colA.addWidget(QLabel(self.tr("<b>Load channels</b>")))
+        load_row = QHBoxLayout()
+        load_row.addWidget(QLabel(self.tr("<b>Load channels</b>")))
+        load_row.addStretch(1)
+        load_row.addWidget(self.btn_clear)
+        colA.addLayout(load_row)
 
         self.grp_nb = QGroupBox(self.tr("Narrowband channels"), self)
         nbv = QVBoxLayout(self.grp_nb); nbv.setSpacing(4)
@@ -320,7 +324,7 @@ class NarrowbandNormalization(QWidget):
 
         self.action_bar = ActionBar.dock(self, apply=self.btn_apply, preview=self.btn_preview, reset=self.btn_reset,
                                          help=self.btn_doc_help, grip=ShortcutGrip("narrowband_normalization", self),
-                                         left=(self.btn_clear,), right=(self.btn_push,),
+                                         right=(self.btn_push,),
                                          settings=self._settings_state)
         self.setMinimumSize(1080, 720)
 

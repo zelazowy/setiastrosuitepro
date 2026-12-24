@@ -1330,7 +1330,13 @@ class PixelMathDialogPro(QDialog):
         glossary_btn.setToolTip(self.tr(
             "List the functions with a short description. Double-click one to insert it at the cursor."))
         glossary_btn.clicked.connect(self._open_glossary)
-        left_col.addWidget(glossary_btn)
+        b_help = QPushButton(self.tr("Help"))
+        b_help.setToolTip(self.tr("Quick reference: operators, variables and functions."))
+        b_help.clicked.connect(self._help)
+        help_row = QHBoxLayout()
+        help_row.addWidget(b_help)
+        help_row.addWidget(glossary_btn, 1)
+        left_col.addLayout(help_row)
 
         # ──────────────────────────────────────────────────────────────────────────
         # Preview (right side)
@@ -1515,7 +1521,7 @@ class PixelMathDialogPro(QDialog):
         self.cb_fav.customContextMenuRequested.connect(_fav_context_menu)
 
         # ──────────────────────────────────────────────────────────────────────────
-        # Buttons + Help (left)
+        # Buttons
         # ──────────────────────────────────────────────────────────────────────────
         btn_apply = QPushButton(Buttons.apply())
         btn_apply.clicked.connect(self._apply)
@@ -1523,9 +1529,6 @@ class PixelMathDialogPro(QDialog):
         btn_cancel.clicked.connect(self.reject)
         self.btn_reset = make_reset_button(self)
         self.btn_reset.clicked.connect(self._reset_to_factory)
-        b_help = QPushButton(self.tr("Help"))
-        b_help.setToolTip(self.tr("Quick reference: operators, variables and functions."))
-        b_help.clicked.connect(self._help)
         
 
         from setiastro.saspro.shortcuts import ShortcutGrip
@@ -1533,7 +1536,7 @@ class PixelMathDialogPro(QDialog):
 
         ActionBar.dock(self, apply=btn_apply, preview=self.btn_preview, cancel=btn_cancel,
                        reset=self.btn_reset, help=self.btn_doc_help,
-                       grip=ShortcutGrip("pixel_math", self), left=(b_help,))
+                       grip=ShortcutGrip("pixel_math", self))
 
         # Output group selection model
         self.out_group = QButtonGroup(self)

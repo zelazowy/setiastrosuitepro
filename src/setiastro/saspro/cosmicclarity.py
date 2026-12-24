@@ -991,7 +991,7 @@ class CosmicClarityDialogPro(QDialog):
         self.lbl_ai = QLabel(self.tr("AI Model:"))
         gen.addWidget(self.lbl_ai, 2, 0)
         self.ai_picker = AiModelPicker(self, load=False, save=False)
-        gen.addWidget(self.ai_picker, 2, 1, 1, 3)
+        gen.addWidget(self.ai_picker, 2, 1, 1, 2)
         self.lbl_ai.setToolTip(self.ai_picker.cmb.toolTip())
 
         gen.setColumnStretch(1, 1)
@@ -1599,6 +1599,7 @@ class CosmicClarityDialogPro(QDialog):
             "Use if you are low on memory or troubleshooting."
         ))
         self.btn_clear_cache.clicked.connect(self._clear_ai_cache_clicked)
+        gen.addWidget(self.btn_clear_cache, 2, 3, Qt.AlignmentFlag.AlignRight)
         b_run = QPushButton(self.tr("Execute"))
         self._tip_run = self.tr(
             "Run the chosen mode on the active image (this window follows the image window "
@@ -1645,7 +1646,7 @@ class CosmicClarityDialogPro(QDialog):
             pass
  
         ActionBar.dock(self, apply=b_run, cancel=b_close, reset=b_reset, help=self.btn_help,
-                       grip=self.preset_drag_handle, left=(self.btn_clear_cache,))
+                       grip=self.preset_drag_handle)
 
         # Factory state, before any saved setting loads. The correction model
         # defaults to what is installed (Step 3), so it is recorded there.

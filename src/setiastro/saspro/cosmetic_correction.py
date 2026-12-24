@@ -1266,7 +1266,8 @@ class CosmeticCorrectionDialog(QDialog):
                 "gets flagged and how many."
             ))
             self.btn_pixelmap.clicked.connect(self._make_pixel_map)
-            extra = (self.btn_batch, self.btn_pixelmap)
+            prev_bar.addWidget(self.btn_pixelmap)
+            extra = (self.btn_batch,)
         else:
             self.btn_batch = None
             # In tuning mode the "Push σ to Stacking Suite" button is
@@ -1323,7 +1324,7 @@ class CosmeticCorrectionDialog(QDialog):
                 pass
 
         ActionBar.dock(self, apply=self.btn_apply, cancel=self.btn_cancel, reset=self.btn_reset,
-                       help=self.btn_help, grip=self.preset_drag_handle, left=extra)
+                       help=self.btn_help, grip=self.preset_drag_handle, right=extra)
 
         # Restore last-used detection settings BEFORE wiring the change
         # signals, so seeding doesn't fire a preview refresh per widget.

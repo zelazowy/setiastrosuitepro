@@ -282,6 +282,7 @@ class RGBAlignDialog(QDialog):
             "final touch-up or for a planet."))
 
         self.btn_manual.clicked.connect(self._open_manual)
+        hl.addWidget(self.btn_manual)
 
         self.btn_cancel = QPushButton(Buttons.stop())
         self.btn_cancel.setEnabled(False)
@@ -292,7 +293,7 @@ class RGBAlignDialog(QDialog):
 
         ActionBar.dock(self, apply=self.btn_run, cancel=self.btn_close, reset=self.btn_reset,
                        help=make_help_button("rgb_align", self), grip=ShortcutGrip("rgb_align", self),
-                       left=(self.btn_manual,), right=(self.btn_cancel,))
+                       right=(self.btn_cancel,))
 
         self.btn_run.clicked.connect(self._start_align)
         self.btn_cancel.clicked.connect(self._cancel_align)

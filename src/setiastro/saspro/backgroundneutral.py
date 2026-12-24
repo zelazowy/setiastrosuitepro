@@ -147,6 +147,7 @@ class BackgroundNeutralizationDialog(QDialog):
             scale=lambda: self.graphics_view.transform().m11(),
             wheel_buttons=True, native_middle=True,
         )
+        self.zoom_bar.add_tools(self.btn_find_bg, self.btn_toggle_stretch)
         layout.insertWidget(2, self.zoom_bar)
 
         # --- preset drag handle (grip) ---
@@ -173,7 +174,7 @@ class BackgroundNeutralizationDialog(QDialog):
             pass
 
         ActionBar.dock(self, apply=self.btn_apply, cancel=self.btn_cancel, help=self.btn_help,
-                       grip=self.preset_drag_handle, left=(self.btn_find_bg, self.btn_toggle_stretch))
+                       grip=self.preset_drag_handle)
 
         # Events
         self.btn_apply.clicked.connect(self._on_apply)

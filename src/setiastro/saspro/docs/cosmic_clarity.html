@@ -181,7 +181,7 @@ Sharpen and Denoise never overlap tiles by less than 32 px. When the tiles are s
 <p>The <b>mono preservation</b> behavior deserves a note: Cosmic Clarity's networks are RGB-only (they expect 3-channel input). If the active image is mono, SASpro expands it to RGB before inference and <i>collapses the output back to a single channel</i> at the end (by averaging the three channels, which are near-identical for mono input). Your mono image stays mono.</p>
 
 <h2>9. Clear AI Cache</h2>
-<p>The <b>Clear AI Cache</b> button in the bottom-left of the dialog flushes the model weights SASpro has loaded into RAM/VRAM during the current session (Sharpen, Denoise and Dark Star). The next AI run will take longer because models must reload from disk, but you free up (sometimes substantial) memory. Use when:</p>
+<p>The <b>Clear AI Cache</b> button in the General group, to the right of the AI model, flushes the model weights SASpro has loaded into RAM/VRAM during the current session (Sharpen, Denoise and Dark Star). The next AI run will take longer because models must reload from disk, but you free up (sometimes substantial) memory. Use when:</p>
 <ul>
 <li>You're low on RAM/VRAM and about to run a different heavy task.</li>
 <li>You're troubleshooting a model-related issue and want a clean reload.</li>

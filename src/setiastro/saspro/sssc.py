@@ -2629,7 +2629,9 @@ class SSSCDialog(QDialog):
             "It needs a plate solution and offers to make one."))
         self.count_label.setWordWrap(True)
         self.count_label.setMinimumWidth(320)
-        col.addWidget(self.count_label)
+        about_row = QHBoxLayout()
+        about_row.addWidget(self.count_label, 1)
+        col.addLayout(about_row)
         self.progress_bar = QProgressBar()
         self.progress_bar.setRange(0, 0)
         self.progress_bar.setTextVisible(False)
@@ -2642,6 +2644,7 @@ class SSSCDialog(QDialog):
         self.about_btn = QPushButton(self.tr("About"))
         self.about_btn.setToolTip(self.tr("About SSSC — what it is and how it works"))
         self.about_btn.clicked.connect(self._show_about)
+        about_row.addWidget(self.about_btn)
         self.close_btn = QPushButton(self.tr("Close"))
         self.close_btn.clicked.connect(self.reject)
         self.run_btn = QPushButton(self.tr("Calibrate"))
@@ -2685,8 +2688,7 @@ class SSSCDialog(QDialog):
 
         # _RunButtonState colours the button: plain once the image is calibrated.
         ActionBar.dock(self, apply=self.run_btn, cancel=self.close_btn, reset=self.factory_reset_btn,
-                       help=self.btn_help, grip=self.shortcut_grip, accent=False,
-                       left=(self.about_btn,))
+                       help=self.btn_help, grip=self.shortcut_grip, accent=False)
 
         # ── Persist filter combos ─────────────────────────────────────────────
         self.r_filter_combo.currentIndexChanged.connect(
