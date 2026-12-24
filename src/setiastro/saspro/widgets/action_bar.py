@@ -71,7 +71,9 @@ class ActionBar(QWidget):
                  help=None, grip=None, left=(), right=(), accent=True,
                  settings=None):
         """`preview` is one button, or several steps in order. Pass accent=False
-        when the tool colours its own steps. `settings` returns what Apply would
+        when the tool colours its own steps. `left` and `right` are only for
+        controls such as Undo and Stop, and other ways to apply or save the
+        result; a tool's own buttons go next to what they act on. `settings` returns what Apply would
         use now, as something that compares with ==."""
         super().__init__(host)
         # Spare height goes to the tool, never to the bar.
