@@ -18,10 +18,18 @@ then, once its layout is set, hands them over:
                    cancel=self.btn_close, reset=self.btn_reset,
                    help=self.btn_help, grip=self.preset_drag_handle)
 
-A tool without its own Cancel gets one that closes the window. Say Cancel where
-leaving drops settings or a preview that were not applied, and Close where
-nothing is lost. Take the labels from common_tr.Buttons, so they read the same,
-and are translated, in every tool.
+Say Cancel where Apply also closes the window: leaving without it is the other
+way out. Say Close where the window stays open after Apply, and pass `settings`,
+so that closing asks first when something was changed and not applied (see
+widgets/unapplied.py):
+
+    self.action_bar = ActionBar.dock(self, ..., settings=self.get_preset)
+    ...
+    self.action_bar.applied()       # where Apply has succeeded
+
+A tool without its own button gets the right one of the two. Take the labels
+from common_tr.Buttons, so they read the same, and are translated, in every
+tool.
 """
 from __future__ import annotations
 
@@ -33,6 +41,7 @@ from PyQt6.QtWidgets import (
 from setiastro.saspro.common_tr import Buttons
 
 from .theme_colors import CONTROL_RADIUS, keep_themed, theme_colors
+from .unapplied import UnappliedChanges
 
 
 def primary_sheet() -> str:
@@ -59,18 +68,21 @@ class ActionBar(QWidget):
     """The bottom row of a tool window. Build it with dock()."""
 
     def __init__(self, host: QWidget, *, apply, preview=None, cancel=None, reset=None,
-                 help=None, grip=None, left=(), right=(), accent=True):
+                 help=None, grip=None, left=(), right=(), accent=True,
+                 settings=None):
         """`preview` is one button, or several steps in order. Pass accent=False
-        when the tool colours its own steps."""
+        when the tool colours its own steps. `settings` returns what Apply would
+        use now, as something that compares with ==."""
         super().__init__(host)
         # Spare height goes to the tool, never to the bar.
         self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
         self._host = host
         self.primary = apply
         if cancel is None:
-            cancel = QPushButton(Buttons.cancel(), self)
+            cancel = QPushButton(Buttons.close() if settings else Buttons.cancel(), self)
             cancel.clicked.connect(host.close)
         self.cancel = cancel
+        self.unapplied = UnappliedChanges(host, settings) if settings else None
         steps = preview if isinstance(preview, (tuple, list)) else (preview,)
         box = QVBoxLayout(self)
         box.setContentsMargins(0, 0, 0, 0)
@@ -117,6 +129,11 @@ class ActionBar(QWidget):
         layout.addWidget(bar)
         return bar
 
+    def applied(self) -> None:
+        """The current settings are in the image now: closing loses nothing."""
+        if self.unapplied is not None:
+            self.unapplied.reset()
+
     def ignore_enter(self) -> None:
         """Enter in a number field must not press a button: Qt would otherwise
         pick any auto-default button of the dialog, and change the image."""
@@ -128,6 +145,8 @@ class ActionBar(QWidget):
     def showEvent(self, event):
         self.ignore_enter()
         super().showEvent(event)
+        if self.unapplied is not None:
+            self.unapplied.watch(self._host)
         # A minimum size set by the tool replaces the one Qt works out, and may
         # be too narrow for the buttons (in longer languages above all).
         if self._host.isWindow():

@@ -16,6 +16,7 @@ from PyQt6.QtWidgets import (
 )
 
 from setiastro.saspro.file_utils import sanitize_filename
+from setiastro.saspro.common_tr import Buttons
 from setiastro.saspro.widgets.action_bar import ActionBar
 from setiastro.saspro.widgets.factory_reset import make_reset_button
 from setiastro.saspro.widgets.guide_hint import point_at
@@ -1110,7 +1111,7 @@ class ExportFitsDialog(QDialog):
         self.btn_apply_vbundle.setToolTip(self.tr("Pick a saved View Bundle and save every view and "
                                                   "file in it with these settings."))
         self.btn_apply_vbundle.clicked.connect(self._apply_to_view_bundle)
-        btn_close = QPushButton(self.tr("Close"))
+        btn_close = QPushButton(Buttons.cancel())
         btn_close.clicked.connect(self.close)
         btn_reset = make_reset_button(self)
         btn_reset.clicked.connect(self._reset_to_factory)

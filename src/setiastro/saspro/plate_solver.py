@@ -29,6 +29,7 @@ from PyQt6.QtWidgets import (
 from setiastro.saspro.legacy.image_manager import load_image, save_image   # <<<< IMPORTANT
 # "Watch it solve": display-only stage hooks, inert unless a window watches.
 from setiastro.saspro import plate_solve_live as _live
+from setiastro.saspro.common_tr import Buttons
 from setiastro.saspro.widgets.action_bar import ActionBar
 try:
     from setiastro.saspro.imageops.stretch import stretch_mono_image, stretch_color_image
@@ -6966,7 +6967,7 @@ class PlateSolverDialog(QDialog):
             "written into the image's header and this window closes on success."))
         from setiastro.saspro.widgets.factory_reset import make_reset_button
         self.btn_reset = make_reset_button(self)
-        self.btn_close = QPushButton(self.tr("Close"), self)
+        self.btn_close = QPushButton(Buttons.cancel(), self)
 
         from setiastro.saspro.shortcuts import PresetDragHandle
         try:

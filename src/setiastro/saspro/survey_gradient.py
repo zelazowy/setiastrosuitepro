@@ -5595,7 +5595,7 @@ class SurveyGradientDialog(QDialog):
             "dead host from a rejected request from a genuine footprint miss,\n"
             "which all look the same from the main error.")
         )
-        self.btn_close = QPushButton(Buttons.cancel())
+        self.btn_close = QPushButton(Buttons.close())
         self.btn_reset = make_reset_button(self)
         self.btn_reset.clicked.connect(self._reset_to_factory)
         self.btn_apply.setEnabled(False)
@@ -5687,9 +5687,10 @@ class SurveyGradientDialog(QDialog):
         main.addWidget(self.tabs, 1)
 
         # The step to take next carries the accent colour, not always the last.
-        ActionBar.dock(self, apply=self.btn_apply, preview=(self.btn_fetch, self.btn_run),
-                       cancel=self.btn_close, reset=self.btn_reset, help=self.btn_help,
-                       grip=self.preset_drag_handle, accent=False)
+        self.action_bar = ActionBar.dock(self, apply=self.btn_apply, preview=(self.btn_fetch, self.btn_run),
+                                         cancel=self.btn_close, reset=self.btn_reset, help=self.btn_help,
+                                         grip=self.preset_drag_handle, accent=False,
+                                         settings=lambda: (self._srgc_params(), id(self._result)))
 
         self.resize(1000, 620)
         # Factory state for Reset, before saved settings load. A first open
@@ -8063,6 +8064,7 @@ class SurveyGradientDialog(QDialog):
             except Exception:
                 pass
         self._applied = True
+        self.action_bar.applied()
         self._refresh_step()
         self._set_status(self.tr("Applied."))
         return True

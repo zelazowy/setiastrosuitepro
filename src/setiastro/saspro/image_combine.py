@@ -2,6 +2,7 @@
 from __future__ import annotations
 from setiastro.saspro.common_tr import Buttons
 from setiastro.saspro.widgets.action_bar import ActionBar
+from setiastro.saspro.widgets.unapplied import control_values
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
 import numpy as np
 
@@ -477,14 +478,16 @@ class ImageCombineDialog(QDialog):
         self.btnApply.setToolTip(self.tr("Replace image A with the combined result."))
         self.btnReset = make_reset_button(self)
         self.btnReset.clicked.connect(self._reset_to_factory)
-        self.btnClose = QPushButton(Buttons.cancel())
-        self.btnClose.clicked.connect(self.reject)
+        self.btnClose = QPushButton(Buttons.close())
+        self.btnClose.clicked.connect(self.close)
         self.btnApply.clicked.connect(self._commit)
         from setiastro.saspro.shortcuts import ShortcutGrip
         self.btn_help = make_help_button("image_combine", self)
 
-        ActionBar.dock(self, apply=self.btnApply, cancel=self.btnClose, reset=self.btnReset,
-                       help=self.btn_help, grip=ShortcutGrip("image_combine", self))
+        self.action_bar = ActionBar.dock(self, apply=self.btnApply, cancel=self.btnClose, reset=self.btnReset,
+                                         help=self.btn_help, grip=ShortcutGrip("image_combine", self),
+                                         settings=lambda: control_values(
+                                             self, exclude=(self.cbA, self.cbB, self.chkOverlay, self.slOverlay)))
 
         # hooks
         for w in (self.cbA, self.cbB, self.cbMode):
@@ -913,6 +916,7 @@ class ImageCombineDialog(QDialog):
                     A.set_image(result, metadata=meta, step_name=f"Image Combine: {step}")
                 else:
                     A.image = result
+                self.action_bar.applied()
                 lines, self._apply_detail = getattr(self, "_apply_detail", None), None
                 if lines:
                     try:

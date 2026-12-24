@@ -1,6 +1,7 @@
 from __future__ import annotations
 from setiastro.saspro.common_tr import Buttons
 from setiastro.saspro.widgets.action_bar import ActionBar
+from setiastro.saspro.widgets.unapplied import control_values
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, preview_ratio
 import numpy as np
 
@@ -1098,9 +1099,11 @@ class SelectiveColorCorrection(QDialog):
         region_row.addWidget(self.btn_clear_region)
         right.addLayout(region_row)
 
-        ActionBar.dock(self, apply=self.btn_apply, reset=self.btn_reset, help=self.btn_doc_help,
-                       grip=ShortcutGrip("selective_color", self), left=(self.btn_export_mask,),
-                       right=(self.btn_push,))
+        self.action_bar = ActionBar.dock(self, apply=self.btn_apply, reset=self.btn_reset, help=self.btn_doc_help,
+                                         grip=ShortcutGrip("selective_color", self), left=(self.btn_export_mask,),
+                                         right=(self.btn_push,),
+                                         settings=lambda: control_values(
+                                             self, exclude=(self.cb_small_preview, self.cb_live, self.cb_show_mask)))
         # Splitter stretch: make preview greedy
         self.splitter.setStretchFactor(0, 0)  # left
         self.splitter.setStretchFactor(1, 1)  # right
@@ -2347,6 +2350,7 @@ class SelectiveColorCorrection(QDialog):
         self.img = np.clip(np.asarray(result, dtype=np.float32), 0.0, 1.0)
         self._last_base = None   # force rebuild from current self.img
         self._reset_controls()   # reset knobs; dialog remains open
+        self.action_bar.applied()
 
 
     def _apply_as_new_doc(self):
@@ -2378,6 +2382,7 @@ class SelectiveColorCorrection(QDialog):
         self.img = np.clip(np.asarray(result, dtype=np.float32), 0.0, 1.0)
         self._last_base = None
         self._reset_controls()
+        self.action_bar.applied()
 
     def _restore_window_state(self):
         try:

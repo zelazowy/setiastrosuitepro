@@ -102,7 +102,7 @@ Zoom range is 5% to 1600%.
 
 <h2>6. Applying</h2>
 <p><b>Apply</b> computes the full-resolution blend with the current settings (the preview is drawn at display size) and commits it to <b>Source A</b> in place via <code>A.set_image(result, step_name="Image Combine: &lt;mode&gt;")</code>. The operation is recorded in A's undo history under that name, so you can roll it back from History and the step shows up in Replay. <b>B is never modified.</b></p>
-<p><b>Cancel</b> dismisses the dialog without applying. The dialog is non-modal, so you can leave it open and keep working in SASpro; it will pick up new views on next show.</p>
+<p><b>Close</b> asks first when something was not applied. The dialog is non-modal, so you can leave it open and keep working in SASpro; it will pick up new views on next show.</p>
 <div class="tip"><b>Tip.</b> Image Combine remembers everything about its last session: window geometry, which views you had selected (by name &mdash; so it still works after reopening the same project), mode, opacity, luma flag, mask overlay settings and zoom level. Reopen it and your last setup is right there.</div>
 
 <h2>7. Technical details</h2>

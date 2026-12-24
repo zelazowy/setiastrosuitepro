@@ -616,8 +616,9 @@ class HistogramTransformDialogPro(QDialog):
         right_host.setLayout(right)
         root.addWidget(right_host, 1)
 
-        ActionBar.dock(self, apply=self.btn_apply, reset=self.btn_reset, help=self.btn_help,
-                       grip=self.preset_drag_handle, right=(self.btn_new,))
+        self.action_bar = ActionBar.dock(self, apply=self.btn_apply, reset=self.btn_reset, help=self.btn_help,
+                                         grip=self.preset_drag_handle, right=(self.btn_new,),
+                                         settings=self._levels_params)
 
         # wiring
         for w in (self.sp_black, self.sp_mid, self.sp_white):
@@ -1312,6 +1313,7 @@ class HistogramTransformDialogPro(QDialog):
         # calls _schedule()/_recompute() so the preview refreshes on the new
         # base — so we don't need a separate _recompute() call below.
         self._reset()
+        self.action_bar.applied()
 
         self.btn_apply.setEnabled(True)
         self.btn_new.setEnabled(True)
@@ -1344,6 +1346,7 @@ class HistogramTransformDialogPro(QDialog):
             if hasattr(mw, "_spawn_subwindow_for"):
                 mw._spawn_subwindow_for(doc)
             self._describe_apply(result)
+            self.action_bar.applied()
         except Exception as e:
             QMessageBox.critical(self, self.tr("Histogram Transform"), self.tr("Failed to open new view:\n{0}").format(e))
 

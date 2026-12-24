@@ -754,7 +754,7 @@ class SatChromaTool(QDialog):
             "Process the full-resolution image (the preview is a reduced copy) and "
             "add the result as an undoable step. The dialog stays open."))
         self.btn_apply.clicked.connect(self._apply)
-        self.btn_cancel = QPushButton(self.tr("Cancel"))
+        self.btn_cancel = QPushButton(Buttons.close())
         self.btn_cancel.clicked.connect(self.close)
         self.btn_reset = make_reset_button(self)
         self.btn_reset.clicked.connect(self._reset_to_factory)
@@ -819,8 +819,9 @@ class SatChromaTool(QDialog):
         splitter.setStretchFactor(0, 0)
         splitter.setStretchFactor(1, 1)
 
-        ActionBar.dock(self, apply=self.btn_apply, preview=self.btn_prev, cancel=self.btn_cancel,
-                       reset=self.btn_reset, help=self.btn_help, grip=self.preset_drag_handle)
+        self.action_bar = ActionBar.dock(self, apply=self.btn_apply, preview=self.btn_prev, cancel=self.btn_cancel,
+                                         reset=self.btn_reset, help=self.btn_help, grip=self.preset_drag_handle,
+                                         settings=self.get_preset)
 
         def ratio():
             return preview_ratio(self._preview_src, self._source)
@@ -1015,6 +1016,7 @@ class SatChromaTool(QDialog):
             self._remember_last_headless_command()
             self._commit(out, mid)
             self._load_source(out.copy())
+            self.action_bar.applied()
             self.lbl_status.setText(self.tr("Applied."))
         except Exception:
             import traceback

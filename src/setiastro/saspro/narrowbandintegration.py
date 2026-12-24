@@ -3,6 +3,7 @@
 from __future__ import annotations
 from setiastro.saspro.common_tr import Buttons
 from setiastro.saspro.widgets.action_bar import ActionBar
+from setiastro.saspro.widgets.unapplied import control_values
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, preview_ratio
 import numpy as np
 
@@ -968,8 +969,10 @@ class NarrowbandIntegrationDialog(QDialog):
         self.scroll.setWidget(self.lbl_preview)
         right.addWidget(self.scroll, 1)
 
-        ActionBar.dock(self, apply=self.btn_apply, reset=self.btn_reset, help=self.btn_help,
-                       grip=ShortcutGrip("narrowband_integration", self), right=(self.btn_apply_new,))
+        self.action_bar = ActionBar.dock(self, apply=self.btn_apply, reset=self.btn_reset, help=self.btn_help,
+                                         grip=ShortcutGrip("narrowband_integration", self), right=(self.btn_apply_new,),
+                                         settings=lambda: control_values(
+                                             self, exclude=(self.cb_small,)))
 
         vp = self.scroll.viewport()
         vp.setMouseTracking(True)
@@ -1450,6 +1453,7 @@ class NarrowbandIntegrationDialog(QDialog):
         try:
             if hasattr(doc, "set_image"):
                 doc.set_image(result)
+                self.action_bar.applied()
                 return
         except Exception:
             pass
@@ -1473,6 +1477,7 @@ class NarrowbandIntegrationDialog(QDialog):
                 self.docman.open_numpy(result, title=title)
             else:
                 self.docman.create_document(image=result, name=title)
+            self.action_bar.applied()
         except Exception as e:
             QMessageBox.critical(self, self.tr("Error"), self.tr("Failed to create document:\n{0}").format(e))
 

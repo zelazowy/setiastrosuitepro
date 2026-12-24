@@ -13,6 +13,7 @@ except Exception:
     cv2 = None
 
 # ---------- utils (now imported from shared location) ----------
+from setiastro.saspro.common_tr import Buttons
 from setiastro.saspro.widgets.action_bar import ActionBar
 from setiastro.saspro.widgets.image_utils import (
     to_float01 as _to_float01,
@@ -194,7 +195,7 @@ class RemoveGreenDialog(QDialog):
 
         # buttons
         btn_apply = QPushButton(self.tr("Apply")); btn_apply.clicked.connect(self._apply)
-        btn_cancel= QPushButton(self.tr("Cancel")); btn_cancel.clicked.connect(self.reject)
+        btn_cancel= QPushButton(Buttons.close()); btn_cancel.clicked.connect(self.close)
         btn_reset = make_reset_button(self); btn_reset.clicked.connect(self._reset_to_factory)
 
         # --- preset drag handle (grip) ---
@@ -221,8 +222,9 @@ class RemoveGreenDialog(QDialog):
         except Exception:
             pass
 
-        ActionBar.dock(self, apply=btn_apply, cancel=btn_cancel, reset=btn_reset,
-                       help=self.btn_help, grip=self.preset_drag_handle)
+        self.action_bar = ActionBar.dock(self, apply=btn_apply, cancel=btn_cancel, reset=btn_reset,
+                                         help=self.btn_help, grip=self.preset_drag_handle,
+                                         settings=self.get_preset)
 
         self.resize(460, 220)
         self._factory = snapshot_controls(self)     # before any preset seeds the controls
@@ -310,6 +312,7 @@ class RemoveGreenDialog(QDialog):
         # Apply to this doc
         remove_green_headless(self.doc, amount=amount, mode=mode,
                               preserve_lightness=preserve, channel=channel)
+        self.action_bar.applied()
 
         # Log + record for Replay Last Action (if main supports it)
         if hasattr(self.main, "_log"):

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from setiastro.saspro.common_tr import Buttons
 from setiastro.saspro.widgets.action_bar import ActionBar
+from setiastro.saspro.widgets.unapplied import control_values
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
 import os
 import math
@@ -459,7 +460,7 @@ class ConvoDeconvoDialog(QDialog):
         self.preview_btn = QPushButton(self.tr("Preview"))
         self.undo_btn    = QPushButton(self.tr("Undo"))
         self.reset_btn   = QPushButton(self.tr("Reset"))
-        self.close_btn   = QPushButton(Buttons.cancel())
+        self.close_btn   = QPushButton(Buttons.close())
         self.preview_btn.setToolTip(self.tr("Run this tab's operation and show the result on the right. "
                                             "The image itself changes only when you click Apply."))
         self.undo_btn.setToolTip(self.tr("Discard the preview and show the original image"))
@@ -518,9 +519,10 @@ class ConvoDeconvoDialog(QDialog):
         self.pixmap_item = QGraphicsPixmapItem(); self.scene.addItem(self.pixmap_item)
         preview_layout.addWidget(self.view)
 
-        ActionBar.dock(self, apply=self.push_btn, preview=self.preview_btn, cancel=self.close_btn,
-                       reset=self.reset_btn, help=self.btn_help, grip=self.preset_drag_handle,
-                       left=(self.undo_btn,))
+        self.action_bar = ActionBar.dock(self, apply=self.push_btn, preview=self.preview_btn, cancel=self.close_btn,
+                                         reset=self.reset_btn, help=self.btn_help, grip=self.preset_drag_handle,
+                                         left=(self.undo_btn,),
+                                         settings=self._settings_state)
 
         # Before/after comparison: pixmap_item is the "after"; the untouched
         # image goes underneath through the same display stretch.
@@ -1974,6 +1976,11 @@ class ConvoDeconvoDialog(QDialog):
         return {}
 
     # -------- preset emit (grip) --------
+    def _settings_state(self) -> list:
+        """The settings of every tab, to notice changes that were not applied."""
+        return control_values(self.tabs) + [self.strength_slider.value(),
+                                            getattr(self.view, "ls_center", None)]
+
     def get_preset(self) -> dict | None:
         """Emit current UI state as a Convo/Deconvo preset.
         Does NOT rely on _build_replay_preset's tab-name match (which is stale for
@@ -2287,6 +2294,7 @@ class ConvoDeconvoDialog(QDialog):
             self._refresh_display()
             return
 
+        self.action_bar.applied()
         # Process console: the math behind what was just pushed (spec = its settings).
         try:
             if spec.preset:

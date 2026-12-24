@@ -1329,8 +1329,9 @@ class SignatureInsertDialogPro(QDialog):
 
         root.addWidget(self.main_splitter, 1)
 
-        ActionBar.dock(self, apply=b_affix, reset=self.btn_reset, help=self.btn_doc_help,
-                       grip=ShortcutGrip("signature_insert", self))
+        self.action_bar = ActionBar.dock(self, apply=b_affix, reset=self.btn_reset, help=self.btn_doc_help,
+                                         grip=ShortcutGrip("signature_insert", self),
+                                         settings=self._overlay_state)
 
         # Callout drag capture
         self.view.viewport().installEventFilter(self)
@@ -3020,6 +3021,15 @@ class SignatureInsertDialogPro(QDialog):
 
         self._clear_inserts()
         self._update_base_image()
+        self.action_bar.applied()
+
+    def _overlay_state(self) -> list:
+        """The overlays and where they are, to notice ones that were not applied."""
+        items = [*self.inserts, *self.text_inserts]
+        if self.tech_card_item is not None:
+            items.append(self.tech_card_item)
+        return [(id(it), round(it.x(), 1), round(it.y(), 1), it.scale(), it.rotation(),
+                 it.toPlainText() if isinstance(it, QGraphicsTextItem) else None) for it in items]
 
     def _clear_inserts(self):
         for it in list(self.inserts):

@@ -2,6 +2,7 @@
 from __future__ import annotations
 from setiastro.saspro.common_tr import Buttons
 from setiastro.saspro.widgets.action_bar import ActionBar
+from setiastro.saspro.widgets.unapplied import control_values
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 import numpy as np
 import math
@@ -333,9 +334,10 @@ class StarSpikesDialogPro(QDialog):
         root = QVBoxLayout(self)
         root.addWidget(splitter)
 
-        ActionBar.dock(self, apply=self.btn_apply, preview=self.btn_run, reset=self.btn_reset,
-                       help=make_help_button("star_spikes", self), grip=ShortcutGrip("star_spikes", self),
-                       left=(self.btn_help,))
+        self.action_bar = ActionBar.dock(self, apply=self.btn_apply, preview=self.btn_run, reset=self.btn_reset,
+                                         help=make_help_button("star_spikes", self), grip=ShortcutGrip("star_spikes", self),
+                                         left=(self.btn_help,),
+                                         settings=lambda: (control_values(self), id(self.final_image)))
 
         # init pupil visibility
         self._toggle_pupil(False)
@@ -993,6 +995,7 @@ class StarSpikesDialogPro(QDialog):
             QMessageBox.critical(self, self.tr("Diffraction Spikes"), self.tr("Failed to apply:\n{0}").format(e))
             return
 
+        self.action_bar.applied()
         self.status.setText(self.tr("Applied to {0}.").format(self._doc_label(doc)))
         # keep dialog open so user can tweak more if desired
 

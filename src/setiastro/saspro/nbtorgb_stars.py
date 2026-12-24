@@ -2,6 +2,7 @@
 from __future__ import annotations
 from setiastro.saspro.common_tr import Buttons
 from setiastro.saspro.widgets.action_bar import ActionBar
+from setiastro.saspro.widgets.unapplied import control_values
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 import os
 import numpy as np
@@ -422,8 +423,9 @@ class NBtoRGBStars(QWidget):
         self.sld_sat.valueChanged.connect(lambda *_: None)
         self.setLayout(root)
 
-        ActionBar.dock(self, apply=self.btn_push, preview=self.btn_preview, reset=self.btn_reset,
-                       help=self.btn_doc_help, grip=ShortcutGrip("nbtorgb", self), left=(self.btn_clear,))
+        self.action_bar = ActionBar.dock(self, apply=self.btn_push, preview=self.btn_preview, reset=self.btn_reset,
+                                         help=self.btn_doc_help, grip=ShortcutGrip("nbtorgb", self), left=(self.btn_clear,),
+                                         settings=self._settings_state)
         self.setMinimumSize(980, 640)
 
         self.zoom_bar = PreviewZoomBar.under(
@@ -1007,6 +1009,11 @@ class NBtoRGBStars(QWidget):
         return uniq
 
 
+    def _settings_state(self) -> list:
+        """The settings and the loaded channels, to notice ones that were not pushed."""
+        return control_values(self) + [None if c is None else id(c)
+                                       for c in (self.ha, self.oiii, self.sii, self.osc)]
+
     def _push_final(self):
         if self.final is None:
             point_at(self.btn_preview, self.tr(
@@ -1030,6 +1037,7 @@ class NBtoRGBStars(QWidget):
                 from setiastro.saspro.subwindow import ImageSubWindow
                 sw = ImageSubWindow(doc, parent=mw); sw.setWindowTitle(title); sw.show()
             _describe_nbrgb_stars(getattr(self, "_pc_final", None), title)
+            self.action_bar.applied()
             self.status.setText(self.tr("Opened final composite in a new view."))
         except Exception as e:
             QMessageBox.critical(self, self.tr("Error"), self.tr("Failed to open new view:\n{0}").format(e))

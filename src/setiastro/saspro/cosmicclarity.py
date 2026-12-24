@@ -28,6 +28,7 @@ from setiastro.saspro.resources import get_icons
 
 from setiastro.saspro.cosmicclarity_engines.sharpen_engine import sharpen_rgb01
 from setiastro.saspro.help_support import make_help_button
+from setiastro.saspro.common_tr import Buttons
 from setiastro.saspro.widgets.action_bar import ActionBar
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
@@ -1611,7 +1612,7 @@ class CosmicClarityDialogPro(QDialog):
         b_run.setToolTip(self._tip_run)
         b_run.clicked.connect(self._run_main)
         self.btn_run = b_run
-        b_close = QPushButton(self.tr("Close"))
+        b_close = QPushButton(Buttons.cancel())
         b_close.clicked.connect(self.reject)
         b_reset = make_reset_button(self)
         b_reset.clicked.connect(self._reset_to_factory)

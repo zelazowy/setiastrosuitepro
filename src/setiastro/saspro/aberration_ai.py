@@ -41,6 +41,7 @@ from PyQt6.QtWidgets import (
 )
 from PyQt6.QtGui import QIcon
 from setiastro.saspro.config import Config
+from setiastro.saspro.common_tr import Buttons
 from setiastro.saspro.widgets.action_bar import ActionBar
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
@@ -1092,7 +1093,7 @@ class AberrationAIDialog(QDialog):
         self.btn_run.setToolTip(self.tr(
             "Correct the active image (the window closes when done). With no model installed, the "
             "latest is downloaded first. An active mask limits the change to its white areas."))
-        btn_close = QPushButton(self.tr("Close")); btn_close.clicked.connect(self.reject)
+        btn_close = QPushButton(Buttons.cancel()); btn_close.clicked.connect(self.reject)
         btn_reset = make_reset_button(self); btn_reset.clicked.connect(self._reset_to_factory)
 
         # --- preset drag handle (grip), pinned lower-left ---
