@@ -19,6 +19,8 @@ from PyQt6.QtWidgets import (QApplication, QDialog, QFileDialog, QInputDialog, Q
 
 module, cls_name = sys.argv[1], sys.argv[2]
 app = QApplication([])
+QSettings.setDefaultFormat(QSettings.Format.IniFormat)      # never the user's own settings
+QSettings.setPath(QSettings.Format.IniFormat, QSettings.Scope.UserScope, tempfile.mkdtemp())
 for name in ("warning", "critical", "information", "question"):
     setattr(QMessageBox, name, staticmethod(lambda *a, **k: QMessageBox.StandardButton.Ok))
 QMessageBox.exec = lambda self: 0
@@ -73,6 +75,7 @@ BUILDERS = {
     "NBExtractDialog": lambda m: m.NBExtractDialog(dm, _sasp(), main),
     "PlateSolverDialog": lambda m: m.PlateSolverDialog(main.settings, main),
     "DebayerDialog": lambda m: m.DebayerDialog(main, dm, ImageDocument(img[..., 0])),
+    "SyQonToolsDialog": lambda m: m.SyQonToolsDialog(main, dm, lambda: doc),
     "StellarAlignmentDialog": lambda m: m.StellarAlignmentDialog(main, main.settings, dm, lambda: [doc]),
     "AstroSpikeWindow": lambda m: m.AstroSpikeWindow(
         img8, img, SimpleNamespace(log=print, get_image=lambda: img)),
