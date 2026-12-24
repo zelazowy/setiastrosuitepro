@@ -300,6 +300,10 @@ class NBtoRGBStars(QWidget):
                          (self.btn_sii, self.lbl_sii),
                          (self.btn_osc, self.lbl_osc)):
             left.addWidget(btn); left.addWidget(lab)
+        self.btn_clear = QPushButton(self.tr("Clear Inputs"))
+        self.btn_clear.setToolTip(self.tr("Unload all loaded images and clear the preview. Settings stay."))
+        self.btn_clear.clicked.connect(self._clear_inputs)
+        left.addWidget(self.btn_clear)
 
         # A view's ⧉ tab dropped on a slot's button or label loads it there, as From View does
         for which, btn, lab in (("Ha", self.btn_ha, self.lbl_ha),
@@ -370,9 +374,6 @@ class NBtoRGBStars(QWidget):
         self.btn_reset.setToolTip(self.tr("Restore ratio, star stretch, stretch factor and\n"
                                   "saturation to their defaults (loaded images are kept)."))
         self.btn_reset.clicked.connect(self._reset_adjustments)
-        self.btn_clear = QPushButton(self.tr("Clear Inputs"))
-        self.btn_clear.setToolTip(self.tr("Unload all loaded images and clear the preview. Settings stay."))
-        self.btn_clear.clicked.connect(self._clear_inputs)
 
         # Spinner (resource-based)
         self.spinner = QLabel(self)
@@ -424,7 +425,7 @@ class NBtoRGBStars(QWidget):
         self.setLayout(root)
 
         self.action_bar = ActionBar.dock(self, apply=self.btn_push, preview=self.btn_preview, reset=self.btn_reset,
-                                         help=self.btn_doc_help, grip=ShortcutGrip("nbtorgb", self), left=(self.btn_clear,),
+                                         help=self.btn_doc_help, grip=ShortcutGrip("nbtorgb", self),
                                          settings=self._settings_state)
         self.setMinimumSize(980, 640)
 

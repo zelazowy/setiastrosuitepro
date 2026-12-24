@@ -890,7 +890,9 @@ class SelectiveColorCorrection(QDialog):
         self.lbl_imported_mask = QLabel(self.tr("No imported mask"))
         self.lbl_imported_mask.setStyleSheet("color: #888; font-size: 11px;")
         self.lbl_imported_mask.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
-        gm.addWidget(self.lbl_imported_mask)
+        row_mask = QHBoxLayout()
+        row_mask.addWidget(self.lbl_imported_mask, 1)
+        gm.addLayout(row_mask)
         # A view dragged by its ⧉ tab onto the picker or its label is imported
         for w in (self.btn_import_mask, self.lbl_imported_mask):
             install_view_drop(w, self._on_mask_view_dropped)
@@ -1015,6 +1017,7 @@ class SelectiveColorCorrection(QDialog):
             "imported mask is on, limited by any drawn region) as a new grayscale "
             "image, to reuse with Pick mask from view or in other tools."))
         self.btn_export_mask.clicked.connect(self._export_mask_doc)
+        row_mask.addWidget(self.btn_export_mask)
         self.btn_reset = QPushButton(Buttons.reset())
         self.btn_reset.setToolTip(self.tr(
             "Set the mask and adjustment controls back to their defaults (preset "
@@ -1100,7 +1103,7 @@ class SelectiveColorCorrection(QDialog):
         right.addLayout(region_row)
 
         self.action_bar = ActionBar.dock(self, apply=self.btn_apply, reset=self.btn_reset, help=self.btn_doc_help,
-                                         grip=ShortcutGrip("selective_color", self), left=(self.btn_export_mask,),
+                                         grip=ShortcutGrip("selective_color", self),
                                          right=(self.btn_push,),
                                          settings=lambda: control_values(
                                              self, exclude=(self.cb_small_preview, self.cb_live, self.cb_show_mask)))

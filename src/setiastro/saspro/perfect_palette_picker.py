@@ -1123,6 +1123,10 @@ class PerfectPalettePicker(QWidget):
             (self.btn_osc2, self.lbl_osc2),
         ):
             left.addWidget(btn); left.addWidget(lab)
+        self.btn_clear = QPushButton(self.tr("Clear Loaded Channels"))
+        self.btn_clear.setToolTip(self.tr("Unload all channels and clear the thumbnails and preview."))
+        self.btn_clear.clicked.connect(self._clear_channels)
+        left.addWidget(self.btn_clear)
 
         # A view's ⧉ tab dropped on a slot's button or label loads it there, as From View does
         for which, btn, lab in (
@@ -1207,9 +1211,6 @@ class PerfectPalettePicker(QWidget):
         self.cmb_target_median.currentIndexChanged.connect(lambda *_: self._save_ui_state())
 
         # Actions
-        self.btn_clear = QPushButton(self.tr("Clear Loaded Channels"))
-        self.btn_clear.setToolTip(self.tr("Unload all channels and clear the thumbnails and preview."))
-        self.btn_clear.clicked.connect(self._clear_channels)
 
         self.btn_create = QPushButton(self.tr("Create Palettes"))
         self.btn_create.setToolTip(self.tr(
@@ -1316,7 +1317,7 @@ class PerfectPalettePicker(QWidget):
         root.addWidget(right_host, 1)
 
         self.action_bar = ActionBar.dock(self, apply=self.btn_push, preview=self.btn_create, reset=self.btn_reset,
-                                         help=self.btn_doc_help, grip=ShortcutGrip("ppp", self), left=(self.btn_clear,),
+                                         help=self.btn_doc_help, grip=ShortcutGrip("ppp", self),
                                          settings=self._picked_state)
         self.chk_linear.stateChanged.connect(lambda *_: self._save_ui_state())
         self.setLayout(root)

@@ -2148,7 +2148,6 @@ class CropDialogPro(QDialog):
 
         ActionBar.dock(self, apply=self.btn_apply, cancel=self.btn_close, reset=self.btn_reset,
                        help=self.btn_help, grip=self.preset_drag_handle,
-                       left=(self.btn_autostretch, self.btn_prev, self.btn_clear_box, self.btn_overlap),
                        right=(self.btn_batch,))
 
         # wire
@@ -2192,6 +2191,7 @@ class CropDialogPro(QDialog):
             fit=self._fit_view,
             scale=lambda: abs(self.view.transform().m11()),
         )
+        self.zoom_bar.add_tools(self.btn_autostretch, self.btn_prev, self.btn_clear_box, self.btn_overlap)
 
     def _reset_to_factory(self):
         restore_controls(self._factory)

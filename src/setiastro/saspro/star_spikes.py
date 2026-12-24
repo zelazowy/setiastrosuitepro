@@ -284,6 +284,7 @@ class StarSpikesDialogPro(QDialog):
         self.btn_help = QPushButton(self.tr("Aperture Help"))
         self.btn_help.setToolTip(self.tr("Show a diagram of how the aperture settings shape the spikes."))
         self.btn_help.clicked.connect(self._show_help)
+        f_ap.addRow(self.btn_help)
         self.btn_reset = make_reset_button(self)
         self.btn_reset.clicked.connect(self._reset_to_factory)
 
@@ -336,7 +337,6 @@ class StarSpikesDialogPro(QDialog):
 
         self.action_bar = ActionBar.dock(self, apply=self.btn_apply, preview=self.btn_run, reset=self.btn_reset,
                                          help=make_help_button("star_spikes", self), grip=ShortcutGrip("star_spikes", self),
-                                         left=(self.btn_help,),
                                          settings=lambda: (control_values(self), id(self.final_image)))
 
         # init pupil visibility

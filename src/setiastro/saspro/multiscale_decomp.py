@@ -1473,6 +1473,7 @@ class MultiscaleDecompDialog(QDialog):
             "Put the result in a new image window and leave this image unchanged."))
         self.btn_split_layers.setToolTip(self.tr(
             "Open each detail layer (around mid-gray, exaggerated 4×) and the residual as new images."))
+        v.addWidget(self.btn_split_layers, 0, Qt.AlignmentFlag.AlignLeft)
         self.btn_reset = QPushButton(self.tr("Reset"))
         self.btn_reset.setToolTip(
             self.tr("Restore layer count, base sigma, mode, Linked RGB and every layer's\n"
@@ -1504,7 +1505,7 @@ class MultiscaleDecompDialog(QDialog):
 
         ActionBar.dock(self, apply=self.btn_apply, cancel=self.btn_close, reset=self.btn_reset,
                        help=make_help_button("multiscale_decomp", self),
-                       grip=self.preset_drag_handle, right=(self.btn_split_layers, self.btn_detail_new))
+                       grip=self.preset_drag_handle, right=(self.btn_detail_new,))
 
         # ----- Signals -----
         self.spin_layers.valueChanged.connect(self._on_layers_changed)

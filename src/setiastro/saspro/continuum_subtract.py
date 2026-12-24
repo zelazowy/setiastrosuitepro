@@ -1966,8 +1966,15 @@ class ContinuumSubtractTab(QWidget):
         self.wb_diag_button.setToolTip(self.tr(
             "Show the calibration plots and fit numbers for each filter. They open by themselves beside "
             "the Q Preview; this brings them back once a calibration has run."))
+        cal_l.addWidget(self.wb_diag_button, 0, Qt.AlignmentFlag.AlignLeft)
         close_button = QPushButton(Buttons.close())
         close_button.clicked.connect(self.close)
+        # They act on the slots of both image groups, so they sit above them.
+        slots_row = QHBoxLayout()
+        slots_row.addWidget(self.fill_button)
+        slots_row.addWidget(self.clear_button)
+        slots_row.addStretch(1)
+        main_layout.addLayout(slots_row)
         main_layout.addLayout(top_cols)
         main_layout.addLayout(bottom_row)
 
@@ -1976,8 +1983,8 @@ class ContinuumSubtractTab(QWidget):
         self.setLayout(main_layout)
 
         ActionBar.dock(self, apply=self.execute_button, cancel=close_button, reset=self.btn_reset,
-                       help=self.btn_help, grip=ShortcutGrip("contsub", self),
-                       left=(self.fill_button, self.clear_button, self.wb_diag_button))
+                       help=self.btn_help, grip=ShortcutGrip("contsub", self))
+        self.setMinimumWidth(700)       # room for the file names
         self.installEventFilter(self)
 
         for _cb in (self.linear_output_checkbox, self.denoise_checkbox,

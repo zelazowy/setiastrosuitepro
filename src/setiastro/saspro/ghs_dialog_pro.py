@@ -867,7 +867,7 @@ class GhsDialogPro(QDialog):
         self.splitter.setSizes([360, 900])
 
         self.action_bar = ActionBar.dock(self, apply=self.btn_apply, reset=self.btn_reset, help=self.btn_help,
-                                         grip=self.preset_drag_handle, left=(self.btn_hist,),
+                                         grip=self.preset_drag_handle,
                                          settings=self._ghs_params)
 
         # ---------- wiring ----------
@@ -952,6 +952,7 @@ class GhsDialogPro(QDialog):
             scale=lambda: self._zoom * ratio(),
             reduced=lambda: ratio() < 0.999,
         )
+        self.zoom_bar.add_tools(self.btn_hist)
 
     # -----------------------------------------------------------------------
     # Function-mode helpers

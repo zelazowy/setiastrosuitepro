@@ -182,6 +182,15 @@ class PreviewZoomBar(QWidget):
         area.setHidden(hidden)
         column.show()
 
+    def add_tools(self, *buttons):
+        """Put the tool's own preview and selection buttons at the right end.
+
+        The action bar at the bottom of the window is only for Reset, Close,
+        Preview, Apply and the like.
+        """
+        for button in buttons:
+            self.layout().addWidget(button)
+
     def watch_viewport(self, viewport):
         """Keep fit mode in sync with an additional linked preview."""
         self._viewports.append(viewport)

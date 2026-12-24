@@ -1231,6 +1231,7 @@ class ABEDialog(QDialog):
         opts.addWidget(note_lbl)
         opts.addWidget(gb_place)        # Place Grid / Show Auto Points — part of sampling setup
         opts.addWidget(self.btn_clear_samples)
+        opts.addWidget(self.btn_clear)
         opts.addWidget(rbf_box)         # RBF refinement
         opts.addWidget(corr_box)
         opts.addWidget(ms_box)
@@ -1350,7 +1351,7 @@ class ABEDialog(QDialog):
 
         ActionBar.dock(self, apply=self.btn_apply, preview=self.btn_preview, cancel=self.btn_close,
                        reset=self.btn_reset,
-                       help=self.btn_help, grip=self.preset_drag_handle, left=(self.btn_clear,))
+                       help=self.btn_help, grip=self.preset_drag_handle)
 
         self._load_settings()
         # the toolbar was built before the settings load: show the real state
