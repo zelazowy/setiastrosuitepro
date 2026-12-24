@@ -866,8 +866,9 @@ class GhsDialogPro(QDialog):
         self.splitter.setStretchFactor(1, 1)   # preview absorbs the change
         self.splitter.setSizes([360, 900])
 
-        ActionBar.dock(self, apply=self.btn_apply, reset=self.btn_reset, help=self.btn_help,
-                       grip=self.preset_drag_handle, left=(self.btn_hist,))
+        self.action_bar = ActionBar.dock(self, apply=self.btn_apply, reset=self.btn_reset, help=self.btn_help,
+                                         grip=self.preset_drag_handle, left=(self.btn_hist,),
+                                         settings=self._ghs_params)
 
         # ---------- wiring ----------
         self._suppress_editor_preview = False
@@ -1560,6 +1561,7 @@ class GhsDialogPro(QDialog):
             self.sgLP.setValue(0); self.sgHP.setValue(10000); self.sBP.setValue(0)
             self._clear_fine_overrides()
             self._rebuild_from_params()
+            self.action_bar.applied()
 
         except Exception as e:
             QMessageBox.critical(self, self.tr("Apply failed"), str(e))

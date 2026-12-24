@@ -1,5 +1,6 @@
 #saspro/morphology.py
 from __future__ import annotations
+from setiastro.saspro.common_tr import Buttons
 from setiastro.saspro.widgets.action_bar import ActionBar
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
 import numpy as np
@@ -182,7 +183,7 @@ class MorphologyDialogPro(QDialog):
             "Apply to the image as one undoable step. The dialog stays open and then follows the "
             "active image, so you can apply the same settings to another one."))
         btn_reset = QPushButton(self.tr("Reset"));  btn_reset.clicked.connect(self._reset)
-        btn_cancel= QPushButton(self.tr("Cancel")); btn_cancel.clicked.connect(self.reject)
+        btn_cancel= QPushButton(Buttons.close()); btn_cancel.clicked.connect(self.close)
 
         # --- preset drag handle (grip), pinned lower-left ---
         self.preset_drag_handle = self.btn_help = None
@@ -204,8 +205,9 @@ class MorphologyDialogPro(QDialog):
         except Exception:
             pass
 
-        ActionBar.dock(self, apply=btn_apply, cancel=btn_cancel, reset=btn_reset,
-                       help=self.btn_help, grip=self.preset_drag_handle)
+        self.action_bar = ActionBar.dock(self, apply=btn_apply, cancel=btn_cancel, reset=btn_reset,
+                                         help=self.btn_help, grip=self.preset_drag_handle,
+                                         settings=self.get_preset)
 
         self._timer = QTimer(self); self._timer.setSingleShot(True); self._timer.timeout.connect(self._update_preview)
 
@@ -379,6 +381,7 @@ class MorphologyDialogPro(QDialog):
 
             # Dialog stays open so user can apply to other images
             # Refresh document reference for next operation
+            self.action_bar.applied()
             self._refresh_document_from_active()
         except Exception as e:
             QMessageBox.critical(self, self.tr("Morphology"), self.tr("Failed to apply:\n{0}").format(e))

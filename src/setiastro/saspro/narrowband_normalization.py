@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from setiastro.saspro.common_tr import Buttons
 from setiastro.saspro.widgets.action_bar import ActionBar
+from setiastro.saspro.widgets.unapplied import control_values
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 import os
 import numpy as np
@@ -317,9 +318,10 @@ class NarrowbandNormalization(QWidget):
 
         self.setLayout(outer)
 
-        ActionBar.dock(self, apply=self.btn_apply, preview=self.btn_preview, reset=self.btn_reset,
-                       help=self.btn_doc_help, grip=ShortcutGrip("narrowband_normalization", self),
-                       left=(self.btn_clear,), right=(self.btn_push,))
+        self.action_bar = ActionBar.dock(self, apply=self.btn_apply, preview=self.btn_preview, reset=self.btn_reset,
+                                         help=self.btn_doc_help, grip=ShortcutGrip("narrowband_normalization", self),
+                                         left=(self.btn_clear,), right=(self.btn_push,),
+                                         settings=self._settings_state)
         self.setMinimumSize(1080, 720)
 
         # Initial state
@@ -1221,6 +1223,12 @@ class NarrowbandNormalization(QWidget):
         self._schedule_preview()
 
     # ---------------- loaders ----------------
+    def _settings_state(self) -> list:
+        """The settings and the loaded channels, to notice changes that were not applied."""
+        channels = (self.ha, self.oiii, self.sii, self.osc1, self.osc2)
+        return control_values(self, exclude=(self.chk_preview_autostretch, self.chk_v2_showbg)) \
+            + [None if c is None else id(c) for c in channels]
+
     def _gather_params(self) -> NBNParams:
         """Collect EVERY NBNParams field from the UI.
 
@@ -2262,6 +2270,7 @@ class NarrowbandNormalization(QWidget):
                 else:
                     doc.image = out2
 
+                self.action_bar.applied()
                 self.status.setText(self.tr("Applied normalization to current view."))
                 self._refresh_target_label()
             except Exception as e:
@@ -2315,6 +2324,7 @@ class NarrowbandNormalization(QWidget):
                 else:
                     raise RuntimeError("DocManager lacks open_array/create_document")
 
+                self.action_bar.applied()
                 self.status.setText(self.tr("Opened result in a new view."))
             except Exception as e:
                 print(f"[NBN] push failed:\n{traceback.format_exc()}")

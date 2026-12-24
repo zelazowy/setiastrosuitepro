@@ -1,5 +1,6 @@
 #saspro/halobgon.py
 from __future__ import annotations
+from setiastro.saspro.common_tr import Buttons
 from setiastro.saspro.widgets.action_bar import ActionBar
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 from setiastro.saspro.widgets.preview_gestures import is_image_zoom_wheel
@@ -285,7 +286,7 @@ class HaloBGonDialogPro(QDialog):
             "Apply to the target chosen in Apply to. The dialog stays open and then works on "
             "the active image (the new one, if you created one)."))
         b_reset = QPushButton(self.tr("Reset")); b_reset.clicked.connect(self._reset)
-        b_cancel= QPushButton(self.tr("Cancel")); b_cancel.clicked.connect(self.reject)
+        b_cancel= QPushButton(Buttons.close()); b_cancel.clicked.connect(self.close)
 
         # --- preset drag handle (grip), pinned lower-left ---
         self.preset_drag_handle = self.btn_doc_help = None
@@ -307,8 +308,9 @@ class HaloBGonDialogPro(QDialog):
         except Exception:
             pass
 
-        ActionBar.dock(self, apply=b_apply, cancel=b_cancel, reset=b_reset,
-                       help=self.btn_doc_help, grip=self.preset_drag_handle)
+        self.action_bar = ActionBar.dock(self, apply=b_apply, cancel=b_cancel, reset=b_reset,
+                                         help=self.btn_doc_help, grip=self.preset_drag_handle,
+                                         settings=self.get_preset)
 
         self._timer = QTimer(self); self._timer.setSingleShot(True); self._timer.timeout.connect(self._update_preview)
 
@@ -505,6 +507,7 @@ class HaloBGonDialogPro(QDialog):
                         pass
 
                     # Dialog stays open - refresh document for next operation
+                    self.action_bar.applied()
                     self._refresh_document_from_active()
                     return
                 else:
@@ -517,6 +520,7 @@ class HaloBGonDialogPro(QDialog):
                         spawner(out, f"{title} [Halo-B-Gon]")
                         _describe_halo(lvl, lin, self.orig.shape, m is not None)
                         # Dialog stays open - refresh document for next operation
+                        self.action_bar.applied()
                         self._refresh_document_from_active()
                         return
                     else:
@@ -529,6 +533,7 @@ class HaloBGonDialogPro(QDialog):
             # Overwrite current (original behavior)
             self._apply_overwrite(out, lvl, lin, masked=m is not None)
             # Dialog stays open - refresh document for next operation
+            self.action_bar.applied()
             self._refresh_document_from_active()
 
         except Exception as e:

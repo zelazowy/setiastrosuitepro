@@ -44,6 +44,7 @@ except Exception:
     cv2 = None
 
 # Shared utilities
+from setiastro.saspro.common_tr import Buttons
 from setiastro.saspro.widgets.action_bar import ActionBar
 from setiastro.saspro.widgets.image_utils import extract_mask_from_document as _active_mask_array_from_doc
 from setiastro.saspro.widgets.factory_reset import (
@@ -1094,7 +1095,7 @@ class SyQonStarlessDialog(QDialog):
             "Remove the stars from the image this window was opened for. An active mask limits "
             "the change to its white areas."))
         self.btn_reset   = make_reset_button(self)
-        self.btn_close   = QPushButton(self.tr("Close"), self)
+        self.btn_close   = QPushButton(Buttons.cancel(), self)
         self.btn_process.clicked.connect(self._process)
         self.btn_reset.clicked.connect(self._reset_to_factory)
         self.btn_close.clicked.connect(self.close)

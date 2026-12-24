@@ -1928,8 +1928,9 @@ class CurvesDialogPro(QDialog):
         status_row.addWidget(self.lbl_status, 1)
         main.addLayout(status_row, 0)
 
-        ActionBar.dock(self, apply=self.btn_apply, preview=self.btn_preview, reset=self.btn_reset,
-                       help=self.btn_help, grip=self.preset_drag_handle, left=(self.btn_undo,))
+        self.action_bar = ActionBar.dock(self, apply=self.btn_apply, preview=self.btn_preview, reset=self.btn_reset,
+                                         help=self.btn_help, grip=self.preset_drag_handle, left=(self.btn_undo,),
+                                         settings=self._curves_state)
 
         # wire
         self.btn_preview.clicked.connect(self._run_preview)
@@ -2152,6 +2153,7 @@ class CurvesDialogPro(QDialog):
         self._sync_popout_buttons()
 
         win.show(); win.raise_(); win.activateWindow()
+        self.action_bar.unapplied.watch(win)
 
     def _pop_in_panel(self):
         win = getattr(self, "_popout_win", None)
@@ -3105,6 +3107,12 @@ class CurvesDialogPro(QDialog):
             "modes": modes,
         }
 
+    def _curves_state(self) -> dict:
+        """What Apply would use, to notice changes that were not applied. A curve
+        read back from the editor differs in the last decimals."""
+        return {key: [(round(x, 4), round(y, 4)) for x, y in points]
+                for key, points in self._curves_params()["modes"].items()}
+
     def export_preview_ops(self):
         try:
             self._curves_store[self._current_mode_key] = self._editor_points_norm()
@@ -3216,6 +3224,7 @@ class CurvesDialogPro(QDialog):
             for k in list(self._curves_store.keys()):
                 self._curves_store[k] = [(0.0,0.0),(1.0,1.0)]
             self._refresh_overlays()
+            self.action_bar.applied()
             self._quick_preview()
             self._refresh_curves_undo_button()
             self._set_status(self.tr("Applied. Image reloaded. All curves reset — keep tweaking."))

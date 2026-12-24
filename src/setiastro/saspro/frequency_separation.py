@@ -2,6 +2,7 @@
 from __future__ import annotations
 from setiastro.saspro.common_tr import Buttons
 from setiastro.saspro.widgets.action_bar import ActionBar
+from setiastro.saspro.widgets.unapplied import control_values
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 import os
 import numpy as np
@@ -1091,8 +1092,11 @@ class FrequencySeperationTab(QWidget):
         right_host = QWidget(self); right_host.setLayout(right)
         main.addWidget(right_host, 1)
 
-        ActionBar.dock(self, apply=self.btn_combine_update, reset=self.btn_reset_all, help=self.btn_doc_help,
-                       grip=ShortcutGrip("freqsep", self), right=(self.btn_combine_new,))
+        self.action_bar = ActionBar.dock(self, apply=self.btn_combine_update, reset=self.btn_reset_all, help=self.btn_doc_help,
+                                         grip=ShortcutGrip("freqsep", self), right=(self.btn_combine_new,),
+                                         settings=lambda: (
+                                             control_values(self, exclude=(self.cb_use_gpu, self.cb_preview_combined)),
+                                             len(self._hf_history)))
 
         # A view dragged by its ⧉ tab: onto Load Source Image or the name above
         # it, it becomes the source; onto Load LF/HF (View) or that preview, it
@@ -2216,6 +2220,7 @@ class FrequencySeperationTab(QWidget):
             else:
                 from setiastro.saspro.subwindow import ImageSubWindow
                 sw = ImageSubWindow(doc, parent=mw); sw.setWindowTitle(title); sw.show()
+            return True
         except Exception as e:
             QMessageBox.critical(self, self.tr("Push"), self.tr("Failed to open new view:\n{0}").format(e))
 
@@ -2346,6 +2351,7 @@ class FrequencySeperationTab(QWidget):
                     self._source_doc.set_image(blended, md)
                 else:
                     raise RuntimeError("Source document has no known update method")
+                self.action_bar.applied()
                 return
             except Exception as e:
                 QMessageBox.critical(self, self.tr("Apply Failed"), self.tr("Could not apply to source document:\n{0}").format(e))
@@ -2355,6 +2361,7 @@ class FrequencySeperationTab(QWidget):
         if isinstance(self.doc, ImageDocument):
             try:
                 self.doc.apply_edit(blended, metadata=md, step_name=step_name)
+                self.action_bar.applied()
             except Exception as e:
                 QMessageBox.critical(self, self.tr("Apply Failed"), self.tr("Could not apply to document:\n{0}").format(e))
             return
@@ -2369,7 +2376,8 @@ class FrequencySeperationTab(QWidget):
             return
         blended, md = result
         self._fs_detail(md, "new view 'Combined'")
-        self._push_array(blended, "Combined")
+        if self._push_array(blended, "Combined"):
+            self.action_bar.applied()
 
     # --------------- event filter (wheel + drag pan + sync) ---------------
     def eventFilter(self, obj, ev):

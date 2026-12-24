@@ -1315,8 +1315,9 @@ class PerfectPalettePicker(QWidget):
         right_host = QWidget(self); right_host.setLayout(right)
         root.addWidget(right_host, 1)
 
-        ActionBar.dock(self, apply=self.btn_push, preview=self.btn_create, reset=self.btn_reset,
-                       help=self.btn_doc_help, grip=ShortcutGrip("ppp", self), left=(self.btn_clear,))
+        self.action_bar = ActionBar.dock(self, apply=self.btn_push, preview=self.btn_create, reset=self.btn_reset,
+                                         help=self.btn_doc_help, grip=ShortcutGrip("ppp", self), left=(self.btn_clear,),
+                                         settings=self._picked_state)
         self.chk_linear.stateChanged.connect(lambda *_: self._save_ui_state())
         self.setLayout(root)
         self.setMinimumSize(left_host.width() + 480, 560)
@@ -2340,6 +2341,11 @@ class PerfectPalettePicker(QWidget):
 
         return getattr(mw, "docman", None) or getattr(mw, "doc_manager", None)
 
+    def _picked_state(self) -> list:
+        """The palette and the loaded channels, to notice ones that were not pushed."""
+        return [self.current_palette] + [None if c is None else id(c) for c in (
+            self.ha, self.oiii, self.sii, self.osc1, self.osc2)]
+
     def _push_final(self):
         if self._busy():
             # A palette build or an earlier push is still running: push after it (queued).
@@ -2494,6 +2500,7 @@ class PerfectPalettePicker(QWidget):
             # _spawn_subwindow_for hook here.
             if output_img is self.final:
                 self._final_shared = True
+            self.action_bar.applied()
             if olin_on:
                 self.status.setText(self.tr("Opened final palette (linear) in a new view."))
             else:

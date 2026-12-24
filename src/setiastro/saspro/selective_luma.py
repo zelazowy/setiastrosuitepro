@@ -2,6 +2,7 @@
 from __future__ import annotations
 from setiastro.saspro.common_tr import Buttons
 from setiastro.saspro.widgets.action_bar import ActionBar
+from setiastro.saspro.widgets.unapplied import control_values
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, preview_ratio
 import numpy as np
 
@@ -1031,9 +1032,11 @@ class SelectiveLuminanceCorrection(QDialog):
         region_row.addWidget(self.btn_clear_region)
         right.addLayout(region_row)
 
-        ActionBar.dock(self, apply=self.btn_apply, reset=self.btn_reset, help=self.btn_doc_help,
-                       grip=ShortcutGrip("selective_lum", self), left=(self.btn_export_mask,),
-                       right=(self.btn_push,))
+        self.action_bar = ActionBar.dock(self, apply=self.btn_apply, reset=self.btn_reset, help=self.btn_doc_help,
+                                         grip=ShortcutGrip("selective_lum", self), left=(self.btn_export_mask,),
+                                         right=(self.btn_push,),
+                                         settings=lambda: control_values(
+                                             self, exclude=(self.cb_small_preview, self.cb_live, self.cb_show_mask)))
         # Splitter stretch
         self.splitter.setStretchFactor(0, 0)
         self.splitter.setStretchFactor(1, 1)
@@ -1777,6 +1780,7 @@ class SelectiveLuminanceCorrection(QDialog):
         self.img = np.clip(result.astype(np.float32), 0.0, 1.0)
         self._last_base = None
         self._reset_adjustments_only()
+        self.action_bar.applied()
 
     def _apply_as_new_doc(self):
         try:
@@ -1799,6 +1803,7 @@ class SelectiveLuminanceCorrection(QDialog):
         self.img = np.clip(result.astype(np.float32), 0.0, 1.0)
         self._last_base = None
         self._reset_adjustments_only()
+        self.action_bar.applied()
 
     def _export_mask_doc(self):
         if self.docman is None:

@@ -27,6 +27,7 @@ from PyQt6.QtWidgets import (
 )
 
 # Import centralized widgets
+from setiastro.saspro.common_tr import Buttons
 from setiastro.saspro.widgets.action_bar import ActionBar
 from setiastro.saspro.widgets.graphics_views import ZoomableGraphicsView
 from setiastro.saspro.widgets.image_utils import extract_mask_resized as _get_active_mask_resized
@@ -259,8 +260,9 @@ class CLAHEDialogPro(QDialog):
         self.splitter.setCollapsible(0, True)
         self.splitter.setCollapsible(1, False)
 
-        ActionBar.dock(self, apply=self.btn_apply, cancel=self.btn_close, reset=self.btn_reset,
-                       help=self.btn_help, grip=self.preset_drag_handle)
+        self.action_bar = ActionBar.dock(self, apply=self.btn_apply, cancel=self.btn_close, reset=self.btn_reset,
+                                         help=self.btn_help, grip=self.preset_drag_handle,
+                                         settings=self.get_preset)
 
         self._timer = QTimer(self); self._timer.setSingleShot(True)
         self._timer.timeout.connect(self._update_preview)
@@ -383,7 +385,7 @@ class CLAHEDialogPro(QDialog):
 
         self.btn_apply = QPushButton(self.tr("Apply"));  self.btn_apply.clicked.connect(self._apply)
         self.btn_reset = QPushButton(self.tr("Reset"));  self.btn_reset.clicked.connect(self._reset)
-        self.btn_close = QPushButton(self.tr("Cancel")); self.btn_close.clicked.connect(self.reject)
+        self.btn_close = QPushButton(Buttons.close()); self.btn_close.clicked.connect(self.close)
         self.btn_apply.setToolTip(self.tr(
             "Applies CLAHE to the image (only the masked area if it has an active mask). "
             "The window stays open and switches to the active image, ready for another run."))
@@ -1157,6 +1159,7 @@ class CLAHEDialogPro(QDialog):
             # ─────────────────────────────────────────────────────────────
 
             # Dialog stays open so user can apply to other images
+            self.action_bar.applied()
             self._refresh_document_from_active()
             try: self.view.setFocus()
             except Exception: pass
