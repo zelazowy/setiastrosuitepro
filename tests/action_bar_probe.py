@@ -152,6 +152,13 @@ if bar is not None:
                      "clipped": [w.text() for w in items if not w.isHidden() and isinstance(w, QPushButton)
                                  and w.width() < w.minimumSizeHint().width()],
                      "items": [[type(w).__name__, w.text() if hasattr(w, "text") else "", rect(w)] for w in items if not w.isHidden()]}
+guard = getattr(bar, "unapplied", None)
+if os.environ.get("SAS_CLOSE_TEST") and guard is not None:
+    from close_probe import check  # noqa: E402
+    result["close"] = check(app, tool, win, bar, guard)
+    print(json.dumps(result))
+    sys.stdout.flush()
+    os._exit(0)
 if hasattr(tool, "_set_running") and hasattr(tool, "run_btn"):
     tool._set_running(True)              # a run must not be joined by a second one from the grip
     result["live_in_run"] = [type(w).__name__ + ":" + (w.text() if hasattr(w, "text") else "")
