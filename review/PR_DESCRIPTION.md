@@ -2,11 +2,12 @@
 
 Each tool had its own place and order for Apply, Preview, Reset and Close: top bar, controls column, under the preview, several rows. Now every image tool has one bar along the bottom of its window, below any scrolling settings, in the same order on every OS:
 
-`[preset grip] [?] [Reset] [other] … [other] [Cancel / Close] [Preview] [Apply]`
+`[preset grip] [?] [Reset] [Undo] … [other ways to apply] [Cancel / Close] [Preview] [Apply]`
 
 Apply (or Run, Calibrate, …) is always in the bottom-right corner and is the only button filled with the theme's selection colour, so Cancel is not clicked by accident.
 
 - New `widgets/action_bar.py`: a tool makes its own buttons and calls `ActionBar.dock(self, apply=…, preview=…, cancel=…, reset=…, help=…, grip=…)`. 62 tools use it.
+- The bar holds only controls of the window. Buttons that belong to the tool moved next to what they act on, in 17 tools: Export Mask to the mask settings, Clear Inputs under the inputs, Find Background, Clear Box and Autostretch beside the zoom buttons (`PreviewZoomBar.add_tools`). Crop needed 1323 px in Ukrainian and now opens at 1100 px in every language checked.
 - Labels come from the existing `common_tr.Buttons`. The main button is Apply where it said OK, Push, Accept or Affix Inserts; tools that do long jobs keep Run, Start, Execute and so on. The button that stops a running job says Stop.
 - Cancel means that Apply closes the window as well. Where the window stays open after Apply (20 tools: Curves, GHS, Levels, CLAHE, Selective Color, …) the button says Close, and closing (button, title bar or Esc) asks first when something was changed since the last Apply. No question when nothing changed. `widgets/unapplied.py`; a tool passes `settings=` and calls `applied()`.
 - Enter in a number field no longer applies a tool. Space still presses the focused button. OK / Cancel dialogs keep Enter.

@@ -15,6 +15,12 @@ from tools import TOOLS
 ROOT = Path(__file__).resolve().parents[1]
 PROBE = Path(__file__).with_name("action_bar_probe.py")
 LEAVE = {"Cancel", "Close"}
+# Beside the main action and Preview, a bar holds only these: controls of the window or the edit, and other ways to
+# apply or save the result. A tool's own buttons (masks, inputs, view options) belong next to what they act on.
+CONTROLS = LEAVE | {"", "Reset", "Undo", "Redo", "Undo Apply", "Stop"}
+RESULT = {"Apply as New", "Apply as New Document", "Apply to View Bundle…", "Batch Crop (all open)", "Batch…",
+          "Combine → New", "Create New View", "New View", "Push as New View", "Save FITS…", "💾 Save Image",
+          "Send to New Document"}
 
 
 def test_every_docked_tool_is_listed():
@@ -39,6 +45,9 @@ def test_bar(module, cls):
     assert height - (y + h) <= 16 and x <= 16 and width - (x + w) <= 16, "the bar spans the bottom"
     labels = [t for _, t, _ in bar["items"]]
     assert labels[-1] == bar["primary"], "the main action is last"
+    steps = labels[labels.index((LEAVE & set(labels)).pop()) + 1:]     # Preview and the like
+    extra = set(labels) - CONTROLS - RESULT - {bar["primary"], *steps}
+    assert not extra, "only controls are in the bar"
     px, py, pw, ph = bar["primary_rect"]
     assert width - (px + pw) <= 18 and height - (py + ph) <= 18, "the main action is in the corner"
     assert LEAVE & set(labels), "the window can be left from the bar"
