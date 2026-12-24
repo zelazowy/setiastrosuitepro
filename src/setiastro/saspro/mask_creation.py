@@ -2,6 +2,7 @@
 from __future__ import annotations
 from setiastro.saspro.common_tr import Buttons
 from setiastro.saspro.widgets.action_bar import ActionBar
+from setiastro.saspro.widgets.window_size import open_large
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 import uuid
 import numpy as np
@@ -1762,7 +1763,7 @@ class MaskCreationDialog(QDialog):
         self._left_scroll.setFixedWidth(
             col_w + self._left_scroll.verticalScrollBar().sizeHint().width() + 8)
 
-        self.resize(1320, 780)
+        open_large(self)
 
         self.zoom_bar = PreviewZoomBar.under(
             self,

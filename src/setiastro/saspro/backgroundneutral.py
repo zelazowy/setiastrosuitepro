@@ -14,6 +14,7 @@ from setiastro.saspro.imageops.stretch import stretch_color_image
 # Shared utilities
 from setiastro.saspro.common_tr import Buttons
 from setiastro.saspro.widgets.action_bar import ActionBar
+from setiastro.saspro.widgets.window_size import open_large
 from setiastro.saspro.widgets.image_utils import extract_mask_from_document as _active_mask_array_from_doc
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
 from setiastro.saspro.widgets.image_utils import run_row_blocks, rgb_mean_f32
@@ -84,7 +85,7 @@ class BackgroundNeutralizationDialog(QDialog):
         if icon:
             self.setWindowIcon(icon)
         self.setWindowTitle(self.tr("Background Neutralization"))
-        self.resize(900, 600)
+        open_large(self)
 
         self.setWindowFlag(Qt.WindowType.Window, True)
         import platform

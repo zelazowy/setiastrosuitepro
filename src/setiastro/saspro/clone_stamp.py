@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from setiastro.saspro.common_tr import Buttons
 from setiastro.saspro.widgets.action_bar import ActionBar
+from setiastro.saspro.widgets.window_size import open_large
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 import numpy as np
 from typing import Optional, Tuple
@@ -415,6 +416,7 @@ class CloneStampDialogPro(QDialog):
         ActionBar.dock(self, apply=self.btn_apply, cancel=self.btn_close, reset=self.btn_reset,
                        help=self.btn_help, grip=ShortcutGrip("clone_stamp", self),
                        left=(self.btn_undo, self.btn_redo))
+        open_large(self)
 
         self.view.setMouseTracking(True)
         self.view.viewport().installEventFilter(self)

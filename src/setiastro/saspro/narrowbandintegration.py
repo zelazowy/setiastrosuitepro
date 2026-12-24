@@ -3,6 +3,7 @@
 from __future__ import annotations
 from setiastro.saspro.common_tr import Buttons
 from setiastro.saspro.widgets.action_bar import ActionBar
+from setiastro.saspro.widgets.window_size import open_large
 from setiastro.saspro.widgets.unapplied import control_values
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, preview_ratio
 import numpy as np
@@ -13,7 +14,7 @@ except Exception:
     cv2 = None
 
 from PyQt6.QtCore import Qt, QTimer, QSettings, pyqtSignal
-from PyQt6.QtGui import QImage, QPixmap, QIcon, QGuiApplication
+from PyQt6.QtGui import QImage, QPixmap, QIcon
 from PyQt6.QtWidgets import (
     QDialog, QWidget, QLabel, QPushButton, QComboBox, QGroupBox,
     QVBoxLayout, QHBoxLayout, QMessageBox, QDoubleSpinBox,
@@ -985,14 +986,7 @@ class NarrowbandIntegrationDialog(QDialog):
         self.splitter.setSizes([420, 900])
 
         self.setSizeGripEnabled(True)
-        try:
-            g = QGuiApplication.primaryScreen().availableGeometry()
-            max_h = int(g.height() * 0.92)
-            self.resize(1100, min(720, max_h))
-            # No setMaximumHeight: Windows greys out Maximize on any window
-            # with a maximum size. max_h only sets how tall it opens.
-        except Exception:
-            self.resize(1100, 720)
+        open_large(self)
 
         def ratio():
             return preview_ratio(

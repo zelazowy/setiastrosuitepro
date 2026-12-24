@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from setiastro.saspro.common_tr import Buttons
 from setiastro.saspro.widgets.action_bar import ActionBar
+from setiastro.saspro.widgets.window_size import open_large
 from setiastro.saspro.widgets.unapplied import control_values
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 import os
@@ -326,6 +327,7 @@ class NarrowbandNormalization(QWidget):
                                          help=self.btn_doc_help, grip=ShortcutGrip("narrowband_normalization", self),
                                          right=(self.btn_push,),
                                          settings=self._settings_state)
+        open_large(self)
         self.setMinimumSize(1080, 720)
 
         # Initial state

@@ -2,6 +2,7 @@
 from __future__ import annotations
 from setiastro.saspro.common_tr import Buttons
 from setiastro.saspro.widgets.action_bar import ActionBar
+from setiastro.saspro.widgets.window_size import open_large
 from setiastro.saspro.widgets.unapplied import control_values
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 import os
@@ -1097,6 +1098,7 @@ class FrequencySeperationTab(QWidget):
                                          settings=lambda: (
                                              control_values(self, exclude=(self.cb_use_gpu, self.cb_preview_combined)),
                                              len(self._hf_history)))
+        open_large(self)
 
         # A view dragged by its ⧉ tab: onto Load Source Image or the name above
         # it, it becomes the source; onto Load LF/HF (View) or that preview, it

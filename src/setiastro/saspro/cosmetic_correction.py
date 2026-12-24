@@ -44,6 +44,7 @@ def _tr(text: str) -> str:
 # ---------- shared helpers ----------
 from setiastro.saspro.common_tr import Buttons
 from setiastro.saspro.widgets.action_bar import ActionBar
+from setiastro.saspro.widgets.window_size import open_large
 from setiastro.saspro.widgets.image_utils import (
     to_float01 as _to_float01,
     extract_mask_from_document as _active_mask_array_from_doc,
@@ -1347,7 +1348,7 @@ class CosmeticCorrectionDialog(QDialog):
             lambda _=None: self._sync_gate_enabled())
         self._sync_gate_enabled()
 
-        self.resize(1050, 700)
+        open_large(self)
 
     def _reset_to_factory(self):
         """Detection settings back to their factory defaults. Each control

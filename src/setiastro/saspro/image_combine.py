@@ -2,6 +2,7 @@
 from __future__ import annotations
 from setiastro.saspro.common_tr import Buttons
 from setiastro.saspro.widgets.action_bar import ActionBar
+from setiastro.saspro.widgets.window_size import open_large
 from setiastro.saspro.widgets.unapplied import control_values
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
 import numpy as np
@@ -488,6 +489,7 @@ class ImageCombineDialog(QDialog):
                                          help=self.btn_help, grip=ShortcutGrip("image_combine", self),
                                          settings=lambda: control_values(
                                              self, exclude=(self.cbA, self.cbB, self.chkOverlay, self.slOverlay)))
+        open_large(self)
 
         # hooks
         for w in (self.cbA, self.cbB, self.cbMode):

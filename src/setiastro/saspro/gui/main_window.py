@@ -3351,7 +3351,6 @@ class AstroSuiteProMainWindow(
             dlg.setWindowIcon(QIcon(statstretch_path))
         except Exception:
             pass
-        dlg.resize(900, 600)
         dlg.show()
 
 
@@ -3367,7 +3366,6 @@ class AstroSuiteProMainWindow(
             dlg.setWindowIcon(QIcon(starstretch_path))
         except Exception:
             pass
-        dlg.resize(1000, 650)
         dlg.show()
         self._log("Functions: opened Star Stretch.")
 
@@ -3385,7 +3383,6 @@ class AstroSuiteProMainWindow(
             dlg.setWindowIcon(QIcon(histogram_transform_path))
         except Exception:
             pass
-        dlg.resize(1100, 720)
         dlg.show()
         self._log("Functions: opened Histogram Transform.")
 
@@ -3402,7 +3399,6 @@ class AstroSuiteProMainWindow(
             dlg.setWindowIcon(QIcon(curves_path))
         except Exception:
             pass        
-        dlg.resize(1000, 650)
         dlg.show()   # non-modal; you can open one per subwindow
 
     def _open_hyperbolic(self):
@@ -3417,7 +3413,6 @@ class AstroSuiteProMainWindow(
             dlg.setWindowIcon(QIcon(uhs_path))
         except Exception:
             pass        
-        dlg.resize(1000, 650)
         dlg.show()
 
     def _open_satchroma_tool(self):
@@ -3518,7 +3513,6 @@ class AstroSuiteProMainWindow(
             dlg.setWindowIcon(QIcon(abeicon_path))
         except Exception:
             pass  
-        dlg.resize(980, 620)
         dlg.show()
 
     def _open_srgc_tool(self):
@@ -3562,7 +3556,6 @@ class AstroSuiteProMainWindow(
         except Exception as e:
             QMessageBox.warning(self, self.tr("Background Neutralization"), self.tr("Failed to open dialog:\n{0}").format(e))
             return
-        dlg.resize(900, 600)
         dlg.show()
 
     def _apply_background_neutral_preset_to_doc(self, doc, preset: dict):
@@ -4501,7 +4494,6 @@ class AstroSuiteProMainWindow(
             dlg.setWindowIcon(QIcon(blastericon_path))
         except Exception:
             pass
-        dlg.resize(900, 650)
         dlg.show()
 
     def _open_banding_blaster(self, preset: dict | None = None):
@@ -4526,7 +4518,6 @@ class AstroSuiteProMainWindow(
             dlg.setWindowIcon(QIcon(clonestampicon_path))
         except Exception:
             pass
-        dlg.resize(900, 650)
         dlg.show()
 
 
@@ -4559,7 +4550,6 @@ class AstroSuiteProMainWindow(
             pass
         # ----------------------------------------
 
-        dlg.resize(980, 700)
         dlg.show()
 
 
@@ -4593,7 +4583,6 @@ class AstroSuiteProMainWindow(
             dlg.setWindowIcon(QIcon(dse_icon_path))
         except Exception:
             pass
-        dlg.resize(900, 650)
         dlg.show()
 
     def _open_fx_tool(self):
@@ -4630,7 +4619,6 @@ class AstroSuiteProMainWindow(
         try:
             from setiastro.saspro.clahe import CLAHEDialogPro
             dlg = CLAHEDialogPro(self, doc, icon=QIcon(clahe_path))
-            dlg.resize(900, 650)
             dlg.show()
         except Exception as e:
             QMessageBox.warning(self, "CLAHE", self.tr("Failed to open dialog:\n{0}").format(e))
@@ -4699,7 +4687,6 @@ class AstroSuiteProMainWindow(
             return
         from setiastro.saspro.morphology import MorphologyDialogPro
         dlg = MorphologyDialogPro(self, doc, icon=QIcon(morpho_path), initial=preset or {})
-        dlg.resize(900, 600)
         dlg.show()
 
     def _open_morphology_with_preset(self, preset: dict | None):
@@ -4741,7 +4728,6 @@ class AstroSuiteProMainWindow(
             return
         from setiastro.saspro.pixelmath import PixelMathDialogPro
         dlg = PixelMathDialogPro(self, doc, icon=QIcon(pixelmath_path))
-        dlg.resize(820, 560)
         dlg.show()
 
     def _open_signature_insert(self):
@@ -5353,7 +5339,6 @@ class AstroSuiteProMainWindow(
             w.setWindowIcon(QIcon(imagecombine_path))
         except Exception:
             pass        
-        w.resize(900, 650)
         w.show()                       # <- modeless; no exec(), no result_preset()
 
     def _open_hdr_composition(self, preset: dict | None = None):
@@ -8898,7 +8883,6 @@ class AstroSuiteProMainWindow(
             except Exception as e:
                 import logging
                 logging.debug(f"Exception suppressed: {type(e).__name__}: {e}")
-            dlg.resize(900, 650)
             dlg.show()
             return
 
@@ -9840,7 +9824,6 @@ class AstroSuiteProMainWindow(
         except Exception:
             pass
 
-        dlg.resize(900, 600)
         dlg.show()
 
 
@@ -9898,7 +9881,6 @@ class AstroSuiteProMainWindow(
                 import logging
                 logging.debug(f"Exception suppressed: {type(e).__name__}: {e}")
 
-        dlg.resize(1000, 650)
         dlg.show()
         if hasattr(self, "_log"):
             self._log("Star Stretch: opened dialog with preset.")

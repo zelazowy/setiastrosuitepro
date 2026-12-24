@@ -14,6 +14,7 @@ from .doc_manager import ImageDocument
 from setiastro.saspro.widgets.factory_reset import make_reset_button
 from setiastro.saspro.common_tr import Buttons
 from setiastro.saspro.widgets.action_bar import ActionBar
+from setiastro.saspro.widgets.window_size import open_large
 from setiastro.saspro.widgets.hold_preview import HoldPreview, compare_hint
 # use your existing stretch code
 from setiastro.saspro.imageops.stretch import (
@@ -605,6 +606,7 @@ class StatisticalStretchDialog(QDialog):
 
         ActionBar.dock(self, apply=self.btn_apply, preview=self.btn_preview, cancel=self.btn_close,
                        reset=self.btn_reset, help=self.btn_help, grip=self.preset_drag_handle)
+        open_large(self)
 
         # ──────────────────────────────────────────────────────────────────
         # Wiring
@@ -1889,7 +1891,6 @@ def open_stat_stretch_with_preset(main_window, preset: dict | None = None):
         dlg.setWindowIcon(QIcon(statstretch_path))
     except Exception:
         pass
-    dlg.resize(980, 620)
     try:
         dlg.seed_from_preset(preset or {})
     except Exception:

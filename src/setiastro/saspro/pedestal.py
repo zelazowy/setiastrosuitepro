@@ -2,6 +2,7 @@
 from __future__ import annotations
 from setiastro.saspro.common_tr import Buttons
 from setiastro.saspro.widgets.action_bar import ActionBar
+from setiastro.saspro.widgets.window_size import open_large
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, preview_ratio, zoom_step
 import os
 import numpy as np
@@ -362,6 +363,7 @@ class RemovePedestalDialog(QDialog):
 
         ActionBar.dock(self, apply=self.btn_apply, preview=self.btn_preview, reset=self.btn_reset,
                        help=self.btn_help, grip=self.preset_drag_handle)
+        open_large(self)
 
         # signals
         self.btn_preview.clicked.connect(self._start_preview_job)

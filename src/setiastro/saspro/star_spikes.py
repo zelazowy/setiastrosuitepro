@@ -2,6 +2,7 @@
 from __future__ import annotations
 from setiastro.saspro.common_tr import Buttons
 from setiastro.saspro.widgets.action_bar import ActionBar
+from setiastro.saspro.widgets.window_size import open_large
 from setiastro.saspro.widgets.unapplied import control_values
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 import numpy as np
@@ -338,6 +339,7 @@ class StarSpikesDialogPro(QDialog):
         self.action_bar = ActionBar.dock(self, apply=self.btn_apply, preview=self.btn_run, reset=self.btn_reset,
                                          help=make_help_button("star_spikes", self), grip=ShortcutGrip("star_spikes", self),
                                          settings=lambda: (control_values(self), id(self.final_image)))
+        open_large(self)
 
         # init pupil visibility
         self._toggle_pupil(False)

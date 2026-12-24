@@ -18,6 +18,7 @@ import numpy as np
 
 from setiastro.saspro.common_tr import Buttons
 from setiastro.saspro.widgets.action_bar import ActionBar, make_primary
+from setiastro.saspro.widgets.window_size import open_large
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
 
 # ---------------------------------------------------------------------------
@@ -1352,6 +1353,7 @@ class ABEDialog(QDialog):
         ActionBar.dock(self, apply=self.btn_apply, preview=self.btn_preview, cancel=self.btn_close,
                        reset=self.btn_reset,
                        help=self.btn_help, grip=self.preset_drag_handle)
+        open_large(self)
 
         self._load_settings()
         # the toolbar was built before the settings load: show the real state

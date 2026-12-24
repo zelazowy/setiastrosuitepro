@@ -2,6 +2,7 @@
 from __future__ import annotations
 from setiastro.saspro.common_tr import Buttons
 from setiastro.saspro.widgets.action_bar import ActionBar
+from setiastro.saspro.widgets.window_size import open_large
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 from setiastro.saspro.widgets.preview_gestures import is_image_zoom_wheel
 import math
@@ -821,7 +822,7 @@ class SignatureInsertDialogPro(QDialog):
         
         self._update_base_image()
         self._tech_init_catalog()
-        self.resize(1000, 680)
+        open_large(self)
 
     # -------- UI ----------
     def _build_ui(self):

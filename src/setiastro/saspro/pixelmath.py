@@ -2,6 +2,7 @@
 from __future__ import annotations
 from setiastro.saspro.common_tr import Buttons
 from setiastro.saspro.widgets.action_bar import ActionBar
+from setiastro.saspro.widgets.window_size import open_large
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
 from setiastro.saspro.widgets.preview_gestures import is_image_zoom_wheel
 import os
@@ -1548,7 +1549,7 @@ class PixelMathDialogPro(QDialog):
         QTimer.singleShot(0, lambda: self._mode(self.rb_single.isChecked()))
 
         # A little wider to favor the preview
-        self.resize(940, 700)
+        open_large(self)
         QTimer.singleShot(0, lambda: self._splitter.setSizes([320, max(620, self.width() - 320)]))
 
         self.zoom_bar = PreviewZoomBar.under(

@@ -16,6 +16,7 @@
 # this program. If not, see <https://www.gnu.org/licenses/>.
 
 from setiastro.saspro.widgets.action_bar import ActionBar
+from setiastro.saspro.widgets.window_size import open_large
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, preview_ratio
 from PyQt6.QtCore import (Qt, QEvent, QPointF, QTimer, QSettings, QByteArray,
                           QSize, pyqtSignal)
@@ -869,6 +870,7 @@ class GhsDialogPro(QDialog):
         self.action_bar = ActionBar.dock(self, apply=self.btn_apply, reset=self.btn_reset, help=self.btn_help,
                                          grip=self.preset_drag_handle,
                                          settings=self._ghs_params)
+        open_large(self)
 
         # ---------- wiring ----------
         self._suppress_editor_preview = False
