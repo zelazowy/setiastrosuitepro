@@ -50,6 +50,8 @@ nbextract NBExtractDialog
 nbtorgb_stars NBtoRGBStars
 debayer DebayerDialog
 plate_solver PlateSolverDialog
+star_alignment StellarAlignmentDialog
+batch_renamer BatchRenamerDialog
 star_spikes StarSpikesDialogPro
 star_stretch StarStretchDialog
 stat_stretch StatisticalStretchDialog

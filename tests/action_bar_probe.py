@@ -73,6 +73,7 @@ BUILDERS = {
     "NBExtractDialog": lambda m: m.NBExtractDialog(dm, _sasp(), main),
     "PlateSolverDialog": lambda m: m.PlateSolverDialog(main.settings, main),
     "DebayerDialog": lambda m: m.DebayerDialog(main, dm, ImageDocument(img[..., 0])),
+    "StellarAlignmentDialog": lambda m: m.StellarAlignmentDialog(main, main.settings, dm, lambda: [doc]),
     "AstroSpikeWindow": lambda m: m.AstroSpikeWindow(
         img8, img, SimpleNamespace(log=print, get_image=lambda: img)),
     "CometCentroidPreview": lambda m: m.CometCentroidPreview([tif], {tif: (400.0, 250.0)}, main),
@@ -145,7 +146,12 @@ if bar is not None:
                      "primary": bar.primary.text(), "primary_rect": rect(bar.primary),
                      "clipped": [w.text() for w in items if not w.isHidden() and isinstance(w, QPushButton)
                                  and w.width() < w.minimumSizeHint().width()],
-                     "items": [[type(w).__name__, w.text(), rect(w)] for w in items if not w.isHidden()]}
+                     "items": [[type(w).__name__, w.text() if hasattr(w, "text") else "", rect(w)] for w in items if not w.isHidden()]}
+if hasattr(tool, "_set_running") and hasattr(tool, "run_btn"):
+    tool._set_running(True)              # a run must not be joined by a second one from the grip
+    result["live_in_run"] = [type(w).__name__ + ":" + (w.text() if hasattr(w, "text") else "")
+                             for w in items if w.isEnabled()]
+    tool._set_running(False)
 if len(sys.argv) > 3:
     win.grab().save(sys.argv[3])
 print(json.dumps(result), flush=True)

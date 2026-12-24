@@ -48,3 +48,4 @@ def test_bar(module, cls):
     assert all(a[0] + a[2] <= b[0] for a, b in zip(right, right[1:])), "buttons do not overlap"
     assert not bar["clipped"], "every label fits its button"
     assert got["auto_default"] == [], "Enter presses nothing"
+    assert not got.get("live_in_run"), "the bar is locked during a run"
