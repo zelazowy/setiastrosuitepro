@@ -37,7 +37,8 @@ out = {"module": module, "cls": cls_name, "size": [win.width(), win.height()],
        "previews": [[v.width(), v.height()] for v in views]}
 if len(sys.argv) > 3:
     win.grab().save(sys.argv[3])
-if views and "restoreGeometry" in Path(mod.__file__).read_text(encoding="utf-8") and tool is win:
+if views and "restoreGeometry" in Path(mod.__file__).read_text(encoding="utf-8") and tool is win \
+        and cls_name != "PaletteAdjustDialog":            # a step of the Palette Picker, which keeps its own size
     win.resize(1250, 850)
     QTest.qWait(50)
     left = [win.width(), win.height()]

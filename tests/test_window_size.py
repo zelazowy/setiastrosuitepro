@@ -12,7 +12,8 @@ from tools import TOOLS
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "src" / "setiastro" / "saspro"
 PROBE = Path(__file__).with_name("window_size_probe.py")
-LARGE = [(m, c) for m, c in TOOLS if "open_large(self)" in (SRC / (m + ".py")).read_text(encoding="utf-8")]
+NO_PREVIEW = {"RGBAlignDialog"}                            # shares its module with the manual window, which has one
+LARGE = [(m, c) for m, c in TOOLS if c not in NO_PREVIEW and "open_large(self)" in (SRC / (m + ".py")).read_text(encoding="utf-8")]
 
 
 def test_openers_leave_the_size_to_the_tool():
