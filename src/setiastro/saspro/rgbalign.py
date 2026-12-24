@@ -817,7 +817,7 @@ class RGBAlignManualDialog(QDialog):
         self.preview.setMinimumSize(420, 320)
         self.preview.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.preview.setStyleSheet("background:#111; border:1px solid #333;")
-        lay.addWidget(self.preview)
+        lay.addWidget(self.preview, 1)
 
         # controls grid
         row = QHBoxLayout()
@@ -896,6 +896,10 @@ class RGBAlignManualDialog(QDialog):
 
     def _on_change(self, *_):
         self._timer.start(60)
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self._on_change()           # draw the preview at its new size
 
     def _reset(self):
         self.red_pad.reset()
