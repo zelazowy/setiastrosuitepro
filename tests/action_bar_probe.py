@@ -101,6 +101,8 @@ BUILDERS = {
 }
 
 mod = importlib.import_module(module)
+if hasattr(mod, "_cc_models_installed"):   # without the AI models Cosmic Clarity closes before it has a layout
+    mod._cc_models_installed = lambda kind="core": (True, "")
 tool, errors = None, []
 if cls_name in BUILDERS:
     attempts = [lambda: BUILDERS[cls_name](mod)]
