@@ -13,3 +13,12 @@ QSettings.setPath(QSettings.Format.IniFormat, QSettings.Scope.UserScope, tempfil
 # One application for the whole run, as in SASpro. Kept only by a fixture it was
 # destroyed after that module's tests, with widgets still alive: a crash.
 _APP = QApplication.instance() or QApplication([])
+
+
+def pytest_unconfigure(config):
+    """Delete the tests' windows while Qt still runs; at interpreter exit the order is arbitrary, and crashes."""
+    from PyQt6 import sip
+    for window in QApplication.topLevelWidgets():
+        if not sip.isdeleted(window) and window.parent() is None:
+            sip.delete(window)
+    QApplication.sendPostedEvents(None, 0)

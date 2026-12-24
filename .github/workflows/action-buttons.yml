@@ -38,12 +38,12 @@ jobs:
       - name: Install application and QA dependencies
         run: python -m pip install -r requirements.txt pytest
       - name: Run action button tests
-        run: python -m pytest -q -rx tests --junitxml=action-buttons.xml
+        run: python -X faulthandler -m pytest -q -rx tests --junitxml=action-buttons.xml
       - name: Repeat at 200% display scaling
         if: success() || failure()
         env:
           QT_SCALE_FACTOR: '2'
-        run: python -m pytest -q -rx tests --junitxml=action-buttons-2x.xml
+        run: python -X faulthandler -m pytest -q -rx tests --junitxml=action-buttons-2x.xml
       - name: Upload QA results
         if: always()
         uses: actions/upload-artifact@v4
