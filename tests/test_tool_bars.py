@@ -17,7 +17,7 @@ PROBE = Path(__file__).with_name("action_bar_probe.py")
 LEAVE = {"Cancel", "Close"}
 # Beside the main action and Preview, a bar holds only these: controls of the window or the edit, and other ways to
 # apply or save the result. A tool's own buttons (masks, inputs, view options) belong next to what they act on.
-CONTROLS = LEAVE | {"", "Reset", "Undo", "Redo", "Undo Apply", "Stop"}
+CONTROLS = LEAVE | {"", "⠿", "Reset", "Undo", "Redo", "Undo Apply", "Stop"}
 RESULT = {"Apply as New", "Apply as New Document", "Apply to View Bundle…", "Batch Crop (all open)", "Batch…",
           "Combine → New", "Create New View", "New View", "Push as New View", "Save FITS…", "💾 Save Image",
           "Send to New Document"}
