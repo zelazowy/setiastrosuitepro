@@ -591,8 +591,8 @@ class RecombineLuminanceDialog(QDialog):
 
         root = QHBoxLayout(self)
 
-        # Preview (left)
-        left = QVBoxLayout()
+        # Preview (right)
+        view_col = QVBoxLayout()
         self.scene = QGraphicsScene(self)
         self.view = _PreviewView(self.scene, self)
         hint = compare_hint(self.tr("Preview of the whole image. Mouse wheel zooms, drag pans; in Split mode, "
@@ -608,11 +608,10 @@ class RecombineLuminanceDialog(QDialog):
         self._cmp = BeforeAfterCompare(self.view, self.scene, [self._pix_base, self._pix_roi],
                                        settings_key=self._COMPARE_KEY, host=self)
         self._cmp.fitRequested.connect(self.view.fit)
-        left.addWidget(self._cmp.toolbar)
+        view_col.addWidget(self._cmp.toolbar)
 
         zrow = QHBoxLayout()
         zrow.setSpacing(4)
-        zrow.addSpacing(12)
         self.cb_autostretch = QCheckBox(self.tr("Auto-stretch preview"))
         self.cb_autostretch.setToolTip(self.tr(
             "Stretch the preview so linear (unstretched) data is visible. Display only: "
@@ -628,13 +627,12 @@ class RecombineLuminanceDialog(QDialog):
         self.lbl_status = QLabel("")
         self.lbl_status.setStyleSheet("color:#9a9a9a;")
         zrow.addWidget(self.lbl_status)
-        left.addLayout(zrow)
-        left.addWidget(self.view, 1)
-        root.addLayout(left, 1)
+        view_col.addLayout(zrow)
+        view_col.addWidget(self.view, 1)
 
         self.view.viewChanged.connect(self._on_view_changed)
 
-        # Settings (right)
+        # Settings (left)
         settings = QWidget()
         lay = QVBoxLayout(settings)
         lay.setContentsMargins(0, 0, 6, 0)
@@ -658,17 +656,17 @@ class RecombineLuminanceDialog(QDialog):
         install_combo_view_drop(self.src_combo, repopulate=self._populate_sources)
 
         lay.addSpacing(8)
-        lbl_prof = QLabel(
-            self.tr("Luminance weighting profile:\n"
-            "Controls how R, G, B are weighted when computing/replacing Y.\n"
+        lbl_prof = QLabel(self.tr("Luminance weighting profile:"))
+        lbl_prof.setToolTip(self.tr(
+            "How R, G and B are weighted when the luminance is computed and replaced. "
             "For sensor data, pick the matching sensor; Rec.709 is a safe default."))
-        lbl_prof.setWordWrap(True)
         lay.addWidget(lbl_prof)
         self.profile_combo = QComboBox()
         self.profile_combo.setSizeAdjustPolicy(
             QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
         self.profile_combo.setMinimumContentsLength(16)
         self._fill_profiles()
+        self.profile_combo.setToolTip(lbl_prof.toolTip())
         lay.addWidget(self.profile_combo)
 
         lay.addSpacing(8)
@@ -726,11 +724,11 @@ class RecombineLuminanceDialog(QDialog):
         self._settings_scroll = _SettingsScroll()
         self._settings_scroll.setWidget(settings)
 
-        right_w = QWidget()
-        right_w.setFixedWidth(380)
-        right = QVBoxLayout(right_w)
-        right.setContentsMargins(0, 0, 0, 0)
-        right.addWidget(self._settings_scroll, 1)
+        settings_w = QWidget()
+        settings_w.setFixedWidth(360)
+        settings_col = QVBoxLayout(settings_w)
+        settings_col.setContentsMargins(0, 0, 0, 0)
+        settings_col.addWidget(self._settings_scroll, 1)
 
         self.btn_apply = QPushButton(self.tr("Apply"))
         self.btn_apply.setToolTip(self.tr(
@@ -759,7 +757,8 @@ class RecombineLuminanceDialog(QDialog):
             self.btn_help = make_help_button("luminance_recombine", self)
         except Exception:
             pass
-        root.addWidget(right_w)
+        root.addWidget(settings_w)
+        root.addLayout(view_col, 1)
 
         ActionBar.dock(self, apply=self.btn_apply, cancel=self.btn_close, reset=self.btn_reset,
                        help=self.btn_help, grip=self.preset_drag_handle)

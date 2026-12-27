@@ -15,7 +15,7 @@ import cv2
 from PyQt6.QtCore import Qt, QSize, QEvent, QTimer, QPoint, pyqtSignal, QSettings, QByteArray, QThread
 from PyQt6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QScrollArea,
-    QFileDialog, QInputDialog, QMessageBox, QGridLayout, QCheckBox, QSizePolicy, QDialog,
+    QFileDialog, QMessageBox, QGridLayout, QCheckBox, QSizePolicy, QDialog,
     QComboBox
 )
 from PyQt6.QtGui import QPixmap, QImage, QIcon, QPainter, QPen, QColor, QFont, QFontMetrics, QCursor
@@ -34,7 +34,7 @@ from setiastro.saspro.widgets.factory_reset import (
 from setiastro.saspro.widgets.guide_hint import point_at
 from setiastro.saspro.widgets.action_prompt import Action, ask_action
 from setiastro.saspro.widgets.theme_colors import soft_text
-from setiastro.saspro.view_drop import install_view_drop
+from setiastro.saspro.widgets.channel_picker import ChannelPicker
 
 
 # ---------------------------------------------------------------------------
@@ -718,7 +718,12 @@ class PaletteAdjustDialog(QDialog):
             self._orig_pixmap = QPixmap.fromImage(_ppp_display_qimage(self.base_rgb))
         self._adj_pixmap = None
 
-        vlayout = QVBoxLayout(self)
+        body = QHBoxLayout(self)
+        settings = QWidget(self)
+        settings.setFixedWidth(320)
+        vlayout = QVBoxLayout(settings)
+        vlayout.setContentsMargins(0, 0, 0, 0)
+        body.addWidget(settings)
 
         # Preview
         self.preview_area = QScrollArea(self); self.preview_area.setWidgetResizable(True)
@@ -733,7 +738,7 @@ class PaletteAdjustDialog(QDialog):
             can_compare=lambda: self._adj_pixmap is not None and self.chk_show_adj.isChecked(),
             surfaces=(self.preview_label,))
         self.preview_area.setToolTip(compare_hint(self.tr("Mouse wheel zooms; left-drag pans.")))
-        vlayout.addWidget(self.preview_area, stretch=1)
+        body.addWidget(self.preview_area, stretch=1)
 
         # Show adjusted vs original palette
         self.chk_show_adj = QCheckBox(self.tr("Show adjustment"), self)
@@ -743,7 +748,6 @@ class PaletteAdjustDialog(QDialog):
             "Unchecked: show the original (unadjusted) palette."
         ))
         self.chk_show_adj.toggled.connect(self._on_show_adjustment_toggled)
-        vlayout.addWidget(self.chk_show_adj)
 
         # Sliders
         for name in ("Ha","OIII","SII"):
@@ -754,13 +758,20 @@ class PaletteAdjustDialog(QDialog):
             ).format(name)
             lbl = QLabel(self.tr("{0} Intensity:").format(name), self)
             lbl.setToolTip(tip)
-            row.addWidget(lbl)
+            vlayout.addWidget(lbl)
             sl = QSlider(Qt.Orientation.Horizontal, self); sl.setRange(0,200); sl.setValue(100)
             sl.setToolTip(tip)
             sl.valueChanged.connect(self._on_slider_change)
             setattr(self, f"_{name.lower()}_slider", sl)
+            value = QLabel("100%", self)
+            value.setMinimumWidth(42)
+            value.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+            sl.valueChanged.connect(lambda v, out=value: out.setText(f"{v}%"))
             row.addWidget(sl)
+            row.addWidget(value)
             vlayout.addLayout(row)
+        vlayout.addWidget(self.chk_show_adj)
+        vlayout.addStretch(1)
 
         # Buttons
         accept  = QPushButton(Buttons.apply(), self); accept.clicked.connect(self._on_accept)
@@ -980,9 +991,8 @@ class PaletteGridWindow(QDialog):
         lay = QVBoxLayout(self)
         lay.setContentsMargins(8, 8, 8, 8)
         hint = QLabel(self.tr(
-            "In the Perfect Palette Picker window, load at least two of Ha, OIII and SII (or one OSC "
-            "image) and click Create Palettes. Then click a thumbnail here to build that palette "
-            "full size in the main preview."), self)
+            "In the Perfect Palette Picker window, choose at least two of Ha, OIII and SII (or one OSC "
+            "image). Then click a thumbnail here to build that palette full size in the main preview."), self)
         hint.setWordWrap(True)
         soft_text(hint)
         lay.addWidget(hint)
@@ -1066,7 +1076,7 @@ class PerfectPalettePicker(QWidget):
         self._build_ui()
         # Factory defaults for Reset, before showEvent restores the saved
         # settings. The gallery toggle is view state, not a setting.
-        self._factory = snapshot_controls(self, exclude=(self.btn_gallery,))
+        self._factory = snapshot_controls(self, exclude=(self.btn_gallery, self.channels))
 
         # Ensure PPP (and its gallery) don't outlive the application.
         from PyQt6.QtWidgets import QApplication
@@ -1083,66 +1093,41 @@ class PerfectPalettePicker(QWidget):
 
         # -------- left controls
         left = QVBoxLayout()
-        left_host = QWidget(self); left_host.setLayout(left); left_host.setFixedWidth(300)
+        left_host = QWidget(self); left_host.setLayout(left); left_host.setFixedWidth(340)
 
-        left.addWidget(QLabel(self.tr("<b>Load channels</b>")))
-
-        # Load buttons + status labels
-        self.btn_ha   = QPushButton(self.tr("Load Ha…"));   self.btn_ha.clicked.connect(lambda: self._load_channel("Ha"))
-        self.btn_oiii = QPushButton(self.tr("Load OIII…")); self.btn_oiii.clicked.connect(lambda: self._load_channel("OIII"))
-        self.btn_sii  = QPushButton(self.tr("Load SII…"));  self.btn_sii.clicked.connect(lambda: self._load_channel("SII"))
-        self.btn_osc1 = QPushButton(self.tr("Load OSC1 (Ha/OIII)…")); self.btn_osc1.clicked.connect(lambda: self._load_channel("OSC1"))
-        self.btn_osc2 = QPushButton(self.tr("Load OSC2 (SII/OIII)…")); self.btn_osc2.clicked.connect(lambda: self._load_channel("OSC2"))
-
-        self.lbl_ha   = QLabel(self.tr("No {0} loaded.").format("Ha"))
-        self.lbl_oiii = QLabel(self.tr("No {0} loaded.").format("OIII"))
-        self.lbl_sii  = QLabel(self.tr("No {0} loaded.").format("SII"))
-        self.lbl_osc1 = QLabel(self.tr("No {0} loaded.").format("OSC1"))
-        self.lbl_osc2 = QLabel(self.tr("No {0} loaded.").format("OSC2"))
-        for lab in (self.lbl_ha, self.lbl_oiii, self.lbl_sii, self.lbl_osc1, self.lbl_osc2):
-            lab.setWordWrap(True); lab.setStyleSheet("color:#888; margin-left:8px;")
-        self.btn_ha.setToolTip(self.tr(
-            "Load the mono Ha (hydrogen-alpha) image, from an open view or a file. "
-            "Any two of Ha, OIII and SII are enough."))
-        self.btn_oiii.setToolTip(self.tr(
-            "Load the mono OIII (oxygen) image, from an open view or a file. "
-            "Any two of Ha, OIII and SII are enough."))
-        self.btn_sii.setToolTip(self.tr(
-            "Load the mono SII (sulfur) image, from an open view or a file. "
-            "Any two of Ha, OIII and SII are enough."))
-        self.btn_osc1.setToolTip(self.tr(
-            "Load a color (OSC) image shot through a Ha/OIII dual-band filter. Red is used as Ha, the "
-            "green-blue average as OIII; a mono Ha or OIII loaded above is averaged in 50/50."))
-        self.btn_osc2.setToolTip(self.tr(
-            "Load a color (OSC) image shot through an SII/OIII dual-band filter. Red is used as SII, the "
-            "green-blue average as OIII; a mono SII or OIII loaded above is averaged in 50/50."))
-
-        for btn, lab in (
-            (self.btn_ha, self.lbl_ha),
-            (self.btn_oiii, self.lbl_oiii),
-            (self.btn_sii, self.lbl_sii),
-            (self.btn_osc1, self.lbl_osc1),
-            (self.btn_osc2, self.lbl_osc2),
-        ):
-            left.addWidget(btn); left.addWidget(lab)
+        left.addWidget(QLabel(self.tr("<b>Channels</b>")))
+        self.channels = ChannelPicker((
+            ("Ha", "Ha:", self.tr(
+                "The mono Ha (hydrogen-alpha) image, open or from a file. "
+                "Any two of Ha, OIII and SII are enough.")),
+            ("OIII", "OIII:", self.tr(
+                "The mono OIII (oxygen) image, open or from a file. "
+                "Any two of Ha, OIII and SII are enough.")),
+            ("SII", "SII:", self.tr(
+                "The mono SII (sulfur) image, open or from a file. "
+                "Any two of Ha, OIII and SII are enough.")),
+            ("OSC1", self.tr("OSC Ha/OIII:"), self.tr(
+                "A color (OSC) image shot through a Ha/OIII dual-band filter. Red is used as Ha, the "
+                "green-blue average as OIII; a mono Ha or OIII chosen above is averaged in 50/50.")),
+            ("OSC2", self.tr("OSC SII/OIII:"), self.tr(
+                "A color (OSC) image shot through an SII/OIII dual-band filter. Red is used as SII, the "
+                "green-blue average as OIII; a mono SII or OIII chosen above is averaged in 50/50.")),
+        ), self._open_images, self.doc_manager, self)
+        self.channels.picked.connect(self._on_image_picked)
+        self.channels.fileWanted.connect(self._on_file_wanted)
+        left.addWidget(self.channels)
+        # The thumbnails follow the channels by themselves
+        self._inputs_timer = QTimer(self)
+        self._inputs_timer.setSingleShot(True)
+        self._inputs_timer.setInterval(0)
+        self._inputs_timer.timeout.connect(self._on_inputs_changed)
         self.btn_clear = QPushButton(self.tr("Clear Loaded Channels"))
         self.btn_clear.setToolTip(self.tr("Unload all channels and clear the thumbnails and preview."))
         self.btn_clear.clicked.connect(self._clear_channels)
         left.addWidget(self.btn_clear)
 
-        # A view's ⧉ tab dropped on a slot's button or label loads it there, as From View does
-        for which, btn, lab in (
-            ("Ha", self.btn_ha, self.lbl_ha),
-            ("OIII", self.btn_oiii, self.lbl_oiii),
-            ("SII", self.btn_sii, self.lbl_sii),
-            ("OSC1", self.btn_osc1, self.lbl_osc1),
-            ("OSC2", self.btn_osc2, self.lbl_osc2),
-        ):
-            for w in (btn, lab):
-                install_view_drop(w, lambda dv, which=which: self._on_view_dropped(which, dv))
-
         # Linear toggle (stretch BEFORE palette build)
-        self.chk_linear = QCheckBox(self.tr("Linear input (apply statistical stretch before build)"))
+        self.chk_linear = QCheckBox(self.tr("Linear input (stretch before the build)"))
         self.chk_linear.setChecked(True)
         self.chk_linear.setToolTip(self.tr(
             "Stretch each loaded channel (target median 0.25) before the palettes are built. Leave on "
@@ -1214,12 +1199,6 @@ class PerfectPalettePicker(QWidget):
 
         # Actions
 
-        self.btn_create = QPushButton(self.tr("Create Palettes"))
-        self.btn_create.setToolTip(self.tr(
-            "Build a thumbnail of every palette in the Palette Gallery window. Then click a thumbnail "
-            "there to see that palette full size here."))
-        self.btn_create.clicked.connect(self._create_palettes)
-
         self.btn_push = QPushButton(self.tr("Push Final to New View"))
         self.btn_push.setToolTip(self.tr(
             "Open the palette shown in the preview as a new image window (through the balancing "
@@ -1237,12 +1216,14 @@ class PerfectPalettePicker(QWidget):
         ))
         self.chk_balance_on_push.toggled.connect(self._on_balance_on_push_toggled)
         left.addWidget(self.chk_balance_on_push)
+        self._buttons_at = left.count()
 
         self.btn_collage = QPushButton(self.tr("Pop Art Collage…"))
         self.btn_collage.setToolTip(self.tr(
             "Put every palette side by side in one borderless grid, each labelled with its name, "
             "sized for a print (8 × 10 in up to 20 × 30 in) or a screen, and open it as a new image."))
         self.btn_collage.clicked.connect(self._open_pop_art_collage)
+        left.addSpacing(12)
         left.addWidget(self.btn_collage)
 
         self.btn_gallery = QPushButton(self.tr("Show Palette Gallery"))
@@ -1318,9 +1299,9 @@ class PerfectPalettePicker(QWidget):
         right_host = QWidget(self); right_host.setLayout(right)
         root.addWidget(right_host, 1)
 
-        self.action_bar = ActionBar.dock(self, apply=self.btn_push, preview=self.btn_create, reset=self.btn_reset,
+        self.action_bar = ActionBar.dock(self, apply=self.btn_push, reset=self.btn_reset,
                                          help=self.btn_doc_help, grip=ShortcutGrip("ppp", self),
-                                         settings=self._picked_state)
+                                         settings=self._picked_state, beside=(left, self._buttons_at))
         open_large(self)
         self.chk_linear.stateChanged.connect(lambda *_: self._save_ui_state())
         self.setLayout(root)
@@ -1362,30 +1343,17 @@ class PerfectPalettePicker(QWidget):
             return name
         return text + " " + self.tr("Click to build it in the main preview.")
 
-    def _first_missing_load_button(self):
-        """The Load button of the first of Ha / OIII / SII still missing when
-        fewer than two are available (OSC inputs count), else None."""
-        have = (
-            (self.ha is not None or self.osc1 is not None, self.btn_ha),
-            (self.oiii is not None or self.osc1 is not None or self.osc2 is not None, self.btn_oiii),
-            (self.sii is not None or self.osc2 is not None, self.btn_sii),
-        )
-        if sum(1 for ok, _ in have if ok) >= 2:
-            return None
-        return next(btn for ok, btn in have if not ok)
-
     def _guide_to_next_step(self):
         """No palette to show or push yet: point at the step that is missing."""
-        btn = self._first_missing_load_button()
-        if btn is not None:
-            point_at(btn, self.tr(
-                "Load at least two of Ha, OIII and SII, or one OSC image: click a Load button, "
-                "then choose From View or From File."))
+        if _ppp_present_count(*self._picked_inputs()) < 2:
+            have = (("Ha", self.ha is not None or self.osc1 is not None),
+                    ("OIII", self.oiii is not None or self.osc1 is not None or self.osc2 is not None),
+                    ("SII", self.sii is not None or self.osc2 is not None))
+            point_at(self.channels.lists[next(name for name, ok in have if not ok)], self.tr(
+                "Choose at least two of Ha, OIII and SII, or one OSC image."))
             return
-        if not self._thumb_base_pm:
-            point_at(self.btn_create, self.tr(
-                "Click Create Palettes, then click a palette thumbnail in the Palette Gallery window."))
-            return
+        if self._thumbs_thread is not None or self._inputs_timer.isActive():
+            return                       # the thumbnails are being made
         if not self.btn_gallery.isChecked():
             self.btn_gallery.setChecked(True)       # shows the gallery
         point_at(self._thumb_buttons[self.PALETTES[0]], self.tr(
@@ -1520,36 +1488,54 @@ class PerfectPalettePicker(QWidget):
         vbar.setValue(max(vbar.minimum(), min(vbar.maximum(), lbl_y - anchor_vp.y())))
 
     # ---------- status helpers ----------
-    def _set_status_label(self, which: str, text: str | None):
-        lab = getattr(self, f"lbl_{which.lower()}")
-        if text:
-            lab.setText(text)
-            lab.setStyleSheet("color:#2a7; font-weight:600; margin-left:8px;")
-        else:
-            lab.setText(self.tr("No {0} loaded.").format(which))
-            lab.setStyleSheet("color:#888; margin-left:8px;")
+    def _open_images(self):
+        return [(title, getattr(sub.widget(), "document", None)) for title, sub in self._list_open_views()]
 
-    # ------------- load by view/file -------------
-    def _load_channel(self, which: str):
-        sources = [self.tr("From View"), self.tr("From File")]
-        src, ok = QInputDialog.getItem(
-            self, self.tr("Load {0}").format(which), self.tr("Source:"), sources, 0, False
-        )
-        if not ok:
+    def _on_image_picked(self, which: str, doc, title: str):
+        """A channel list changed: load that image, or empty the channel."""
+        if getattr(self, "_memory_released", False):
             return
+        if doc is None:
+            self._drop_channel(which)
+            return
+        out = self._read_view(doc, title)
+        if out is not None:
+            self._store_channel(which, out)
 
-        # getItem returns the item's text: match it by position in the list.
-        if src != sources[1]:
-            out = self._load_from_view(which)
-        else:
-            out = self._load_from_file(which)
-        if out is None:
+    def _on_file_wanted(self, which: str):
+        out = self._load_from_file(which)
+        if out is not None:
+            self._store_channel(which, out)
+            self.channels.set_file(which, os.path.basename(out[4]))
+
+    def changeEvent(self, ev):
+        # Back from an image window: its image may have been edited meanwhile
+        super().changeEvent(ev)
+        if (ev.type() == QEvent.Type.ActivationChange and self.isActiveWindow()
+                and not getattr(self, "_memory_released", False)):
+            self.channels.update_edited()
+
+    def _drop_channel(self, which: str):
+        setattr(self, which.lower(), None)
+        self._src_meta.pop(which, None)
+        self._cache_stretch(which)
+        self._inputs_timer.start()
+
+    def _on_inputs_changed(self):
+        """New channels: new thumbnails, and the picked palette built again."""
+        if getattr(self, "_memory_released", False):
             return
-        self._store_channel(which, out)
+        if _ppp_present_count(*self._picked_inputs()) < 2:
+            if self._thumb_base_pm or self.final is not None:
+                self._clear_results()
+            return
+        self._create_palettes()
+        if self._selected_name:
+            self._on_palette_clicked(self._selected_name)
 
     def _store_channel(self, which: str, out):
         """Keep a loaded image as input `which`: the part of a Load after the source
-        was chosen, shared by the Load buttons and a dropped view."""
+        was chosen, shared by the channel lists and files."""
         img, header, bit_depth, is_mono, path, label = out
 
         # NB channels → mono; OSC → RGB
@@ -1569,43 +1555,14 @@ class PerfectPalettePicker(QWidget):
         except Exception:
             hdr = None
         self._src_meta[which] = (hdr, tuple(img.shape[:2]))
-        self._set_status_label(which, label)
         self.status.setText(self.tr("{0} loaded ({1}) shape={2}").format(which, self.tr("mono") if img.ndim==2 else "RGB", img.shape))
 
         # build/clear stretched cache for this input
         self._cache_stretch(which)
+        self._inputs_timer.start()
 
         if self.current_palette is None:
             self.current_palette = "SHO"
-
-    def _load_from_view(self, which):
-        views = self._list_open_views()
-        if not views:
-            choice = ask_action(self, self.tr("No Views"), self.tr(
-                "No images are open, so there is no view to load {0} from.").format(which), [
-                Action("open", self.tr("Open Image…"), "recommended", self.tr(
-                    "Opens File > Open, then lists the open images so you can pick the {0} one."
-                ).format(which)),
-                Action("file", self.tr("Load From File…"), "neutral", self.tr(
-                    "Loads {0} straight from a file instead.").format(which))],
-                icon="info")
-            if choice == "file":
-                return self._load_from_file(which)
-            if choice == "open" and self._open_image_via_main():
-                return self._load_from_view(which)
-            return None
-
-        labels = [lab for lab, _ in views]
-        choice, ok = QInputDialog.getItem(
-            self, self.tr("Select View for {0}").format(which), self.tr("Choose a view (by name):"), labels, 0, False
-        )
-        if not ok or not choice:
-            return None
-
-        sw = dict(views)[choice]
-        vw = sw.widget()
-        doc = getattr(vw, "document", None)
-        return self._read_view(doc, choice)
 
     def _read_view(self, doc, choice):
         """From View's load tuple for a view's document; `choice` is its name in the list."""
@@ -1633,21 +1590,6 @@ class PerfectPalettePicker(QWidget):
         label = self.tr("From File: {0}").format(os.path.basename(path))
         return img, header, bit_depth, is_mono, path, label
 
-    def _on_view_dropped(self, which: str, dv):
-        """A view's ⧉ tab dropped on a slot: load it as picking it under From View would,
-        named as the view list names it."""
-        choice = dv.title
-        for title, sub in self._list_open_views():
-            try:
-                if dv.view is not None and sub.widget() is dv.view:
-                    choice = title
-                    break
-            except Exception:
-                continue
-        out = self._read_view(dv.proxy, choice)
-        if out is not None:
-            self._store_channel(which, out)
-
     def showEvent(self, e):
         super().showEvent(e)
         if self._geom_restored:
@@ -1667,6 +1609,7 @@ class PerfectPalettePicker(QWidget):
                 if want_visible:
                     self._gallery.show()
                     self._gallery.raise_()
+            self.channels.guess()        # open images named Ha, OIII or SII
             # center scrollbars if nothing loaded yet
             if self._base_pm is None:
                 self._center_scrollbars()
@@ -1811,6 +1754,7 @@ class PerfectPalettePicker(QWidget):
         """Rebuild (or clear) stretched cache for all loaded inputs when checkbox toggles."""
         for which in ("Ha","OIII","SII","OSC1","OSC2"):
             self._cache_stretch(which)
+        self._inputs_timer.start()
 
     def _render_thumb(self, name: str):
         base = self._thumb_base_pm.get(name)
@@ -2519,25 +2463,28 @@ class PerfectPalettePicker(QWidget):
         if self._busy():
             self._enqueue(("clear", None))   # after the running palette job, in click order
             return
+        self.ha = self.oiii = self.sii = self.osc1 = self.osc2 = None
+        self._src_meta = {}
+        self._stretched.clear()
+        self._dim_mismatch_accepted = False
+        self.channels.clear()
+        self._clear_results()
+        self.status.setText(self.tr("Cleared all loaded channels."))
+
+    def _clear_results(self):
+        """No thumbnails and no palette: too few channels are left to build one."""
         self._inputs_rev += 1
         self._clear_serial += 1
         self._final_key = None
         self._final_shared = False
         self._base_pm_src = None
-        self.ha = self.oiii = self.sii = self.osc1 = self.osc2 = None
-        self._src_meta = {}
-        self._stretched.clear()
-        self._dim_mismatch_accepted = False
         self.final = None
         self._base_pm = None
         self.preview.clear()
-        for which in ("Ha","OIII","SII","OSC1","OSC2"):
-            self._set_status_label(which, None)
         self._thumb_base_pm.clear()
         self._selected_name = None
         for b in self._thumb_buttons.values():
             b.setIcon(QIcon())
-        self.status.setText(self.tr("Cleared all loaded channels."))
 
     def _as_float01(self, arr):
         a = np.asarray(arr)
@@ -2589,14 +2536,6 @@ class PerfectPalettePicker(QWidget):
                 return tlw
 
         return None
-
-    def _open_image_via_main(self) -> bool:
-        """File > Open in the main window. True once an image view is open."""
-        act = getattr(self._find_main_window(), "act_open", None)
-        if act is None:
-            return False
-        act.trigger()
-        return bool(self._list_open_views())
 
     def _list_open_views(self):
         mw = self._find_main_window()

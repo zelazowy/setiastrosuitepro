@@ -12,7 +12,7 @@ from PyQt6.QtGui import QImage, QPixmap, QIcon
 from PyQt6.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QGroupBox, QFormLayout, QLabel, QPushButton,
     QSlider, QGraphicsScene, QGraphicsPixmapItem, QScrollArea,
-    QMessageBox, QProgressBar
+    QMessageBox, QProgressBar, QFrame, QWidget
 )
 
 # Import centralized widget
@@ -141,7 +141,7 @@ def _rgb_to_qimage(rgb: np.ndarray) -> QImage:
 
 
 def _mask_thumb_qimage(mask: np.ndarray, box_w: int, box_h: int) -> QImage:
-    """The mask window's thumbnail: same pixels MaskDisplayWindow.update_mask shows."""
+    """The thumbnail MaskDisplayWindow shows."""
     m8 = np.empty(mask.shape, dtype=np.uint8)
 
     def _rows(sl):
@@ -283,15 +283,18 @@ class HDRWorker(QObject):
             self.finished.emit(None, None)
 
 # ──────────────────────────────────────────────────────────────────────────────
-# Simple mask window
+# Mask view
 # ──────────────────────────────────────────────────────────────────────────────
 
-class MaskDisplayWindow(QDialog):
+class MaskDisplayWindow(QGroupBox):
+    """The mask, small, under the settings that shape it. (Once a window of its own;
+    its translations are filed under this name.)"""
+
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setWindowTitle(self.tr("HDR Mask (L-based)"))
+        self.setTitle(self.tr("HDR Mask (L-based)"))
         self.lbl = QLabel(alignment=Qt.AlignmentFlag.AlignCenter)
-        self.lbl.setFixedSize(400, 400)  # keep it small
+        self.lbl.setFixedSize(320, 230)
         self.lbl.setToolTip(self.tr(
             "Where WaveScale HDR acts: white = full effect, black = untouched. It follows Mask Gamma "
             "and the image's active mask. Display only."))
@@ -410,6 +413,7 @@ class WaveScaleHDRDialogPro(QDialog):
         # optional: keep your scroll area wrapper
         self.scroll = QScrollArea(self)
         self.scroll.setWidgetResizable(True)
+        self.scroll.setFrameShape(QFrame.Shape.NoFrame)
         self.scroll.setWidget(self.view)
 
         # controls (add zoom row)
@@ -482,7 +486,7 @@ class WaveScaleHDRDialogPro(QDialog):
             "Amount (0-100%)\n\n"
             "Blends the finished result with the original image. 100% is the "
             "full effect, 0% leaves the image unchanged.\n\n"
-            "Changing it after a Preview re-blends the preview without "
+            "Changing it re-blends the preview without "
             "recomputing. Default: 100%."
         )
         self.s_amount.setToolTip(_tip_amount)
@@ -509,38 +513,37 @@ class WaveScaleHDRDialogPro(QDialog):
         self.lbl_gamma_val.setText(f"{self.s_gamma.value() / 100.0:.2f}")
         self.lbl_amount_val.setText(f"{int(self.s_amount.value())}%")
 
-        row = QHBoxLayout()
-        self.btn_preview = QPushButton(self.tr("Preview"))
         self.btn_toggle  = QPushButton(self.tr("Show Original")); self.btn_toggle.setCheckable(True)
-        self.btn_preview.setToolTip(self.tr(
-            "Run WaveScale HDR on the whole image in the background and show the result above. "
-            "Apply becomes available once a preview exists."))
         self.btn_toggle.setToolTip(self.tr("Switch the view between the original and the preview."))
-        row.addWidget(self.btn_toggle)
-        form.addRow(row)
 
-        #sasprogress group (unchanged)
-        self.prog_grp = QGroupBox(self.tr("Processing Progress"))
-        vprog = QVBoxLayout(self.prog_grp)
-        self.lbl_step = QLabel(self.tr("Idle"))
+        # shown while a preview is computed; the space stays, so nothing jumps
+        self.lbl_step = QLabel("")
         self.bar = QProgressBar(); self.bar.setRange(0, 100); self.bar.setValue(0)
-        vprog.addWidget(self.lbl_step); vprog.addWidget(self.bar)
+        keep = self.bar.sizePolicy(); keep.setRetainSizeWhenHidden(True); self.bar.setSizePolicy(keep)
+        self.bar.hide()
 
         # buttons for the action bar
-        self.btn_apply = QPushButton(Buttons.apply()); self.btn_apply.setEnabled(False)
+        self.btn_apply = QPushButton(Buttons.apply())
         self.btn_apply.setToolTip(self.tr(
-            "Write the preview, at the current Amount, to the image as one undoable step and close. "
-            "Click Preview first."))
+            "Write the result, at the current Amount, to the image as one undoable step and close. "
+            "If the preview is still being computed, this waits for it."))
         self.btn_reset = QPushButton(self.tr("Reset"))
         self.btn_close = QPushButton(Buttons.cancel())
 
-        # layout (unchanged)
-        main = QVBoxLayout(self)
-        main.addWidget(self.scroll)
-        h = QHBoxLayout()
-        h.addWidget(self.grp, 3)
-        h.addWidget(self.prog_grp, 1)
-        main.addLayout(h)
+        # layout: settings on the left, the image on the right
+        self.mask_win = MaskDisplayWindow(self)
+        settings = QWidget(self)
+        settings.setFixedWidth(360)
+        column = QVBoxLayout(settings)
+        column.setContentsMargins(0, 0, 0, 0)
+        column.addWidget(self.grp)
+        column.addWidget(self.mask_win)
+        column.addWidget(self.lbl_step)
+        column.addWidget(self.bar)
+        column.addStretch(1)
+        main = QHBoxLayout(self)
+        main.addWidget(settings)
+        main.addWidget(self.scroll, 1)
 
         # --- preset drag handle (grip), pinned lower-left ---
         self.preset_drag_handle = self.btn_help = None
@@ -565,21 +568,14 @@ class WaveScaleHDRDialogPro(QDialog):
         except Exception:
             pass
 
-        ActionBar.dock(self, apply=self.btn_apply, preview=self.btn_preview, cancel=self.btn_close,
+        ActionBar.dock(self, apply=self.btn_apply, cancel=self.btn_close,
                        reset=self.btn_reset, help=self.btn_help, grip=self.preset_drag_handle)
-
-        # mask window
-        self.mask_win = MaskDisplayWindow(self)
-        if not self._headless:
-            self.mask_win.show()
-
 
         # kernel
         self.base_kernel = _B3
 
         # connections
-        self.btn_preview.clicked.connect(self._start_preview)
-        self.btn_apply.clicked.connect(self._apply_to_doc)
+        self.btn_apply.clicked.connect(self._apply_clicked)
         self.btn_close.clicked.connect(self.reject)
         self.btn_reset.clicked.connect(self._reset)
         self.btn_toggle.clicked.connect(self._toggle)
@@ -592,6 +588,18 @@ class WaveScaleHDRDialogPro(QDialog):
         self._mask_timer.setSingleShot(True)
         self._mask_timer.timeout.connect(self._update_mask_from_gamma)
         self.s_gamma.valueChanged.connect(self._schedule_mask_refresh)
+
+        # The preview follows the settings that need a new computation. One runs at a
+        # time; the latest settings run next (see _on_finished).
+        self._running = None                # settings of the preview being computed
+        self._shown_for = None              # settings the preview was computed with
+        self._apply_when_ready = False
+        self._auto_timer = QTimer(self)
+        self._auto_timer.setSingleShot(True)
+        self._auto_timer.setInterval(400)
+        self._auto_timer.timeout.connect(self._refresh_preview)
+        for s in (self.s_scales, self.s_comp, self.s_gamma):
+            s.valueChanged.connect(lambda _v: self._auto_timer.start())
 
         # Amount re-blends the last preview (debounced, off the GUI thread)
         self._blend_timer = QTimer(self)
@@ -611,6 +619,8 @@ class WaveScaleHDRDialogPro(QDialog):
             fit=lambda: self.view.fit_item(self.pix),
             scale=lambda: abs(self.view.transform().m11()),
         )
+        self.zoom_bar.add_tools(self.btn_toggle)
+        self._auto_timer.start()
 
     def apply_preset(self, p: dict):
         # sliders are integer; map floats to their scales
@@ -810,22 +820,35 @@ class WaveScaleHDRDialogPro(QDialog):
             self._show_preview()
 
     def _reset(self):
-        self._full_rgb = None
-        self._blend_gen += 1                # a re-blend still running is dropped
         self.s_scales.setValue(5)
         self.s_comp.setValue(150)
         self.s_gamma.setValue(500)
         self.s_amount.setValue(100)
-        self.preview_rgb = self.original_rgb
-        self._pm_preview = None
-        self._show_original()
-        self.lbl_step.setText(self.tr("Idle")); self.bar.setValue(0)
-        self.btn_apply.setEnabled(False)
-        self.btn_toggle.setChecked(False); self.btn_toggle.setText(self.tr("Show Original"))
+
+    def _compute_settings(self) -> tuple:
+        return (self.s_scales.value(), self.s_comp.value(), self.s_gamma.value())
+
+    def _refresh_preview(self):
+        """Compute the preview for the current settings, unless it is shown already."""
+        if (self._headless or getattr(self, "_memory_released", False) or self._running is not None
+                or self._shown_for == self._compute_settings()):
+            return
+        self._start_preview()
+
+    def _apply_clicked(self):
+        if self._shown_for == self._compute_settings():
+            self._apply_to_doc()
+            return
+        self._apply_when_ready = True
+        for w in (self.grp, self.btn_apply, self.btn_reset):
+            w.setEnabled(False)
+        self._auto_timer.stop()
+        self._refresh_preview()             # when one runs, _on_finished goes on
 
     def _start_preview(self):
-        self.btn_preview.setEnabled(False); self.btn_apply.setEnabled(False)
-        self.btn_reset.setEnabled(False)    # the running preview owns these settings
+        self._running = self._compute_settings()
+        self.lbl_step.setText(""); self.bar.setValue(0)
+        self.bar.show()
         n_scales = int(self.s_scales.value())
         comp     = float(self.s_comp.value()) / 100.0
         mgamma   = float(self.s_gamma.value()) / 100.0
@@ -857,9 +880,14 @@ class WaveScaleHDRDialogPro(QDialog):
     def _on_finished(self, payload, _unused=None):
         if getattr(self, "_memory_released", False):
             return              # dialog closed while the worker ran
-        self.btn_preview.setEnabled(True)
-        self.btn_reset.setEnabled(True)
+        done_for, self._running = self._running, None
+        self.lbl_step.setText("")
+        self.bar.hide()
         if payload is None:
+            self._shown_for = done_for      # do not try the same again by itself
+            self._apply_when_ready = False
+            for w in (self.grp, self.btn_apply, self.btn_reset):
+                w.setEnabled(True)
             QMessageBox.critical(self, self.tr("WaveScale HDR"), self.tr("Processing failed."))
             if self._headless:
                 self.reject()   # end the headless exec() loop
@@ -873,23 +901,26 @@ class WaveScaleHDRDialogPro(QDialog):
         qimg = payload.get("qimg")
         self._pm_preview = QPixmap.fromImage(qimg) if qimg is not None else None
         if not self._headless:
-            self._show_preview()
+            if not self.btn_toggle.isChecked():
+                self._show_preview()
             if self._amount() != payload.get("amount"):
                 self._update_amount_blend()     # Amount moved while it computed
 
         # show the *combined* mask in the little window
-        self.mask_win.setWindowTitle(
+        self.mask_win.setTitle(
             self.tr("HDR Mask (L × Active Mask)") if payload.get("has_doc_mask") else self.tr("HDR Mask (L-based)")
         )
         if payload.get("thumb") is not None:
             self.mask_win.set_thumb(payload["thumb"])
 
-        self.btn_apply.setEnabled(True)
-        self.btn_toggle.setChecked(False); self.btn_toggle.setText(self.tr("Show Original"))
-        self.lbl_step.setText(self.tr("Preview ready")); self.bar.setValue(100)
+        self._shown_for = done_for
         # Headless: apply immediately (exactly like clicking "Apply")
         if self._headless:
             QTimer.singleShot(0, self._apply_to_doc)
+        elif self._shown_for != self._compute_settings():
+            self._refresh_preview()         # the settings moved while it computed
+        elif self._apply_when_ready:
+            self._apply_to_doc()
 
     def _amount(self) -> float:
         return float(self.s_amount.value()) / 100.0
@@ -998,7 +1029,7 @@ class WaveScaleHDRDialogPro(QDialog):
         return (sz.width(), sz.height())
 
     def _update_mask_from_gamma(self):
-        """Refresh the mask window. The work runs in a background job; a request
+        """Refresh the mask. The work runs in a background job; a request
         made while one runs is queued and runs next with the then-current slider."""
         if self._headless or getattr(self, "_memory_released", False):
             return              # headless: the mask window is never shown
@@ -1031,7 +1062,7 @@ class WaveScaleHDRDialogPro(QDialog):
                 self._pm_original = QPixmap.fromImage(res["qimg"])
                 if self.btn_toggle.isChecked() or self.preview_rgb is self.original_rgb:
                     self._show_original()
-            self.mask_win.setWindowTitle(
+            self.mask_win.setTitle(
                 self.tr("HDR Mask (L × Active Mask)") if res.get("has_doc_mask") else self.tr("HDR Mask (L-based)")
             )
             self.mask_win.set_thumb(res["thumb"])

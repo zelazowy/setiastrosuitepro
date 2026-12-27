@@ -6,10 +6,10 @@ import numpy as np
 from typing import Dict, Tuple, Optional
 
 from PyQt6.QtCore import Qt, QTimer, QSettings
-from PyQt6.QtGui import QIcon, QImage, QPixmap
+from PyQt6.QtGui import QColor, QIcon, QPainterPath, QPen, QTransform
 from PyQt6.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QLabel, QComboBox, QWidget, QGroupBox,
-    QGridLayout, QSlider, QCheckBox, QPushButton, QMessageBox, QDoubleSpinBox
+    QGraphicsPathItem, QGridLayout, QSlider, QCheckBox, QPushButton, QMessageBox, QDoubleSpinBox
 )
 
 # imageops
@@ -28,6 +28,9 @@ from setiastro.saspro.widgets.image_utils import (
 )
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
+from setiastro.saspro.widgets.result_preview import ResultPreview
+from setiastro.saspro.widgets.settings_scroll import SettingsScroll
+from setiastro.saspro.widgets.window_size import open_large
 
 _orphaned_workers: list = []  # keeps threads alive after dialog close
 
@@ -665,25 +668,36 @@ class WhiteBalanceDialog(QDialog):
             self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)
         except Exception:
             pass  # older PyQt6 versions        
-        self.resize(900, 600)
+        open_large(self)
 
         self._build_ui()
         # Factory defaults, before _wire_events restores the saved matrix
-        # strength and Auto σ. The overlay autostretch is preview-only.
-        self._factory = snapshot_controls(self, exclude=(self.chk_autostretch_overlay,))
+        # strength and Auto σ. The preview's own switches are display only.
+        self._factory = snapshot_controls(self, exclude=(
+            self.result.compare.toolbar, self.result.autostretch, self.chk_show_stars))
         self._wire_events()
 
         # default to Star-Based, like SASv2
         self.type_combo.setCurrentIndex(self.type_combo.findData("Star-Based"))
         self._update_mode_widgets()
         # kick off a first detection preview
-        QTimer.singleShot(200, self._update_star_preview)
+        QTimer.singleShot(200, self._refresh)
 
 
 
     # ---- UI construction ------------------------------------------------
     def _build_ui(self):
-        self.main_layout = QVBoxLayout(self)
+        # Settings on the left, the result on the right
+        root = QHBoxLayout(self)
+        settings = QWidget()
+        self.main_layout = QVBoxLayout(settings)
+        self.main_layout.setContentsMargins(0, 0, 6, 0)
+        self._settings_scroll = SettingsScroll(self)
+        self._settings_scroll.setFixedWidth(370)
+        self._settings_scroll.setWidget(settings)
+        self.result = ResultPreview(self, settings_key="WhiteBalance/compare")
+        root.addWidget(self._settings_scroll)
+        root.addWidget(self.result, 1)
 
         # Type selector
         row = QHBoxLayout()
@@ -723,10 +737,16 @@ class WhiteBalanceDialog(QDialog):
             lbl = QLabel(text)
             lbl.setToolTip(tip)
             spin.setToolTip(tip)
-            g.addWidget(lbl, r, 0); g.addWidget(spin, r, 1)
+            slider = QSlider(Qt.Orientation.Horizontal)
+            slider.setRange(500, 1500)
+            slider.setValue(1000)
+            slider.setToolTip(tip)
+            slider.valueChanged.connect(lambda v, s=spin: s.setValue(v / 1000.0))
+            spin.valueChanged.connect(lambda v, s=slider: s.setValue(int(round(v * 1000))))
+            g.addWidget(lbl, r, 0); g.addWidget(slider, r, 1); g.addWidget(spin, r, 2)
         self.main_layout.addWidget(self.manual_group)
 
-        # Star-based controls + preview
+        # Star-based controls
         self.star_group = QGroupBox(self.tr("Star-Based Settings"))
         sg = QVBoxLayout(self.star_group)
 
@@ -769,10 +789,7 @@ class WhiteBalanceDialog(QDialog):
         # Slider disabled when Auto is on — it becomes a read-out of the
         # resolved σ instead of an input.
         self.thr_slider.setEnabled(not self.auto_sigma_chk.isChecked())
-        self.chk_color_matrix = QCheckBox(self.tr(
-            "Advanced Color Matrix WB  "
-            "(cross-channel matrix aligned to blackbody locus)"
-        ))
+        self.chk_color_matrix = QCheckBox(self.tr("Color matrix (advanced)"))
         self.chk_color_matrix.setChecked(False)
         self.chk_color_matrix.setStyleSheet("color: #f0a000;")
         self.chk_color_matrix.setToolTip(self.tr(
@@ -808,7 +825,6 @@ class WhiteBalanceDialog(QDialog):
         self.cm_strength_slider.setValue(70)
         self.cm_strength_slider.setTickInterval(10)
         self.cm_strength_slider.setTickPosition(QSlider.TickPosition.TicksBelow)
-        self.cm_strength_slider.setFixedWidth(200)
         self.cm_strength_slider.setToolTip(self.tr(
             "How hard the color matrix rotates the stellar scatter onto the\n"
             "blackbody locus.\n\n"
@@ -827,13 +843,12 @@ class WhiteBalanceDialog(QDialog):
             "roughly three quarters of the request even at 100%."
         ))
         self.cm_strength_caption.setToolTip(self.cm_strength_slider.toolTip())
-        cm_row.addWidget(self.cm_strength_slider)
+        cm_row.addWidget(self.cm_strength_slider, 1)
 
         self.cm_strength_label = QLabel("70%  " + self.tr("default"))
         self.cm_strength_label.setFixedWidth(88)
         self.cm_strength_label.setStyleSheet("font-size:11px;")
         cm_row.addWidget(self.cm_strength_label)
-        cm_row.addStretch(1)
         sg.addLayout(cm_row)
 
         # Strength is meaningless unless the matrix is on.
@@ -844,41 +859,26 @@ class WhiteBalanceDialog(QDialog):
         self.chk_color_matrix.toggled.connect(_sync_matrix_strength)
         _sync_matrix_strength(self.chk_color_matrix.isChecked())
 
-        self.chk_reuse = None
-
-        self.chk_autostretch_overlay = QCheckBox(self.tr("Autostretch overlay preview"))
-        self.chk_autostretch_overlay.setChecked(True)
-        self.chk_autostretch_overlay.setToolTip(self.tr(
-            "Stretch the star preview so faint stars are visible. Display only; the "
-            "balance is always computed on the unstretched image."))
-        sg.addWidget(self.chk_autostretch_overlay)
-
         self.star_count = QLabel(self.tr("Detecting stars..."))
+        self.star_count.setWordWrap(True)
         sg.addWidget(self.star_count)
-
-        # Show Preview button — the preview QLabel is hidden by default
-        # because on big RGB frames the overlay autostretch dominates open
-        # time and the preview is too small for the ellipses to be useful
-        # anyway. Disabled until the first detection completes so the
-        # button never kicks off an overlay against an empty source list.
-        show_row = QHBoxLayout()
-        show_row.addStretch(1)
-        self.btn_show_preview = QPushButton(self.tr("Show Preview"))
-        self.btn_show_preview.setEnabled(False)
-        self.btn_show_preview.setToolTip(self.tr(
-            "Show the image with the detected stars circled. Hidden at first because it "
-            "is slow to build on large images; available once star detection finishes."
-        ))
-        show_row.addWidget(self.btn_show_preview)
-        show_row.addStretch(1)
-        sg.addLayout(show_row)
-
-        self.preview = QLabel()
-        self.preview.setMinimumSize(640, 360)
-        self.preview.setStyleSheet("border: 1px solid #333;")
-        self.preview.setVisible(False)
-        sg.addWidget(self.preview)
         self.main_layout.addWidget(self.star_group)
+
+        self.main_layout.addStretch(1)
+
+        # Preview: the balanced image, with the detected stars marked on it
+        self.chk_show_stars = QCheckBox(self.tr("Show detected stars"))
+        self.chk_show_stars.setChecked(QSettings().value("WhiteBalance/ShowStars", True, type=bool))
+        self.chk_show_stars.setToolTip(self.tr(
+            "Circle the stars the balance is computed from. Turn it off to judge the colors."))
+        self.result.zoom_bar.add_tools(self.chk_show_stars)
+        self._star_marks = QGraphicsPathItem()
+        pen = QPen(QColor(255, 70, 70), 1)
+        pen.setCosmetic(True)            # one screen pixel at any zoom
+        self._star_marks.setPen(pen)
+        self._star_marks.setZValue(10.0)
+        self.result.scene.addItem(self._star_marks)
+        self._set_autostretch()
 
         # Buttons
         self.btn_apply = QPushButton(self.tr("Apply"))
@@ -911,47 +911,46 @@ class WhiteBalanceDialog(QDialog):
         except Exception:
             pass
 
-        self.setLayout(self.main_layout)
-
         ActionBar.dock(self, apply=self.btn_apply, cancel=self.btn_cancel, reset=self.btn_reset,
                        help=self.btn_help, grip=self.preset_drag_handle)
 
-        # Debounce: wait for slider to settle before firing detection
+        # Debounce: wait for the controls to settle before working
         self._debounce = QTimer(self)
         self._debounce.setSingleShot(True)
-        self._debounce.setInterval(500)
-        self._debounce.timeout.connect(self._update_star_preview)
+        self._debounce.setInterval(400)
+        self._debounce.timeout.connect(self._refresh)
 
         # Worker state
         self._detection_worker = None
-        self._pending_threshold = None
-        self._pending_autostretch = None
+        self._detect_again = False       # settings changed while it was running
         self._closing = False
 
-        # Lazy-preview state. The worker runs in cheap-mode (detection only,
-        # no overlay) until the user clicks Show Preview; after that every
-        # subsequent re-detection (e.g. slider move) builds the overlay too.
-        self._preview_shown = False
-
         # Stars from the last finished detection and what they were detected
-        # on. Show Preview reuses them when nothing has changed, instead of
-        # running the whole SEP waterfall again just to draw the overlay.
+        # on: only a changed threshold or image needs another detection.
         self._last_detection = None
         self._running_detection = None
+
+        # The document's own edits (undo, a new mask) reach the preview too
+        self._changed_sig = None
+        self._watch_doc()
 
     def _cfg_gain(self, box: QDoubleSpinBox, val: float):
         box.setRange(0.5, 1.5); box.setDecimals(3); box.setSingleStep(0.01); box.setValue(val)
 
     # ---- events ---------------------------------------------------------
     def _wire_events(self):
-        self.type_combo.currentTextChanged.connect(self._update_mode_widgets)
+        self.type_combo.currentTextChanged.connect(self._on_type_changed)
         self.btn_cancel.clicked.connect(self.reject)
         self.btn_apply.clicked.connect(self._on_apply)
         self.btn_reset.clicked.connect(self._reset_to_factory)
         self.thr_slider.valueChanged.connect(self._on_threshold_changed)
-        self.chk_autostretch_overlay.toggled.connect(lambda _=None: self._debounce.start())
+        for spin in (self.r_spin, self.g_spin, self.b_spin):
+            spin.valueChanged.connect(lambda *_: self._debounce.start())
+        self.chk_color_matrix.toggled.connect(lambda *_: self._debounce.start())
+        self.chk_show_stars.toggled.connect(self._on_show_stars_toggled)
+        self.result.ready.connect(self._on_result_ready)
+        self.result.failed.connect(self._on_result_failed)
         self.auto_sigma_chk.toggled.connect(self._on_auto_sigma_toggled)
-        self.btn_show_preview.clicked.connect(self._on_show_preview_clicked)
         self.cm_strength_slider.valueChanged.connect(self._on_matrix_strength_changed)
         self.finished.connect(lambda *_: self._stop_detection_worker())
 
@@ -982,10 +981,11 @@ class WhiteBalanceDialog(QDialog):
         self._debounce.start()  # restart debounce — slider still moving
 
     def _on_matrix_strength_changed(self, v: int):
-        """Matrix rotation strength. Does NOT re-trigger detection — it only
-        affects the WB solve at Apply time, not star detection, so there is
-        nothing to re-detect and no debounce needed."""
+        """Matrix rotation strength. It only affects the solve, so the
+        preview is rebuilt from the stars already detected."""
         self.matrix_strength = float(v) / 100.0
+        if self.chk_color_matrix.isChecked():
+            self._debounce.start()
         if v == 0:
             word = self.tr("off")
         elif v < 45:
@@ -1026,6 +1026,36 @@ class WhiteBalanceDialog(QDialog):
         self.manual_group.setVisible(t == "Manual")
         self.star_group.setVisible(t == "Star-Based")
 
+    def _on_type_changed(self, *_):
+        self._update_mode_widgets()
+        self._sync_star_marks()
+        self._debounce.start()
+
+    def _set_autostretch(self):
+        """Stretch the display when the image is linear."""
+        try:
+            from setiastro.saspro.first_steps_tour import looks_linear
+            self.result.autostretch.setChecked(bool(looks_linear(self.doc.image)))
+        except Exception:
+            self.result.autostretch.setChecked(True)
+
+    def _watch_doc(self):
+        """Follow the current document's changes, and only its."""
+        old, self._changed_sig = self._changed_sig, None
+        if old is not None:
+            try:
+                old.disconnect(self._on_doc_edited)
+            except Exception:
+                pass
+        sig = None if self._closing else getattr(self.doc, "changed", None)
+        if sig is not None and hasattr(sig, "connect"):
+            sig.connect(self._on_doc_edited)
+            self._changed_sig = sig
+
+    def _on_doc_edited(self, *_):
+        if not self._closing:
+            self._debounce.start()
+
     # ---- active document change ------------------------------------
     def _on_active_doc_changed(self, doc):
         """Called when user clicks a different image window."""
@@ -1041,7 +1071,10 @@ class WhiteBalanceDialog(QDialog):
         if doc is self.doc:
             return
         self.doc = doc
-        self._update_star_preview()
+        self._watch_doc()
+        self._set_autostretch()
+        self._sync_star_marks()
+        self._refresh()
 
     # ---- preview --------------------------------------------------------
 
@@ -1049,91 +1082,105 @@ class WhiteBalanceDialog(QDialog):
         img = getattr(self.doc, "image", None)
         return img is not None and not (np.ndim(img) == 3 and np.shape(img)[2] == 3)
 
-    def _show_mono_message(self):
-        self.star_count.setText(self.tr(
-            "This is a mono image, so it can't be white balanced: White Balance needs a color "
-            "(RGB) image. Click a color image's window to load it here."))
-        self.star_count.setWordWrap(True)
-        self.preview.clear()
+    def _detection_is_current(self) -> bool:
+        """The stars found last fit the image and the detection settings."""
+        last = self._last_detection
+        if last is None or last["image"] is None or last["image"]() is not self.doc.image:
+            return False
+        auto = self.auto_sigma_chk.isChecked()
+        return last["auto"] == auto and (auto or last["thr"] == float(self.thr_slider.value()))
 
-    def _update_star_preview(self):
-        if getattr(self, "_closing", False):
+    def _refresh(self):
+        """Bring the preview up to date: detect the stars first if they are needed."""
+        if self._closing:
             return
-        if self.type_combo.currentData() != "Star-Based":
+        if getattr(self.doc, "image", None) is None:
             return
         if self._is_mono_image():
-            self._show_mono_message()     # star detection would only fail
+            self.star_count.clear()
+            self._sync_star_marks()
+            self.result.clear(self.tr(
+                "This is a mono image, so it can't be white balanced: White Balance needs a color "
+                "(RGB) image. Click a color image's window to load it here."))
             return
+        if self.type_combo.currentData() == "Star-Based" and not self._detection_is_current():
+            self._detect_stars()
+            return
+        self._request_result()
 
-        auto_sigma = bool(self.auto_sigma_chk.isChecked()) if hasattr(self, "auto_sigma_chk") else False
+    def _request_result(self):
+        """The same computation as Apply, mask included, in the preview's thread."""
+        from setiastro.saspro.ops.apply_result import blend_with_mask_array
+        from setiastro.saspro.ops.tool_registry import ToolContext
+        from setiastro.saspro.tool_cores.white_balance import SPEC
+        image, preset, mask = self.doc.image, self.get_preset(), _active_mask_array_from_doc(self.doc)
+
+        def compute():
+            base = _to_float01(np.asarray(image).astype(np.float32, copy=False))
+            # the stars were just detected on this image: no second search
+            out = SPEC.core(base, preset, ToolContext(
+                settings={"reuse_cached_sources": True, "no_fallback": True}))
+            if mask is not None:
+                out = blend_with_mask_array(base, out, mask)
+            return base, out
+
+        self.result.request(compute)
+
+    def _on_result_ready(self):
+        self._sync_star_marks()
+        if self._detect_again:
+            self._detect_again = False
+            self._refresh()
+
+    def _on_result_failed(self, _message: str):
+        if self._detect_again:
+            self._detect_again = False
+            self._refresh()
+
+    def _on_show_stars_toggled(self, on: bool):
+        QSettings().setValue("WhiteBalance/ShowStars", bool(on))
+        self._sync_star_marks()
+
+    def _sync_star_marks(self):
+        """Circles on the stars the balance uses, at 3x their measured size."""
+        star = self.type_combo.currentData() == "Star-Based"
+        self.chk_show_stars.setVisible(star)
+        on = (star and self.chk_show_stars.isChecked() and not self._is_mono_image()
+              and self._detection_is_current())
+        self._star_marks.setVisible(on)
+        if not on or self._star_marks.data(0) is self._last_detection:
+            return
+        path = QPainterPath()
+        found = self._last_detection["sources"]
+        for x, y, a, b, theta in zip(*(found[k].tolist() for k in ("x", "y", "a", "b", "theta"))):
+            shape = QPainterPath()
+            shape.addEllipse(-max(1.0, 3 * a), -max(1.0, 3 * b), 2 * max(1.0, 3 * a), 2 * max(1.0, 3 * b))
+            path.addPath(QTransform().translate(x + 0.5, y + 0.5).rotateRadians(theta).map(shape))
+        self._star_marks.setPath(path)
+        self._star_marks.setData(0, self._last_detection)
+
+    def _detect_stars(self):
+        # One at a time: a search can't be stopped half-way, and it shares its
+        # list of stars with the preview's computation.
+        if self._detection_worker is not None or self.result.busy:
+            self._detect_again = True
+            return
+        self._detect_again = False
+        auto_sigma = self.auto_sigma_chk.isChecked()
         thr = float(self.thr_slider.value())
-        auto_stretch = bool(self.chk_autostretch_overlay.isChecked())
+        self.star_count.setText(
+            self.tr("Auto σ: detecting…") if auto_sigma else self.tr("Detecting…"))
 
-        # Full set of params the worker will act on — used to short-circuit
-        # redundant restarts. doc identity matters because cancel() only
-        # flags result emission; SEP keeps running in the cancelled worker.
-        want = (
-            id(self.doc),
-            thr,
-            auto_sigma,
-            auto_stretch,
-            bool(self._preview_shown),
-        )
-
-        # If a worker is already running, cancel it and remember what we want next.
-        # The _on_worker_done slot will re-fire with the pending values.
-        if self._detection_worker is not None and self._detection_worker.isRunning():
-            # Short-circuit: the running worker is doing exactly what we'd
-            # ask of a new one. Starting a replacement would run a second
-            # SEP waterfall in parallel (the first can't be stopped mid-call)
-            # for an identical result — this is where the duplicate
-            # [Auto-σ] prints were coming from.
-            if getattr(self, "_running_params", None) == want:
-                return
-            self._pending_threshold = thr
-            self._pending_autostretch = auto_stretch
-            self._detection_worker.cancel()
-            # Don't wait — let it finish naturally and _on_worker_done will restart
-            return
-
-        self._pending_threshold = None
-        self._pending_autostretch = None
-        self._running_params = want
-        if auto_sigma:
-            self.star_count.setText(self.tr("Auto σ: detecting…"))
-        else:
-            self.star_count.setText(self.tr("Detecting…"))
-
-        from setiastro.saspro.imageops.starbasedwhitebalance import StarDetectionWorker
-        img = _to_float01(np.asarray(self.doc.image))
+        from setiastro.saspro.imageops.starbasedwhitebalance_worker import StarDetectionWorker
         try:
             image_ref = weakref.ref(self.doc.image)
         except TypeError:
             image_ref = None
-        last = self._last_detection
-        reuse = bool(
-            self._preview_shown and last is not None and image_ref is not None
-            and last["doc"] is self.doc
-            and last["image"] is not None and last["image"]() is self.doc.image
-            and last["auto"] == auto_sigma
-            and (auto_sigma or last["thr"] == thr)
-        )
-        self._running_detection = {"doc": self.doc, "image": image_ref,
-                                   "auto": auto_sigma, "thr": thr}
-        # In Auto mode the worker ignores `thr` and runs the σ ladder itself,
-        # emitting the resolved σ back via finished(overlay_or_None, count, used_σ).
-        # with_overlay controls whether the slow stretch + ellipse pass runs;
-        # it stays off until the user has opted into the preview.
+        self._running_detection = {"image": image_ref, "auto": auto_sigma, "thr": thr}
+        # In Auto mode the worker ignores `thr`, runs the σ ladder itself and
+        # reports the σ it settled on.
         worker = StarDetectionWorker(
-            img, thr, auto_stretch, parent=self,
-            auto_sigma=auto_sigma,
-            with_overlay=self._preview_shown,
-            # The preview label shows the overlay shrunk; no full-res stretch
-            overlay_max_side=2048,
-            known_sources=last["sources"] if reuse else None,
-            known_count=last["count"] if reuse else 0,
-            known_sigma=last["sigma"] if reuse else 0.0,
-        )
+            _to_float01(np.asarray(self.doc.image)), thr, False, parent=self, auto_sigma=auto_sigma)
         worker.detected.connect(self._on_worker_done)
         worker.failed.connect(self._on_worker_failed)
         self._detection_worker = worker
@@ -1149,107 +1196,41 @@ class WhiteBalanceDialog(QDialog):
         with _console:
             worker.start()
 
-    def _on_worker_done(self, overlay: np.ndarray, count: int, used_sigma: float = 0.0):
-        if getattr(self, "_closing", False):
-            self._detection_worker = None
+    def _on_worker_done(self, _overlay, count: int, used_sigma: float = 0.0):
+        worker, self._detection_worker = self._detection_worker, None
+        if self._closing:
             return
-        worker = self._detection_worker
-        self._detection_worker = None
-
-        if self._pending_threshold is not None:
-            # Let the old worker finish before starting a new one
-            if worker is not None:
-                worker.wait(2000)  # wait up to 2s — already done since signal fired
-            QTimer.singleShot(0, self._update_star_preview)
-            return
-
-        # Keep what was found, so Show Preview can reuse it
+        self._detect_again = False
         run = self._running_detection
-        if worker is not None and run is not None and getattr(worker, "sources", None) is not None:
-            self._last_detection = dict(run, sources=worker.sources,
-                                        count=int(count), sigma=float(used_sigma))
-
-        auto_on = bool(self.auto_sigma_chk.isChecked()) if hasattr(self, "auto_sigma_chk") else False
-
-        # Drive the slider from the resolved σ when Auto picked it, so the
-        # user can see what the waterfall landed on. (Clamp into slider range.)
-        if auto_on and used_sigma > 0.0:
-            try:
-                iv = int(round(float(used_sigma)))
-                iv = max(self.thr_slider.minimum(), min(self.thr_slider.maximum(), iv))
+        self._last_detection = dict(run, sources=worker.sources)
+        if run["auto"] and used_sigma > 0.0:
+            # Show the σ that Auto picked. (Clamp into slider range.)
+            iv = int(round(float(used_sigma)))
+            iv = max(self.thr_slider.minimum(), min(self.thr_slider.maximum(), iv))
+            if self.auto_sigma_chk.isChecked():
                 self.thr_slider.blockSignals(True)
                 self.thr_slider.setValue(iv)
+                self.thr_slider.blockSignals(False)
                 self.thr_label.setText(str(iv))
-            finally:
-                try:
-                    self.thr_slider.blockSignals(False)
-                except Exception:
-                    pass
             self.star_count.setText(self.tr(
                 "Auto σ={0}: detected {1} stars."
             ).format(int(round(used_sigma)), int(count)))
         else:
             self.star_count.setText(self.tr("Detected {0} stars.").format(int(count)))
-
-        # Detection succeeded — Show Preview is now safe to click. Stays
-        # enabled across subsequent re-detections even once the preview is
-        # visible, as a no-op (handler guards on _preview_shown).
-        try:
-            self.btn_show_preview.setEnabled(True)
-        except Exception:
-            pass
-
-        # No overlay unless the user asked for the preview. Nothing to draw
-        # in cheap-mode, and the preview QLabel is hidden anyway.
-        if overlay is None:
-            return
-
-        try:
-            overlay8 = np.ascontiguousarray(np.clip(overlay * 255.0, 0, 255).astype(np.uint8))
-            h, w, _ = overlay8.shape
-            qimg = QImage(overlay8.data, w, h, 3 * w, QImage.Format.Format_RGB888)
-            pm = QPixmap.fromImage(qimg.copy()).scaled(
-                self.preview.width(), self.preview.height(),
-                Qt.AspectRatioMode.KeepAspectRatio,
-                Qt.TransformationMode.SmoothTransformation
-            )
-            self.preview.setPixmap(pm)
-        except Exception:
-            self.preview.clear()
+        self._sync_star_marks()
+        self._refresh()
 
     def _on_worker_failed(self, error: str):
-        if getattr(self, "_closing", False):
-            self._detection_worker = None
-            return
-        worker = self._detection_worker
         self._detection_worker = None
-        if self._pending_threshold is not None:
-            if worker is not None:
-                worker.wait(2000)
-            QTimer.singleShot(0, self._update_star_preview)
+        if self._closing:
             return
-        if self._is_mono_image():
-            self._show_mono_message()
+        if self._detect_again:
+            self._detect_again = False
+            self._refresh()
             return
         self.star_count.setText(self.tr("Detection failed."))
-        self.preview.clear()
-
-    def _on_show_preview_clicked(self):
-        """Flip the dialog into preview-shown mode and kick off a detection
-        pass that will build the overlay. One-shot — once the preview is
-        visible further slider moves rebuild it via the normal debounce
-        path (which reads self._preview_shown), so the button hides itself."""
-        if self._preview_shown:
-            return
-        self._preview_shown = True
-        try:
-            self.preview.setVisible(True)
-            self.btn_show_preview.setVisible(False)
-        except Exception:
-            pass
-        # Fire a fresh detection — this one builds the overlay. The result
-        # handler is the usual _on_worker_done.
-        self._update_star_preview()
+        self.result.clear(self.tr("No preview: {0}").format(error))
+        self._sync_star_marks()
 
     # ---- preset emit (grip) ---------------------------------------------
     def get_preset(self) -> dict:
@@ -1333,6 +1314,7 @@ class WhiteBalanceDialog(QDialog):
             self.cm_strength_caption.setEnabled(on_cm)
         except Exception:
             pass
+        self._sync_star_marks()
         # Re-sync slider enabled state with the restored Auto flag.
         if hasattr(self, "auto_sigma_chk"):
             try:
@@ -1576,6 +1558,8 @@ class WhiteBalanceDialog(QDialog):
             self._debounce.stop()
         except Exception:
             pass
+        self._watch_doc()
+        self.result.detach()
         worker = getattr(self, "_detection_worker", None)
         self._detection_worker = None
         if worker is None:

@@ -75,25 +75,26 @@ starless nebula can be as SHO-weird as you like, and your stars will
 still read as roughly natural-coloured.</p>
 
 <h2>2. Loading inputs</h2>
-<p>Four load slots on the left column, each with a <b>From View</b>
-or <b>From File</b> picker:</p>
+<p>Four lists in the left column, one per channel. Each holds every open image;
+the folder button beside it opens a file instead. The tool fills the lists from
+the names and FILTER keywords of the open images, and prefers stars-only images.
+A list you empty stays empty.</p>
 <ul>
-  <li><b>Load Ha&hellip;</b> &mdash; mono Ha star frame (required
+  <li><b>Ha</b> &mdash; mono Ha star frame (required
       for NB-only mode).</li>
-  <li><b>Load OIII&hellip;</b> &mdash; mono OIII star frame
+  <li><b>OIII</b> &mdash; mono OIII star frame
       (required for NB-only mode).</li>
-  <li><b>Load SII (optional)&hellip;</b> &mdash; mono SII star frame.
+  <li><b>SII (optional)</b> &mdash; mono SII star frame.
       If absent, SII is treated as a clone of Ha for the red channel.</li>
-  <li><b>Load OSC stars (optional)&hellip;</b> &mdash; a 3-channel
+  <li><b>OSC (optional)</b> &mdash; a 3-channel
       star-only image from a dual-band OSC (L-eXtreme, L-eNhance, NBZ,
       ALP-T, etc.). Can be used on its own, or alongside the mono
       channels.</li>
 </ul>
 <p>Minimum: either an OSC stars frame, or Ha&nbsp;+&nbsp;OIII mono.
 When both are provided, OSC drives the base R / G / B and the mono
-channels are blended in. Each loaded source shows a green confirmation
-line underneath its load button. You can also drag an image's &#x29C9;
-tab onto a slot's button or confirmation line to load that view there.</p>
+channels are blended in. You can also drag an
+image's &#x29C9; tab onto a list to choose that view there.</p>
 
 <p class="tip"><b>Make these star-only images.</b> Feed this tool
 images produced by <b>Remove Stars</b> on your raw channels (not the
@@ -145,12 +146,11 @@ colours get vivid for showing off hue variety across spectral types.
 Push this harder than you would for broadband data &mdash; synthetic
 NB stars are naturally a little muted.</p>
 
-<h2>6. Preview Combine</h2>
-<p><b>Preview Combine</b> runs the full pipeline (combine &rarr;
-star stretch &rarr; SCNR &rarr; saturation) and renders the result in
-the right-side preview. A spinner shows while work runs; action
-buttons are disabled during the pass to prevent re-entry on big
-images. The pipeline is lightweight &mdash; all four stages are
+<h2>6. The preview</h2>
+<p>The preview on the right follows every channel and slider by itself. It
+runs the full pipeline (combine &rarr; star stretch &rarr; SCNR &rarr;
+saturation) shortly after you stop, and also after you edit one of the
+chosen images. When the channels cannot be combined, the status line says why. The pipeline is lightweight &mdash; all four stages are
 NumPy or Numba, so a 32-megapixel star field previews in seconds, not
 minutes.</p>
 
@@ -158,11 +158,8 @@ minutes.</p>
 <ul>
   <li><b>Reset</b> &mdash; returns the four knobs
       (ratio, star-stretch toggle, stretch factor, saturation) to
-      defaults. Loaded images are kept. If a preview already exists,
-      it re-combines automatically with the reset values; otherwise
-      it just reports and leaves the preview alone.</li>
-  <li><b>Clear Inputs</b> &mdash; wipes all four loaded channels,
-      clears the preview and the final buffer. Use when switching
+      defaults. The chosen images are kept and the preview follows.</li>
+  <li><b>Clear Inputs</b> &mdash; empties all four lists and clears the preview. Use when switching
       targets.</li>
 </ul>
 
@@ -175,8 +172,7 @@ composite. The pushed image is the exact pixels shown in the preview
 
 <h2>9. Preview interaction</h2>
 <ul>
-  <li><b>Zoom In</b> / <b>Zoom Out</b> / <b>Fit to Preview</b>
-      toolbuttons at the top of the preview.</li>
+  <li>Zoom buttons directly under the preview.</li>
   <li>Mouse wheel (with or without Ctrl) zooms cursor-anchored.
       Range 0.05&times; to 20&times;.</li>
   <li>Left-click-drag anywhere in the preview to pan.</li>
@@ -189,8 +185,8 @@ composite. The pushed image is the exact pixels shown in the preview
   <li>Ha:OIII ratio, star-stretch toggle, stretch factor,
       saturation.</li>
 </ul>
-<p>Loaded images are not persisted; reopening the tool starts with
-empty slots so you can't accidentally combine stale data.</p>
+<p>The chosen images are not persisted; reopening the tool fills the
+lists again from the images open then.</p>
 
 <h2>11. Technical details</h2>
 <p class="tech-lead">All inputs normalised to float32 in [0,&nbsp;1].

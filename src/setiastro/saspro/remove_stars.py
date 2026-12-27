@@ -1415,21 +1415,13 @@ class SyQonStarlessDialog(QDialog):
 
         starless_rgb = starless_lin.astype(np.float32, copy=False)
 
-        if self.chk_make_stars.isChecked():
-            stars_only = _extract_stars_only(original_rgb, starless_rgb, mode=stars_extract_mode)
-            m3 = _active_mask3_from_doc(self.doc, stars_only.shape[1], stars_only.shape[0])
-            if m3 is not None:
-                stars_only *= m3
-            stars_to_push = stars_only.mean(axis=2).astype(np.float32, copy=False) if orig_was_mono else stars_only
-            _push_as_new_doc(self.main, self.doc, stars_to_push, title_suffix="_stars", source="Stars-Only (SyQon)")
-
         final_starless  = _mask_blend_with_doc_mask(self.doc, starless_rgb, original_rgb)
         final_to_apply  = final_starless.mean(axis=2).astype(np.float32, copy=False) if orig_was_mono else final_starless
         final_to_apply  = np.clip(final_to_apply, 0.0, 1.0).astype(np.float32, copy=False)
 
         model_kind_used = self._model_kind()
         meta = {
-            "step_name": "Stars Removed",
+            "step_name": "Stars Removed (SyQon)",
             "bit_depth": "32-bit floating point",
             "is_mono":   bool(orig_was_mono),
             "replay_last": {
@@ -1457,9 +1449,19 @@ class SyQonStarlessDialog(QDialog):
         meta["command_id"] = "remove_stars"
         meta["preset"] = self.get_preset()
 
-        self.doc.apply_edit(final_to_apply, metadata=meta, step_name="Stars Removed")
+        self.doc.apply_edit(final_to_apply, metadata=meta, step_name="Stars Removed (SyQon)")
         if hasattr(self.main, "_log"):
             self.main._log("Stars Removed (SyQon)")
+
+        # After the apply so the stars-only doc's copied history includes
+        # this removal step.
+        if self.chk_make_stars.isChecked():
+            stars_only = _extract_stars_only(original_rgb, starless_rgb, mode=stars_extract_mode)
+            m3 = _active_mask3_from_doc(self.doc, stars_only.shape[1], stars_only.shape[0])
+            if m3 is not None:
+                stars_only *= m3
+            stars_to_push = stars_only.mean(axis=2).astype(np.float32, copy=False) if orig_was_mono else stars_only
+            _push_as_new_doc(self.main, self.doc, stars_to_push, title_suffix="_stars", source="Stars-Only (SyQon)")
 
         try:
             self.main._last_headless_command = {
@@ -2169,24 +2171,23 @@ def _detect_starnet_version(exe: str) -> str:
     from setiastro.saspro.starnet_cli import starnet_version
     return starnet_version(exe)
 
-def _starnet_guess_linear(doc) -> bool:
-    """Default answer for StarNet's "is the image linear?" question. Documents
-    carry no linear/stretched flag, so this is the rule Display-Stretch uses to
-    follow linear data (first_steps_tour.looks_linear: a median near black),
-    on the image scaled to 0..1 the way StarNet receives it."""
+def _starnet_stretch_state(doc) -> str:
+    """"linear", "stretched" or "unsure" for the image StarNet is about to get
+    (first_steps_tour.stretch_state, on the image scaled to 0..1 the way
+    StarNet receives it). Documents carry no linear/stretched flag."""
     try:
-        from setiastro.saspro.first_steps_tour import looks_linear
+        from setiastro.saspro.first_steps_tour import stretch_state
         a = np.asarray(doc.image)
         if a.size == 0:
-            return False
-        step = max(1, int(max(a.shape[:2]) // 512))   # looks_linear's own sampling
+            return "unsure"
+        step = max(1, int(max(a.shape[:2]) // 512))   # stretch_state's own sampling
         s = a[::step, ::step].astype(np.float32)
         mx = float(np.nanmax(a))
         if np.isfinite(mx) and mx > 1.0:
             s = s / mx
-        return bool(looks_linear(s))
+        return stretch_state(s)
     except Exception:
-        return False
+        return "unsure"
 
 def _run_starnet(main, doc, icon_path=None):
     import os
@@ -2222,19 +2223,34 @@ def _run_starnet(main, doc, icon_path=None):
         )
         return
 
-    # --- Ask linearity (SASv2 behavior); the default button is the image's
-    # likely answer, so Enter is right for most runs.
-    reply = QMessageBox.question(
-        main, _tr("Image Linearity"), _tr(
-            "Is the current image linear (not stretched yet)?\n\n"
-            "Yes: SASpro stretches it for StarNet and reverses the stretch afterwards, so the "
-            "result stays linear.\n"
-            "No: the image goes to StarNet as it is."),
-        QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-        (QMessageBox.StandardButton.Yes if _starnet_guess_linear(doc)
-         else QMessageBox.StandardButton.No)
-    )
-    is_linear = (reply == QMessageBox.StandardButton.Yes)
+    # --- Linear or stretched? The answer only decides whether SASpro
+    # stretches the image for StarNet and reverses that afterwards, so the
+    # image answers it; the question is left for an image that does not say
+    # (fairly bright highlights over a dark background: linear data with a
+    # bright object in it, or a very light stretch; the temporary stretch is
+    # the better run for both, hence Yes as the default there).
+    state = _starnet_stretch_state(doc)
+    if state == "unsure":
+        reply = QMessageBox.question(
+            main, _tr("Image Linearity"), _tr(
+                "Is the current image linear (not stretched yet)?\n\n"
+                "Yes: SASpro stretches it for StarNet and reverses the stretch afterwards, so the "
+                "result stays linear.\n"
+                "No: the image goes to StarNet as it is."),
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.Yes
+        )
+        is_linear = (reply == QMessageBox.StandardButton.Yes)
+    else:
+        is_linear = (state == "linear")
+        try:
+            if hasattr(main, "_log"):
+                main._log(
+                    "[StarNet] The image looks linear: stretching it for StarNet and "
+                    "reversing the stretch afterwards." if is_linear else
+                    "[StarNet] The image looks stretched: it goes to StarNet as it is.")
+        except Exception:
+            pass
     did_stretch = is_linear
 
     # stash params for replay-last
@@ -2609,10 +2625,6 @@ def _on_starnet_finished(main, doc, return_code, dialog, input_path, output_path
     else:
         stars_to_push = stars_only
 
-    # push Stars-Only as new document with suffix _stars
-    _push_as_new_doc(main, doc, stars_to_push, title_suffix="_stars", source="Stars-Only (StarNet)")
-    dialog.append_text("Stars-only image pushed.\n")
-
     # mask-blend starless with original using active mask, then overwrite current view
     dialog.append_text("Preparing to update current view with starless (mask-blend)...\n")
     final_starless = _mask_blend_with_doc_mask(doc, starless_rgb, original_rgb)
@@ -2625,7 +2637,7 @@ def _on_starnet_finished(main, doc, return_code, dialog, input_path, output_path
 
     try:
         meta = {
-            "step_name": "Stars Removed",
+            "step_name": "Stars Removed (StarNet)",
             "bit_depth": "32-bit floating point",
             "is_mono": bool(orig_was_mono),
         }
@@ -2669,12 +2681,17 @@ def _on_starnet_finished(main, doc, return_code, dialog, input_path, output_path
         doc.apply_edit(
             final_to_apply,
             metadata=meta,
-            step_name="Stars Removed"
+            step_name="Stars Removed (StarNet)"
         )
         if hasattr(main, "_log"):
             main._log("Stars Removed (StarNet)")
     except Exception as e:
         QMessageBox.critical(main, _tr("StarNet Error"), _tr("Failed to apply starless result:\n{0}").format(e))
+
+    # Push Stars-Only after the apply so the new doc's copied history
+    # includes this removal step.
+    _push_as_new_doc(main, doc, stars_to_push, title_suffix="_stars", source="Stars-Only (StarNet)")
+    dialog.append_text("Stars-only image pushed.\n")
 
     dialog.append_text("Temporary files cleaned up.\n")
     dialog.close()
@@ -2961,32 +2978,6 @@ def _darkstar_run_with_values(main, doc, v: dict):
 
         starless_rgb = starless_rgb.astype(np.float32, copy=False)
 
-        # ---- Optional stars-only push ----
-        if show_extracted_stars:
-            if stars_only is None:
-                # Safety fallback if someone changes engine params later
-                stars_only_rgb = np.clip(original_rgb - starless_rgb, 0.0, 1.0).astype(np.float32, copy=False)
-            else:
-                if stars_only.ndim == 2:
-                    stars_only_rgb = np.stack([stars_only]*3, axis=-1)
-                elif stars_only.ndim == 3 and stars_only.shape[2] == 1:
-                    stars_only_rgb = np.repeat(stars_only, 3, axis=2)
-                else:
-                    stars_only_rgb = stars_only.astype(np.float32, copy=False)
-
-            m3 = _active_mask3_from_doc(doc, stars_only_rgb.shape[1], stars_only_rgb.shape[0])
-            if m3 is not None:
-                stars_only_rgb *= m3
-                dlg.append_text("✅ Applied active mask to stars-only image.\n")
-
-            if orig_was_mono:
-                stars_to_push = stars_only_rgb.mean(axis=2).astype(np.float32, copy=False)
-            else:
-                stars_to_push = stars_only_rgb
-
-            _push_as_new_doc(main, doc, stars_to_push, title_suffix="_stars", source="Stars-Only (DarkStar)")
-            dlg.append_text("Stars-only image pushed.\n")
-
         # ---- Mask-blend starless into current doc ----
         final_starless = _mask_blend_with_doc_mask(doc, starless_rgb, original_rgb)
 
@@ -3000,7 +2991,7 @@ def _darkstar_run_with_values(main, doc, v: dict):
 
         try:
             meta = {
-                "step_name": "Stars Removed",
+                "step_name": "Stars Removed (Dark Star)",
                 "bit_depth": "32-bit floating point",
                 "is_mono": bool(orig_was_mono),
             }
@@ -3027,11 +3018,38 @@ def _darkstar_run_with_values(main, doc, v: dict):
                 meta["command_id"] = "remove_stars"
                 meta["preset"] = {"tool": "darkstar"}
 
-            doc.apply_edit(final_to_apply, metadata=meta, step_name="Stars Removed")
+            doc.apply_edit(final_to_apply, metadata=meta, step_name="Stars Removed (Dark Star)")
             if hasattr(main, "_log"):
                 main._log("Stars Removed (DarkStar, Cosmic Clarity 5)" if ai5 else "Stars Removed (DarkStar)")
         except Exception as e:
             QMessageBox.critical(main, _tr("Dark Star Error"), _tr("Failed to apply result:\n{0}").format(e))
+
+        # ---- Optional stars-only push (after the apply, so the new doc's
+        # copied history includes this removal step) ----
+        if show_extracted_stars:
+            if stars_only is None:
+                # Safety fallback if someone changes engine params later
+                stars_only_rgb = np.clip(original_rgb - starless_rgb, 0.0, 1.0).astype(np.float32, copy=False)
+            else:
+                if stars_only.ndim == 2:
+                    stars_only_rgb = np.stack([stars_only]*3, axis=-1)
+                elif stars_only.ndim == 3 and stars_only.shape[2] == 1:
+                    stars_only_rgb = np.repeat(stars_only, 3, axis=2)
+                else:
+                    stars_only_rgb = stars_only.astype(np.float32, copy=False)
+
+            m3 = _active_mask3_from_doc(doc, stars_only_rgb.shape[1], stars_only_rgb.shape[0])
+            if m3 is not None:
+                stars_only_rgb *= m3
+                dlg.append_text("✅ Applied active mask to stars-only image.\n")
+
+            if orig_was_mono:
+                stars_to_push = stars_only_rgb.mean(axis=2).astype(np.float32, copy=False)
+            else:
+                stars_to_push = stars_only_rgb
+
+            _push_as_new_doc(main, doc, stars_to_push, title_suffix="_stars", source="Stars-Only (DarkStar)")
+            dlg.append_text("Stars-only image pushed.\n")
 
         dlg.append_text("Done.\n")
         dlg.close()
@@ -3189,6 +3207,10 @@ def _push_as_new_doc(main, doc, arr: np.ndarray, title_suffix="_stars", source="
             "source": source,
         }
         newdoc = dm.open_array(arr.astype(np.float32, copy=False), metadata=meta, title=title)
+        # The by-product carries the source's history; callers push it after
+        # the starless apply_edit so the removal step is in it too.
+        from setiastro.saspro.doc_manager import inherit_history
+        inherit_history(newdoc, doc)
         if hasattr(main, "_spawn_subwindow_for"):
             main._spawn_subwindow_for(newdoc)
         _share_display_stretch(main, doc, newdoc)

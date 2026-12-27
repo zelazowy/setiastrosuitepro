@@ -263,7 +263,7 @@ class CLAHEDialogPro(QDialog):
 
         self.action_bar = ActionBar.dock(self, apply=self.btn_apply, cancel=self.btn_close, reset=self.btn_reset,
                                          help=self.btn_help, grip=self.preset_drag_handle,
-                                         settings=self.get_preset)
+                                         settings=self.get_preset, beside=(self._controls, 1))
 
         self._timer = QTimer(self); self._timer.setSingleShot(True)
         self._timer.timeout.connect(self._update_preview)
@@ -282,6 +282,7 @@ class CLAHEDialogPro(QDialog):
         panel = QWidget(self)
         v = QVBoxLayout(panel)
         v.setContentsMargins(0, 0, 0, 0)
+        self._controls = v
 
         grp = QGroupBox(self.tr("CLAHE Parameters")); grid = QGridLayout(grp)
 

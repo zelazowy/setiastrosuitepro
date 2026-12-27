@@ -56,10 +56,12 @@ from:</p>
       documents first. This option is auto-disabled when SASpro's file loader
       isn't available in the current build.</li>
 </ul>
-<p>Only one mode is active at a time &mdash; the inactive mode's widgets are
-greyed out so there's no ambiguity about which inputs will be used. The
-Luminance row in each mode is additionally greyed out until <b>Add a Luminance
+<p>Only the inputs of the chosen mode are shown. The
+Luminance row in each mode is greyed out until <b>Add a Luminance
 (L) channel</b> is ticked (&sect;&nbsp;4).</p>
+<p>The image on the right shows the combination of the channels chosen now
+and follows every setting. Its stretch is for display only;
+the new document gets the data as they are.</p>
 
 <h2>2. Views mode</h2>
 <p>Four combo boxes &mdash; Luminance, Red, Green, Blue &mdash; each showing every
@@ -121,8 +123,8 @@ user-overridable.</p>
 
 <h2>3. Files mode</h2>
 <p>Each Load&hellip; button opens an OS file dialog filtered to common astronomy
-formats. The chosen filename is shown next to its button; nothing is read from
-disk until Combine is pressed. Multi-channel files are supported &mdash; see
+formats. The chosen filename is shown next to its button, and the file is read once for
+the preview. Multi-channel files are supported &mdash; see
 &sect;&nbsp;6.1 for what happens to their channels, which differs between the
 colour channels and L.</p>
 
@@ -175,7 +177,7 @@ out; too low and everything crushes. Either way chroma suffers, because colour
 lives in the <i>ratios</i> between R, G and B and those only survive when the
 overall scale is right.</p>
 <p>The <b>What this means&hellip;</b> button in the dialog opens this same
-explanation in a scrollable window.</p>
+explanation in a scrollable window, and hovering over it shows the short version.</p>
 
 <h3>4.2 Advanced options</h3>
 <p>Collapsed by default, and disabled until the L option is ticked. These are the

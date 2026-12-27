@@ -59,6 +59,14 @@ spectra, measures them, fits the correction and applies it, then shows a
 one-line summary and every chart beside the settings. On a 12&nbsp;Mpx frame
 that takes about 6&ndash;10&nbsp;seconds; the first run of a session is the
 slower one, because SIMBAD is checked and the curve files are read once.</p>
+<p><b>Run it on the linear image, before any stretch.</b> SPCC measures the
+brightness of the stars, and a stretch changes each star's brightness by a
+different amount, so the colours worked out on a stretched image are wrong.
+Calibrate checks this first: if the image looks stretched it asks before it
+does anything, and <b>Calibrate Anyway</b> is there for an image that is
+linear after all. The check looks at how far the brightest parts of the picture
+sit above the background, which is what a stretch changes; a bright sky or a
+camera pedestal does not set it off.</p>
 <p>The image needs a plate solution. If it has none, Calibrate offers to run
 the plate solver first. <b>Undo</b> reverts the calibration like any other
 edit, so trying a different white reference is just Undo and Calibrate
@@ -89,10 +97,10 @@ stays shown there.</p>
 <p><b>Camera</b> picks <i>Mono camera + filters</i> or <i>One-shot colour (OSC)
 camera</i>. For an OSC camera, DSLR or smart telescope, choose it in <b>OSC
 camera</b> (type part of the name to search, e.g. <code>533</code> or
-<code>Seestar</code>). Its own R, G and B curves fill the R/G/B rows, greyed out,
-and the <b>Sensor (QE)</b> row shows <code>100%_QE_CURVE</code>: the camera's
-curves already hold the sensor's QE and its Bayer filters, so the sensor must not
-count twice. Cameras with the same sensor share its curves; each entry's tooltip
+<code>Seestar</code>). The camera has its own R, G and B curves, so the filter rows and
+the <b>Sensor (QE)</b> row are hidden while one is chosen: the camera's curves
+already hold the sensor's QE and its Bayer filters, and the sensor must not
+count twice. The second <b>LP/Cut</b> row appears once the first is set. Cameras with the same sensor share its curves; each entry's tooltip
 names the sensor, the camera's front window and where the curves came from.</p>
 <ul>
   <li><b>A camera with a UV/IR-cut window</b> (ZWO's colour cameras, and others
@@ -130,7 +138,7 @@ filters you had chosen there.</p>
       your current R/G/B, sensor and LP choices plotted, and anything you save
       shows up in these lists immediately. (It replaces the old
       <i>Add Custom</i> / <i>Remove</i> buttons.)</li>
-  <li><b>Open SASP Viewer</b> &mdash; plots the chain against any star; see
+  <li><b>Open SASP Viewer</b> (under <b>Advanced</b>) &mdash; plots the chain against any star; see
       below.</li>
   <li><b>Background Neutralization</b> (default on) &mdash; before calibrating,
       removes each channel's pedestal and makes the sky neutral gray, from the
@@ -140,7 +148,7 @@ filters you had chosen there.</p>
       already neutralized the background with a sky sample you picked. Look at
       the result with a linked stretch: an unlinked stretch balances each
       channel on its own and hides the calibration.</li>
-  <li><b>Star detect &sigma;</b> with <b>Auto</b> (default on) &mdash; the
+  <li><b>Star detect &sigma;</b> with <b>Auto</b> (under <b>Advanced</b>, default on) &mdash; the
       detection threshold. Auto finds it for you (&sect;2.1); uncheck Auto to
       force a value.</li>
 </ul>
@@ -306,7 +314,7 @@ are <code>HA</code>, <code>HB</code>, <code>OIII</code>, <code>SII</code> and
 stars.</p>
 
 <h3>The SASP Viewer &mdash; see your optical chain against any star</h3>
-<p>Click <b>Open SASP Viewer</b> (under the filter lists) to open a window that
+<p>Click <b>Open SASP Viewer</b> (under <b>Advanced</b>) to open a window that
 sends any star from the Pickles library through an optical chain and shows what
 each channel collects. It doesn't touch the image. It opens on SPCC's current
 chain (camera, sensor, filters, LP/cut filters and white reference), and pressing

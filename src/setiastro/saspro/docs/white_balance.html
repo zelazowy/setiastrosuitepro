@@ -44,7 +44,8 @@ diagnostic before/after plot.</p>
 
 <h2>1. Using the tool</h2>
 <p>Pick a mode from the <b>White Balance Type</b> dropdown; the relevant controls
-appear below. Then <b>Apply</b>.</p>
+appear below, and the image on the right shows the result of the current
+settings, mask included. Then <b>Apply</b>.</p>
 
 <h3>Star-Based (default)</h3>
 <ul>
@@ -55,25 +56,23 @@ appear below. Then <b>Apply</b>.</p>
       manually. The choice is remembered.</li>
   <li><b>Detection threshold (&sigma;)</b> &mdash; manual threshold in units of
       background noise. Lower finds more stars but risks nebulosity and noise.</li>
-  <li><b>Advanced Color Matrix WB</b> &mdash; solve a 3&times;3 matrix that rotates
+  <li><b>Color matrix (advanced)</b> &mdash; solve a 3&times;3 matrix that rotates
       the stellar colour scatter onto the blackbody locus (&sect;2.5), rather than
       per-channel gains. <b>Not recommended for narrowband/duoband data</b>
       &mdash; emission lines sit off the locus and the matrix will shift them.</li>
-  <li><b>Autostretch overlay preview</b> &mdash; stretch the on-screen preview so
-      faint stars are visible; the maths runs on the linear data.</li>
-  <li>The <b>live preview</b> shows the background-neutralized image with the
-      detected stars circled, and the current star count. Changing settings
-      debounces and re-detects.</li>
+  <li><b>Show detected stars</b> &mdash; circles the stars used for the solution on
+      the preview. The star count is shown under the settings, and changing a
+      setting detects again once you pause.</li>
 </ul>
 
 <h3>Manual</h3>
-<p>Three gain spinboxes (R / G / B, range 0.5&ndash;1.5) scale each channel
+<p>Three gain spinboxes (R / G / B, range 0.5&ndash;1.5), each with a slider, scale each channel
 directly. Useful for fine-tuning after an automatic pass or dialing in a known
 cast.</p>
 
 <h3>Auto</h3>
-<p>Grey-world: each channel is scaled so its mean matches the overall mean. One
-button, no settings &mdash; fast and simple, but only right when the scene really
+<p>Grey-world: each channel is scaled so its mean matches the overall mean. There are
+no settings &mdash; fast and simple, but only right when the scene really
 averages to grey.</p>
 
 <h3>Apply, grip &amp; the diagnostic plot</h3>

@@ -47,12 +47,16 @@ _DISPLAY_TARGET_MEDIAN = 0.25
 # "first_nonzero" : subtract the smallest strictly-positive value — useful when
 #                   an image has a hard zero floor but real signal begins at a
 #                   small offset
+# "fixed"         : subtract the amount the user enters, in 16-bit ADU — the
+#                   units the Stacking Suite's Pedestal is set in, so a known
+#                   pedestal comes out exactly
 MODE_LABELS = {
     "min":           QT_TRANSLATE_NOOP("Pedestal", "Image minimum"),
     "percentile":    QT_TRANSLATE_NOOP("Pedestal", "Low percentile (P{pct})"),
     "first_nonzero": QT_TRANSLATE_NOOP("Pedestal", "First non-zero value"),
+    "fixed":         QT_TRANSLATE_NOOP("Pedestal", "Fixed value"),
 }
-_MODE_ORDER = ["min", "percentile", "first_nonzero"]
+_MODE_ORDER = ["min", "percentile", "first_nonzero", "fixed"]
 
 
 # ─────────────────────────────────────────────────────────────────────────
@@ -60,7 +64,7 @@ _MODE_ORDER = ["min", "percentile", "first_nonzero"]
 # ─────────────────────────────────────────────────────────────────────────
 from setiastro.saspro.pedestal_math import (  # noqa: F401  (Qt-free math, kept importable from here)
     _prep_float01, _pedestal_scalar, compute_pedestal, remove_pedestal_array,
-    _describe_pedestal, _remove_pedestal_array,
+    _describe_pedestal, _remove_pedestal_array, ADU16,
 )
 
 
@@ -167,6 +171,7 @@ class _PedestalPreviewWorker(QThread):
                 mode=self.params["mode"],
                 pct=float(self.params["percentile"]),
                 per_channel=bool(self.params["per_channel"]),
+                fixed=float(self.params.get("value", 0.0)) / ADU16,
             )
             if self.mask is not None:
                 out = _blend_mask(out, src, self.mask)
@@ -239,14 +244,12 @@ class RemovePedestalDialog(QDialog):
         main = QHBoxLayout(self)
 
         # Left column (controls)
-        left = QVBoxLayout()
+        controls = QWidget(self)
+        controls.setFixedWidth(320)
+        left = QVBoxLayout(controls)
+        left.setContentsMargins(0, 0, 0, 0)
         info = QLabel(
-            self.tr("Subtract a pedestal (a constant offset) from the image.\n\n"
-            "• Image minimum — classic; removes the darkest value per channel.\n"
-            "• Low percentile — ignores a few grossly-low cold pixels that would\n"
-            "  otherwise peg the floor and make min-subtract do nothing.\n"
-            "• First non-zero value — subtracts the smallest value above zero,\n"
-            "  for data sitting on a hard zero floor with a small real offset.")
+            self.tr("Subtract a pedestal (a constant offset) from the image.")
         )
         info.setWordWrap(True)
         left.addWidget(info)
@@ -258,9 +261,15 @@ class RemovePedestalDialog(QDialog):
         self.cmb_mode.setCurrentIndex(0)  # "min" default
         self.cmb_mode.currentIndexChanged.connect(self._on_mode_changed)
         self.cmb_mode.setToolTip(self.tr(
-            "Which value is taken as the pedestal and subtracted from every pixel. "
-            "Image minimum suits most images; use Low percentile when a few very dark "
-            "pixels make Image minimum subtract almost nothing."))
+            "Which value is taken as the pedestal and subtracted from every pixel.\n\n"
+            "• Image minimum: the darkest value per channel. Suits most images.\n"
+            "• Low percentile: ignores a few very dark pixels that make Image minimum "
+            "subtract almost nothing.\n"
+            "• First non-zero value: the smallest value above zero, for data sitting on "
+            "a hard zero floor with a small real offset.")
+            + "\n" + self.tr(
+            "• Fixed value — subtracts the amount you enter, in 16-bit ADU,\n"
+            "  such as the pedestal the Stacking Suite added."))
         _lbl_mode = QLabel(self.tr("Subtract:"))
         _lbl_mode.setToolTip(self.cmb_mode.toolTip())
         left.addWidget(_lbl_mode)
@@ -282,6 +291,24 @@ class RemovePedestalDialog(QDialog):
         self.spin_pct.valueChanged.connect(lambda *_: self._schedule_preview())
         left.addWidget(self.lbl_pct)
         left.addWidget(self.spin_pct)
+
+        # Fixed value (only relevant for fixed mode). 16-bit ADU: the units
+        # the Stacking Suite's Pedestal is entered in.
+        self.lbl_fixed = QLabel(self.tr("Value (ADU):"))
+        self.spin_fixed = QDoubleSpinBox()
+        self.spin_fixed.setRange(0.0, 65535.0)
+        self.spin_fixed.setDecimals(2)
+        self.spin_fixed.setSingleStep(1.0)
+        self.spin_fixed.setValue(0.0)
+        self.spin_fixed.setToolTip(
+            self.tr("Amount to subtract from every channel, in 16-bit ADU\n"
+            "(the value / 65535 on SASpro's 0-1 scale). The Stacking Suite's\n"
+            "Pedestal uses the same units, so entering the pedestal it added\n"
+            "removes exactly that much."))
+        self.lbl_fixed.setToolTip(self.spin_fixed.toolTip())
+        self.spin_fixed.valueChanged.connect(lambda *_: self._schedule_preview())
+        left.addWidget(self.lbl_fixed)
+        left.addWidget(self.spin_fixed)
 
         # Per-channel
         self.chk_per_channel = QCheckBox(self.tr("Per-channel (RGB)"))
@@ -314,12 +341,8 @@ class RemovePedestalDialog(QDialog):
         left.addWidget(self.lbl_vals)
 
         # Buttons row
-        self.btn_preview = QPushButton(self.tr("Preview"))
         self.btn_apply = QPushButton(Buttons.apply())
         self.btn_reset = make_reset_button(self)
-        self.btn_preview.setToolTip(self.tr(
-            "Recompute the preview now. It also updates by itself when you change a "
-            "setting."))
         self.btn_apply.setToolTip(self.tr(
             "Subtract the pedestal from the image as one undoable step, then close. "
             "An active mask limits the change to the masked area."))
@@ -340,7 +363,7 @@ class RemovePedestalDialog(QDialog):
         )
         self.btn_help = make_help_button("pedestal", self)
 
-        main.addLayout(left, 0)
+        main.addWidget(controls)
 
         # Right column (preview with zoom/pan)
         right = QVBoxLayout()
@@ -361,12 +384,11 @@ class RemovePedestalDialog(QDialog):
         right.addWidget(self.scroll, 1)
         main.addLayout(right, 1)
 
-        ActionBar.dock(self, apply=self.btn_apply, preview=self.btn_preview, reset=self.btn_reset,
+        ActionBar.dock(self, apply=self.btn_apply, reset=self.btn_reset,
                        help=self.btn_help, grip=self.preset_drag_handle)
         open_large(self)
 
         # signals
-        self.btn_preview.clicked.connect(self._start_preview_job)
         self.btn_apply.clicked.connect(self._apply_to_doc)
         self.btn_reset.clicked.connect(self._reset_to_factory)
 
@@ -407,8 +429,13 @@ class RemovePedestalDialog(QDialog):
 
     def _sync_pct_enabled(self):
         is_pct = (self._current_mode() == "percentile")
-        self.lbl_pct.setEnabled(is_pct)
-        self.spin_pct.setEnabled(is_pct)
+        self.lbl_pct.setVisible(is_pct)
+        self.spin_pct.setVisible(is_pct)
+        # a fixed value is one number for every channel
+        is_fixed = (self._current_mode() == "fixed")
+        self.lbl_fixed.setVisible(is_fixed)
+        self.spin_fixed.setVisible(is_fixed)
+        self.chk_per_channel.setEnabled(not is_fixed)
 
     def _reset_to_factory(self):
         restore_controls(self._factory)
@@ -504,6 +531,7 @@ class RemovePedestalDialog(QDialog):
                 mode=self._current_mode(),
                 pct=float(self.spin_pct.value()),
                 per_channel=self.chk_per_channel.isChecked(),
+                fixed=float(self.spin_fixed.value()) / ADU16,
             )
         except Exception as e:
             self.lbl_vals.setText(self.tr("Subtracting: (error: {0})").format(e))
@@ -554,9 +582,10 @@ class RemovePedestalDialog(QDialog):
     def _pedestal_params(self) -> dict:
         """Canonical preset — single source of truth for apply + the drag handle."""
         return {
-            "mode":        self._current_mode(),               # "min"|"percentile"|"first_nonzero"
+            "mode":        self._current_mode(),               # "min"|"percentile"|"first_nonzero"|"fixed"
             "percentile":  float(self.spin_pct.value()),       # only meaningful for percentile mode
             "per_channel": bool(self.chk_per_channel.isChecked()),
+            "value":       float(self.spin_fixed.value()),     # 16-bit ADU; fixed mode only
         }
 
     def seed_from_preset(self, p: dict | None) -> None:
@@ -564,7 +593,7 @@ class RemovePedestalDialog(QDialog):
         controls, so a double-clicked shortcut opens the dialog seeded."""
         if not p:
             return
-        widgets = [self.cmb_mode, self.spin_pct, self.chk_per_channel]
+        widgets = [self.cmb_mode, self.spin_pct, self.chk_per_channel, self.spin_fixed]
         for w in widgets:
             try:
                 w.blockSignals(True)
@@ -579,6 +608,7 @@ class RemovePedestalDialog(QDialog):
             self.spin_pct.setValue(pct)
 
             self.chk_per_channel.setChecked(bool(p.get("per_channel", True)))
+            self.spin_fixed.setValue(float(p.get("value", 0.0) or 0.0))
 
             # refresh percentile label text now that value is set
             idx = self.cmb_mode.currentIndex()
@@ -607,6 +637,7 @@ class RemovePedestalDialog(QDialog):
                     mode=self._current_mode(),
                     pct=float(self.spin_pct.value()),
                     per_channel=self.chk_per_channel.isChecked(),
+                    fixed=float(self.spin_fixed.value()) / ADU16,
                 )
             from setiastro.saspro.ops.apply_result import apply_result
             from setiastro.saspro.ops.tool_registry import ToolContext

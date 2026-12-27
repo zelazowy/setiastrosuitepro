@@ -179,6 +179,7 @@ from setiastro.saspro.gaia_downloader import GaiaSpectraDB
 from setiastro.saspro.gaia_database import get_library
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.widgets.action_bar import ActionBar
+from setiastro.saspro.widgets.collapsible_section import CollapsibleSection
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
 
@@ -202,6 +203,9 @@ from setiastro.saspro.sfcc import (
     sep_detect_auto_sigma,
     measure_stars_rgb_photometry,
     drop_saturated_matches,
+    _count_spectrum_stars,
+    _spectrum_stars_saturated,
+    _confirm_linear,
     _read_sasp_tables,
     _SimbadPrefetch,
     _primary_button_sheet,
@@ -209,6 +213,7 @@ from setiastro.saspro.sfcc import (
     _star_source_counts,
     _relayout_on_draw,
     _grow_to_fit,
+    fit_settings,
     _seed_sep_rng,
     _RunButtonState,
     _message_box_for,
@@ -2404,8 +2409,8 @@ class SSSCDialog(QDialog):
         self.lp_filter_combo2 = _combo()
         rgb_tip = self.tr(
             "This channel's filter (e.g. ANTLIA_V_PRO_SERIES_R) on a mono camera. With a one-shot "
-            "colour camera, DSLR or smart telescope, choose it under Camera above: these rows then "
-            "show its own colour curves.")
+            "colour camera, DSLR or smart telescope, choose it under Camera above: its own colour "
+            "curves are used then.")
         for cb in (self.r_filter_combo, self.g_filter_combo, self.b_filter_combo):
             cb.setToolTip(rgb_tip)
         for cb in (self.lp_filter_combo, self.lp_filter_combo2):
@@ -2438,10 +2443,6 @@ class SSSCDialog(QDialog):
         self.nb_balance_combo = spectral_nb.add_balance_row(
             self, form, "SSSC", (self.r_filter_combo, self.g_filter_combo, self.b_filter_combo,
                                  self.lp_filter_combo, self.lp_filter_combo2))
-        note = QLabel(self.tr("No sensor curve: SSSC solves the sensor's response from the stars."))
-        note.setWordWrap(True)
-        note.setEnabled(False)            # the theme's quieter text colour
-
         tools = QHBoxLayout()
         self.curve_mgr_btn = QPushButton(self.tr("Filter / Sensor Curves…"))
         self.curve_mgr_btn.setToolTip(
@@ -2459,12 +2460,19 @@ class SSSCDialog(QDialog):
         self.nb_btn.clicked.connect(lambda: spectral_nb.open_narrowband(self))
         tools.addWidget(self.curve_mgr_btn)
         tools.addWidget(self.nb_btn)
-        tools.addWidget(self.sasp_btn)
         chain_l = QVBoxLayout(chain)
         chain_l.addLayout(form)
-        chain_l.addWidget(note)
         chain_l.addLayout(tools)
         col.addWidget(chain)
+        # A second cut filter is rare: its row comes with the first one.
+        def _show_lp2(*_):
+            form.setRowVisible(self.lp_filter_combo2, any(
+                cb.currentText() != "(None)" for cb in (self.lp_filter_combo, self.lp_filter_combo2)))
+            fit_settings(self)
+        for cb in (self.lp_filter_combo, self.lp_filter_combo2):
+            cb.currentTextChanged.connect(_show_lp2)
+        _show_lp2()
+        self.osc_chooser.changed.connect(lambda: fit_settings(self))
 
         # ── Session history: which session these settings select, and what it
         # has built up. Live: follows every filter or camera-name change.
@@ -2473,13 +2481,16 @@ class SSSCDialog(QDialog):
         self._session_info_timer.setSingleShot(True)
         self._session_info_timer.setInterval(200)
         self._session_info_timer.timeout.connect(self._update_session_info_label)
-        hist = QGroupBox(self.tr("Session History"))
+        hist = self.sec_history = CollapsibleSection(
+            self.tr("Session History"), expanded=QSettings().value("SSSC/HistoryOpen", False, type=bool))
+        hist.toggled.connect(lambda on: QSettings().setValue("SSSC/HistoryOpen", bool(on)))
+        hist.toggled.connect(lambda _on: fit_settings(self))
         hist.setToolTip(self.tr(
             "Every calibration is saved under a session: the R/G/B filters, LP filters and\n"
             "camera / rig name together. Each run is solved on its own stars; the saved\n"
             "R(λ) curves and their uncertainties are the record the multi-night Stage 4\n"
             "will combine."))
-        hl = QVBoxLayout(hist)
+        hl = hist.body_layout()
         cam_row = QHBoxLayout()
         cam_lbl = QLabel(self.tr("Camera / Rig:"))
         cam_row.addWidget(cam_lbl)
@@ -2527,8 +2538,6 @@ class SSSCDialog(QDialog):
         hist_btns.addWidget(self.clear_session_btn)
         hist_btns.addStretch(1)
         hl.addLayout(hist_btns)
-        col.addWidget(hist)
-
         # ── Options, with the rarely touched ones folded away ─────────────────
         opts = QGroupBox(self.tr("Options"))
         ol = QVBoxLayout(opts)
@@ -2541,20 +2550,15 @@ class SSSCDialog(QDialog):
             "background with a sky sample you picked."))
         ol.addWidget(self.neutralize_chk)
 
-        self.adv_toggle = QToolButton()
-        self.adv_toggle.setText(self.tr("Advanced"))
-        self.adv_toggle.setToolTip(self.tr(
-            "Show or hide the star detection threshold, the R(λ) control points and the star limit."))
-        self.adv_toggle.setCheckable(True)
-        self.adv_toggle.setChecked(False)
-        self.adv_toggle.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
-        self.adv_toggle.setArrowType(Qt.ArrowType.RightArrow)
-        self.adv_toggle.setAutoRaise(True)
-        ol.addWidget(self.adv_toggle)
+        col.addWidget(opts)
+        col.addWidget(self.sec_history)
 
-        self.adv_panel = QWidget()
-        adv = QFormLayout(self.adv_panel)
-        adv.setContentsMargins(16, 0, 0, 0)
+        self.sec_advanced = CollapsibleSection(self.tr("Advanced"))
+        self.sec_advanced.header.setToolTip(self.tr(
+            "Show or hide the star detection threshold, the R(λ) control points and the star limit."))
+        self.sec_advanced.toggled.connect(lambda _on: fit_settings(self))
+        adv = QFormLayout()
+        self.sec_advanced.body_layout().addLayout(adv)
         sig_row = QHBoxLayout()
         self.sep_thr_spin = QSpinBox()
         self.sep_thr_spin.setRange(2, 100)
@@ -2577,7 +2581,8 @@ class SSSCDialog(QDialog):
         self.auto_sigma_chk.toggled.connect(self._on_auto_sigma_toggled)
         sig_row.addWidget(self.auto_sigma_chk)
         sig_row.addStretch(1)
-        self.sep_thr_spin.setEnabled(not self.auto_sigma_chk.isChecked())
+        self.sep_thr_spin.setVisible(False)       # only without Auto
+        self.auto_sigma_chk.toggled.connect(lambda on: self.sep_thr_spin.setVisible(not on))
         adv.addRow(self.tr("Star σ:"), sig_row)
         sig_lbl = adv.labelForField(sig_row)
         if sig_lbl is not None:
@@ -2612,15 +2617,12 @@ class SSSCDialog(QDialog):
         max_lbl = adv.labelForField(self.max_stars_spin)
         if max_lbl is not None:
             max_lbl.setToolTip(self.max_stars_spin.toolTip())
-        self.adv_panel.setVisible(False)
-        ol.addWidget(self.adv_panel)
-
-        def _toggle_adv(on):
-            self.adv_panel.setVisible(bool(on))
-            self.adv_toggle.setArrowType(Qt.ArrowType.DownArrow if on else Qt.ArrowType.RightArrow)
-        self.adv_toggle.toggled.connect(_toggle_adv)
-        col.addWidget(opts)
-        col.addStretch(1)
+        viewer_row = QHBoxLayout()
+        viewer_row.addWidget(self.sasp_btn)
+        viewer_row.addStretch(1)
+        self.sec_advanced.body_layout().addLayout(viewer_row)
+        col.addWidget(self.sec_advanced)
+        buttons_at = col.count()
 
         # ── Status, run, close ────────────────────────────────────────────────
         self.count_label = QLabel(self.tr(
@@ -2638,6 +2640,7 @@ class SSSCDialog(QDialog):
         self.progress_bar.setMaximumHeight(6)
         self.progress_bar.setVisible(False)
         col.addWidget(self.progress_bar)
+        col.addStretch(1)
 
         self.factory_reset_btn = make_reset_button(self)
         self.factory_reset_btn.clicked.connect(self._reset_to_factory)
@@ -2688,7 +2691,8 @@ class SSSCDialog(QDialog):
 
         # _RunButtonState colours the button: plain once the image is calibrated.
         ActionBar.dock(self, apply=self.run_btn, cancel=self.close_btn, reset=self.factory_reset_btn,
-                       help=self.btn_help, grip=self.shortcut_grip, accent=False)
+                       help=self.btn_help, grip=self.shortcut_grip, accent=False,
+                       beside=(col, buttons_at))
 
         # ── Persist filter combos ─────────────────────────────────────────────
         self.r_filter_combo.currentIndexChanged.connect(
@@ -2719,6 +2723,10 @@ class SSSCDialog(QDialog):
             self._schedule_session_info()       # its hint lines use theme colours
         super().changeEvent(ev)
 
+    def showEvent(self, ev):
+        super().showEvent(ev)
+        fit_settings(self)
+
     def reject(self):
         if getattr(self, "_running", False):
             return            # a run is pumping events; closing now would pull the dialog out from under it
@@ -2733,7 +2741,7 @@ class SSSCDialog(QDialog):
 
     def _ensure_plate_solution(self) -> bool:
         """The active view has a celestial WCS, or the user had it solved now."""
-        doc = self.doc_manager.get_active_document()
+        doc = self._target_document()
         if doc is None or getattr(doc, "image", None) is None:
             from setiastro.saspro.widgets.action_prompt import offer_open_image
             offer_open_image(self, self.tr("No Image"))
@@ -2776,7 +2784,16 @@ class SSSCDialog(QDialog):
                 "SSSC calibrates color images, and the active image is mono. Click the window of a "
                 "color (RGB) image so it is the active image, then Calibrate again."))
             return
-        if not self._ensure_plate_solution():
+        if not _confirm_linear(self, "SSSC", img):
+            return
+        self._run_doc = doc                  # the whole run works on this image
+        try:
+            solved = self._ensure_plate_solution()
+        except Exception:
+            self._run_doc = None
+            raise
+        if not solved:
+            self._run_doc = None
             return
         t0 = time.perf_counter()
         self._one_click = True
@@ -2789,11 +2806,12 @@ class SSSCDialog(QDialog):
             if self.star_list:
                 ok = bool(self.run_sssc())
         finally:
+            self._run_doc = None
             self._one_click = False
             self._set_running(False)
         if ok:
             self._show_results(time.perf_counter() - t0)
-            self._run_state.mark_done(self.doc_manager.get_active_document())
+            self._run_state.mark_done(doc)
 
     def _show_results(self, seconds: float):
         r = self._last_result or {}
@@ -2925,7 +2943,7 @@ class SSSCDialog(QDialog):
         auto_sig = s.value(_SK_AUTO_SIG, True, type=bool)
         if hasattr(self, "auto_sigma_chk"):
             self.auto_sigma_chk.setChecked(bool(auto_sig))
-            self.sep_thr_spin.setEnabled(not bool(auto_sig))
+            self.sep_thr_spin.setVisible(not bool(auto_sig))
 
         self.max_stars_spin.setValue(int(s.value("SSSC/MaxStars", 500)))
 
@@ -3017,10 +3035,6 @@ class SSSCDialog(QDialog):
     SSSC_AUTO_SIGMA_MIN_STARS = 1200
 
     def _on_auto_sigma_toggled(self, on: bool):
-        try:
-            self.sep_thr_spin.setEnabled(not bool(on))
-        except Exception:
-            pass
         QSettings().setValue(_SK_AUTO_SIG, bool(on))
 
     def _auto_sigma_enabled(self) -> bool:
@@ -3063,8 +3077,17 @@ class SSSCDialog(QDialog):
 
     # ── View plumbing ─────────────────────────────────────────────────────────
 
+    def _target_document(self):
+        """The image this run works on: the one that was active when Calibrate
+        was pressed, for the whole run (calibrate() pins it); the active image
+        otherwise. Each step used to ask for the active image again, so a
+        click on another view while the stars were being looked up moved the
+        rest of the run onto that view."""
+        doc = getattr(self, "_run_doc", None)
+        return doc if doc is not None else self.doc_manager.get_active_document()
+
     def _get_active_image_and_header(self):
-        doc = self.doc_manager.get_active_document()
+        doc = self._target_document()
         if doc is None:
             return None, None, None
         img  = doc.image
@@ -3201,7 +3224,7 @@ class SSSCDialog(QDialog):
         """Step 0: plate-solve the active document in place so Step 1 has a WCS."""
         from setiastro.saspro.plate_solver import plate_solve_doc_inplace
 
-        doc = self.doc_manager.get_active_document()
+        doc = self._target_document()
         if doc is None or getattr(doc, "image", None) is None:
             from setiastro.saspro.widgets.action_prompt import offer_open_image
             offer_open_image(self, self.tr("No Image"))
@@ -3946,6 +3969,8 @@ SSSC is part of SetiAstro Suite Pro &mdash; www.setiastro.com
         if not cam:
             lines.append(hint(tr("Name the camera / rig to keep each setup's history apart.")))
         self.session_info_lbl.setText("<br>".join(lines))
+        self.sec_history.set_summary(cam or tr("{0} run(s)").format(len(runs)))
+        fit_settings(self)
         self.clear_session_btn.setEnabled(bool(runs))
 
     def _open_session_history(self):
@@ -3979,7 +4004,7 @@ SSSC is part of SetiAstro Suite Pro &mdash; www.setiastro.com
             QMessageBox.warning(self, self.tr("Error"), self.tr("Select a white reference SED."))
             return
 
-        doc = self.doc_manager.get_active_document()
+        doc = self._target_document()
         if doc is None or doc.image is None:
             from setiastro.saspro.widgets.action_prompt import offer_open_image
             offer_open_image(self, self.tr("No Image"))
@@ -4081,6 +4106,8 @@ SSSC is part of SetiAstro Suite Pro &mdash; www.setiastro.com
             return
 
         # Saturated stars out, before the cap so it still fills.
+        n_all = len(raw_matches)
+        n_spec = _count_spectrum_stars(raw_matches, self.star_list)
         n_sat = drop_saturated_matches(sat_src, raw_matches)
         if n_sat:
             _sfcc_status(self, f"Left out {n_sat} saturated or nearly saturated stars "
@@ -4088,6 +4115,10 @@ SSSC is part of SetiAstro Suite Pro &mdash; www.setiastro.com
         if not raw_matches:
             QMessageBox.warning(self, self.tr("No Matches"),
                 self.tr("Every matched star is saturated: there is none to measure a colour from."))
+            return
+        if _spectrum_stars_saturated(self, QMessageBox, "SSSC", n_spec,
+                                     _count_spectrum_stars(raw_matches, self.star_list),
+                                     n_sat, n_all, sat_src):
             return
 
         MAX_PHOT_STARS = int(self.max_stars_spin.value()) if hasattr(self, "max_stars_spin") else 500

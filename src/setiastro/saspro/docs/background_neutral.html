@@ -40,8 +40,8 @@ background level while bright highlights (stars, bright nebulosity) are left
 untouched &mdash; so colour balance in the signal survives.</p>
 
 <h2>1. Using the tool</h2>
-<p>Pick a patch of empty sky &mdash; manually or automatically &mdash; and click
-<b>Apply</b>. SASpro computes the per-channel medians inside the
+<p>The tool picks a patch of empty sky when it opens. Check it, draw your own if
+it is not pure sky, and click <b>Apply</b>. SASpro computes the per-channel medians inside the
 box, picks the mean as the common target, and rebalances the channels so the
 background reaches it.</p>
 
@@ -69,8 +69,8 @@ background reaches it.</p>
   <li><b>Apply</b> commits a &ldquo;Background Neutralization&rdquo;
       step (and records the sample box so the operation is replayable);
       <b>Cancel</b> closes without changes. The dialog follows the active image
-      window, so clicking a different view loads it in place and clears the
-      sample box: draw a new one, or click Find Background, for that image.</li>
+      window, so clicking a different view loads it in place and picks a new
+      sample box for that image.</li>
   <li><b>Grip</b> (bottom-left) drags to the canvas to mint a shortcut &mdash;
       with a box, as a <code>rect</code> preset; without one, as <code>auto</code>
       so each drop re-finds its own patch.</li>

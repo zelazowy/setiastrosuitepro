@@ -70,6 +70,14 @@ response, applies the correction, and shows a summary and every chart beside
 the settings. On a 12&nbsp;Mpx frame that takes about 6&ndash;11&nbsp;seconds;
 the first run of a session is the slower one. Continuing a long-term
 calibration on the same equipment is just &ldquo;open, Calibrate&rdquo;.</p>
+<p><b>Run it on the linear image, before any stretch.</b> SSSC measures the
+brightness of the stars, and a stretch changes each star's brightness by a
+different amount, so the colours worked out on a stretched image are wrong.
+Calibrate checks this first: if the image looks stretched it asks before it
+does anything, and <b>Calibrate Anyway</b> is there for an image that is
+linear after all. The check looks at how far the brightest parts of the picture
+sit above the background, which is what a stretch changes; a bright sky or a
+camera pedestal does not set it off.</p>
 <p>SSSC needs a plate solution to map pixels to sky coordinates. If the active
 document already has a WCS it's used directly; otherwise Calibrate offers to run
 the plate solver first. <b>Undo</b> reverts the calibration like any other
@@ -84,8 +92,8 @@ edit.</p>
   <li><b>Camera</b> &mdash; <i>Mono camera + filters</i>, or <i>One-shot colour
       (OSC) camera</i>. For an OSC camera, DSLR or smart telescope, choose it in
       <b>OSC camera</b> (type part of the name, e.g. <code>533</code> or
-      <code>Seestar</code>): its own R, G and B curves fill the R/G/B rows, greyed
-      out. Those curves are the Bayer filters times the sensor's QE (and the
+      <code>Seestar</code>): it has its own R, G and B curves, so the filter rows are
+      hidden. Those curves are the Bayer filters times the sensor's QE (and the
       camera's UV/IR-cut window, where it has one), so SSSC solves for what the
       published curves leave out rather than for the whole QE. A camera with a
       clear (AR) window passes infrared: put the UV/IR-cut or light-pollution
@@ -108,18 +116,19 @@ edit.</p>
       A filter a saved setting or preset puts in another list's slot still loads and
       stays shown there.</li>
   <li><b>LP/Cut 1 &amp; 2</b> &mdash; any light-pollution or cut filters in
-      the light path. These multiply into all three channels.</li>
+      the light path. These multiply into all three channels. The second row
+      appears once the first is set.</li>
   <li>Notice there is <b>no sensor QE picker</b> &mdash; that's the whole
       point. SSSC is <i>solving</i> for the QE, so it can't be an input.</li>
   <li><b>Filter / Sensor Curves&hellip;</b> opens the
       <a href="curve_manager.html" style="color:#88ffcc;">Curve Manager</a> &mdash; paste
       a curve, import a CSV, digitize a datasheet chart or generate a bandpass; new
-      curves appear in the filter lists immediately. <b>SASP Viewer</b> opens the
+      curves appear in the filter lists immediately. <b>SASP Viewer</b> (under <b>Advanced</b>) opens the
       curve explorer on SSSC's optical chain (see the SPCC documentation for
       details). SSSC's chain has no sensor curve, so the viewer starts with
       <b>Sensor (QE)</b> at <i>(None)</i>; pick your sensor there to see it. It is
       also the quick way to sanity-check a custom filter curve you just added.</li>
-  <li><b>Session History &rarr; Camera / Rig</b> &mdash; free-text label such as
+  <li><b>Session History &rarr; Camera / Rig</b> (folded away; click to open) &mdash; free-text label such as
       <code>IMX492 &middot; EdgeHD f/7</code>. Together with the filter
       selections this uniquely identifies the imaging train, and separates the
       saved <code>R(&lambda;)</code> history per sensor/optical train so that
@@ -217,7 +226,8 @@ session history.</p>
 <p>SSSC accumulates calibration quality across runs. Every solve is saved,
 keyed on the filter + camera combination, into the Gaia XP sqlite cache:</p>
 <ul>
-  <li>The <b>Session History</b> box always shows which session the current
+  <li>The <b>Session History</b> section names the rig or the number of
+      saved runs while it is folded. Open, it shows which session the current
       settings select, and follows every filter or Camera / Rig change as you
       make it:
       <ul>
