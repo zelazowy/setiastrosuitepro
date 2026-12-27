@@ -13,7 +13,7 @@ from PyQt6.QtCore import (
 )
 from PyQt6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QScrollArea,
-    QFileDialog, QInputDialog, QMessageBox, QGridLayout, QCheckBox, QSizePolicy,
+    QFileDialog, QMessageBox, QGridLayout, QCheckBox, QSizePolicy,
     QSlider
 )
 from PyQt6.QtGui import (
@@ -28,8 +28,7 @@ from setiastro.saspro.legacy.numba_utils import applySCNR_numba, adjust_saturati
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.thread_keeper import start_owned_thread
 from setiastro.saspro.widgets.guide_hint import point_at
-from setiastro.saspro.widgets.action_prompt import Action, ask_action
-from setiastro.saspro.view_drop import install_view_drop
+from setiastro.saspro.widgets.channel_picker import ChannelPicker
 
 # Optional: your stretch helpers (only used if you’d like to pre-stretch inputs)
 # from imageops.stretch import stretch_mono_image, stretch_color_image
@@ -143,7 +142,9 @@ class NBtoRGBStars(QWidget):
 
         # output
         self.final: np.ndarray | None = None
-        self._combine_thread = None      # Preview Combine worker
+        self._combine_thread = None      # the preview's worker
+        self._combine_rev = 0            # bumped by every change; an older result is dropped
+        self._running_rev = 0
 
         # preview pixmap/zoom state
         self._base_pm: QPixmap | None = None
@@ -221,6 +222,7 @@ class NBtoRGBStars(QWidget):
         if not getattr(self, "_geom_restored", False):
             self._geom_restored = True
             QTimer.singleShot(0, self._restore_ui_state)
+            QTimer.singleShot(0, self.channels.guess)
 
         QTimer.singleShot(0, self._center_scrollbars)
 
@@ -264,55 +266,28 @@ class NBtoRGBStars(QWidget):
         left = QVBoxLayout()
         left_host = QWidget(self); left_host.setLayout(left); left_host.setFixedWidth(320)
 
-        left.addWidget(QLabel(self.tr(
-            "<b>NB→RGB Stars</b><br>"
-            "Load Ha / OIII / (optional SII) and/or OSC stars.<br>"
-            "Tune ratio and preview; push to a new view."
-        )))
-
-        # Load buttons + status labels
-        self.btn_ha   = QPushButton(self.tr("Load Ha…"));   self.btn_ha.clicked.connect(lambda: self._load_channel("Ha"))
-        self.btn_oiii = QPushButton(self.tr("Load OIII…")); self.btn_oiii.clicked.connect(lambda: self._load_channel("OIII"))
-        self.btn_sii  = QPushButton(self.tr("Load SII (optional)…"));  self.btn_sii.clicked.connect(lambda: self._load_channel("SII"))
-        self.btn_osc  = QPushButton(self.tr("Load OSC stars (optional)…")); self.btn_osc.clicked.connect(lambda: self._load_channel("OSC"))
-
-        self.lbl_ha   = QLabel(self.tr("No {0} loaded.").format("Ha"))
-        self.lbl_oiii = QLabel(self.tr("No {0} loaded.").format("OIII"))
-        self.lbl_sii  = QLabel(self.tr("No {0} loaded.").format("SII"))
-        self.lbl_osc  = QLabel(self.tr("No OSC stars loaded."))
-        self.btn_ha.setToolTip(self.tr(
-            "Load the stars-only Ha image (Remove Stars run on the Ha master), from an open view or a "
-            "file. Needed unless you load an OSC stars image."))
-        self.btn_oiii.setToolTip(self.tr(
-            "Load the stars-only OIII image, from an open view or a file. "
-            "Needed unless you load an OSC stars image."))
-        self.btn_sii.setToolTip(self.tr(
-            "Optional stars-only SII image. It is averaged 50/50 into red; "
-            "without it, red comes from Ha (or the OSC red)."))
-        self.btn_osc.setToolTip(self.tr(
-            "Optional stars-only color image from a one-shot-color camera. Its channels are the base: "
-            "a loaded Ha is mixed into green, SII into red, and OIII replaces blue."))
-
-        for lab in (self.lbl_ha, self.lbl_oiii, self.lbl_sii, self.lbl_osc):
-            lab.setWordWrap(True); lab.setStyleSheet("color:#888; margin-left:8px;")
-
-        for btn, lab in ((self.btn_ha, self.lbl_ha),
-                         (self.btn_oiii, self.lbl_oiii),
-                         (self.btn_sii, self.lbl_sii),
-                         (self.btn_osc, self.lbl_osc)):
-            left.addWidget(btn); left.addWidget(lab)
+        left.addWidget(QLabel(self.tr("<b>Stars-only images</b>")))
+        self.channels = ChannelPicker((
+            ("Ha", "Ha:", self.tr(
+                "The stars-only Ha image (Remove Stars run on the Ha master), open or from a file. "
+                "Needed unless you load an OSC stars image.")),
+            ("OIII", "OIII:", self.tr(
+                "The stars-only OIII image, open or from a file. "
+                "Needed unless you load an OSC stars image.")),
+            ("SII", self.tr("SII (optional):"), self.tr(
+                "Optional stars-only SII image. It is averaged 50/50 into red; "
+                "without it, red comes from Ha (or the OSC red).")),
+            ("OSC", self.tr("OSC (optional):"), self.tr(
+                "Optional stars-only color image from a one-shot-color camera. Its channels are the base: "
+                "a loaded Ha is mixed into green, SII into red, and OIII replaces blue.")),
+        ), self._open_images, self.doc_manager, self, stars_only=True)
+        self.channels.picked.connect(self._on_image_picked)
+        self.channels.fileWanted.connect(self._on_file_wanted)
+        left.addWidget(self.channels)
         self.btn_clear = QPushButton(self.tr("Clear Inputs"))
         self.btn_clear.setToolTip(self.tr("Unload all loaded images and clear the preview. Settings stay."))
         self.btn_clear.clicked.connect(self._clear_inputs)
         left.addWidget(self.btn_clear)
-
-        # A view's ⧉ tab dropped on a slot's button or label loads it there, as From View does
-        for which, btn, lab in (("Ha", self.btn_ha, self.lbl_ha),
-                                ("OIII", self.btn_oiii, self.lbl_oiii),
-                                ("SII", self.btn_sii, self.lbl_sii),
-                                ("OSC", self.btn_osc, self.lbl_osc)):
-            for w in (btn, lab):
-                install_view_drop(w, lambda dv, which=which: self._on_view_dropped(which, dv))
 
         # Ratio (Ha to OIII)
         row = QHBoxLayout()
@@ -361,13 +336,16 @@ class NBtoRGBStars(QWidget):
         self.sld_sat.setToolTip(sat_tip)
 
         # Actions
-        self.btn_preview = QPushButton(self.tr("Preview Combine")); self.btn_preview.clicked.connect(self._preview_combine)
+        # The preview follows the images and settings by itself
+        self._preview_timer = QTimer(self)
+        self._preview_timer.setSingleShot(True)
+        self._preview_timer.setInterval(250)
+        self._preview_timer.timeout.connect(self._preview_combine)
+        for slider in (self.sld_ratio, self.sld_stretch, self.sld_sat):
+            slider.valueChanged.connect(self._schedule_preview)
+        self.chk_star_stretch.toggled.connect(self._schedule_preview)
         self.btn_push = QPushButton(self.tr("Push Final to New View")); self.btn_push.clicked.connect(self._push_final)
-        self.btn_preview.setToolTip(self.tr(
-            "Combine the loaded images with the current settings and show the result. "
-            "Click again after changing a setting; the preview does not update by itself."))
-        self.btn_push.setToolTip(self.tr(
-            "Open the last Preview Combine result as a new image window."))
+        self.btn_push.setToolTip(self.tr("Open the image shown in the preview as a new image window."))
 
         from setiastro.saspro.resources import get_resources
 
@@ -386,6 +364,7 @@ class NBtoRGBStars(QWidget):
         self.spinner_movie.setCacheMode(QMovie.CacheMode.CacheAll)
         self.spinner.setMovie(self.spinner_movie)
 
+        self._buttons_at = left.count()
         left.addWidget(self.spinner)
 
         left.addStretch(1)
@@ -409,7 +388,7 @@ class NBtoRGBStars(QWidget):
             obj.installEventFilter(self)
 
         right.addWidget(self.scroll, 1)
-        self.status = QLabel(""); right.addWidget(self.status, 0)
+        self.status = QLabel(""); self.status.setWordWrap(True); right.addWidget(self.status, 0)
 
         right_host = QWidget(self); right_host.setLayout(right)
         root.addWidget(right_host, 1)
@@ -425,9 +404,9 @@ class NBtoRGBStars(QWidget):
         self.sld_sat.valueChanged.connect(lambda *_: None)
         self.setLayout(root)
 
-        self.action_bar = ActionBar.dock(self, apply=self.btn_push, preview=self.btn_preview, reset=self.btn_reset,
+        self.action_bar = ActionBar.dock(self, apply=self.btn_push, reset=self.btn_reset,
                                          help=self.btn_doc_help, grip=ShortcutGrip("nbtorgb", self),
-                                         settings=self._settings_state)
+                                         settings=self._settings_state, beside=(left, self._buttons_at))
         open_large(self)
         self.setMinimumSize(980, 640)
 
@@ -442,12 +421,8 @@ class NBtoRGBStars(QWidget):
         )
 
     def _spinner_on(self, text: str = "Working…"):
-        # optional: disable button to prevent re-entry
         try:
-            self.btn_preview.setEnabled(False)
             self.btn_push.setEnabled(False)
-            self.btn_clear.setEnabled(False)
-            self.btn_reset.setEnabled(False)
         except Exception:
             pass
 
@@ -471,10 +446,7 @@ class NBtoRGBStars(QWidget):
 
     def _spinner_off(self):
         try:
-            self.btn_preview.setEnabled(True)
             self.btn_push.setEnabled(True)
-            self.btn_clear.setEnabled(True)
-            self.btn_reset.setEnabled(True)
         except Exception:
             pass
 
@@ -490,26 +462,45 @@ class NBtoRGBStars(QWidget):
 
 
     # ---------- file/view loading ----------
-    def _set_status_label(self, which: str, text: str | None):
-        lab = getattr(self, f"lbl_{which.lower()}")
-        if text:
-            lab.setText(text); lab.setStyleSheet("color:#2a7; font-weight:600; margin-left:8px;")
-        else:
-            lab.setText(self.tr("No {0} loaded.").format(which)); lab.setStyleSheet("color:#888; margin-left:8px;")
+    def _open_images(self):
+        return [(title, getattr(sub.widget(), "document", None)) for title, sub in self._list_open_views()]
 
-    def _load_channel(self, which: str):
-        sources = [self.tr("From View"), self.tr("From File")]
-        src, ok = QInputDialog.getItem(self, self.tr("Load {0}").format(which), self.tr("Source:"), sources, 0, False)
-        if not ok: return
+    def _on_image_picked(self, which: str, doc, title: str):
+        """A channel list changed: load that image, or empty the channel."""
+        if getattr(self, "_memory_released", False):
+            return
+        if doc is None:
+            self._drop_channel(which)
+            return
+        out = self._read_view(doc, title)
+        if out is not None:
+            self._store_channel(which, out)
 
-        # getItem returns the item's text: match it by position in the list.
-        out = self._load_from_file(which) if src == sources[1] else self._load_from_view(which)
-        if out is None: return
-        self._store_channel(which, out)
+    def _on_file_wanted(self, which: str):
+        out = self._load_from_file(which)
+        if out is not None:
+            self._store_channel(which, out)
+            self.channels.set_file(which, os.path.basename(out[4]))
+
+    def changeEvent(self, ev):
+        # Back from an image window: its image may have been edited meanwhile
+        super().changeEvent(ev)
+        if (ev.type() == QEvent.Type.ActivationChange and self.isActiveWindow()
+                and not getattr(self, "_memory_released", False)):
+            self.channels.update_edited()
+
+    def _drop_channel(self, which: str):
+        setattr(self, which.lower(), None)
+        setattr(self, f"_file_{which.lower()}", None)
+        self._schedule_preview()
+
+    def _schedule_preview(self, *_):
+        self._combine_rev += 1
+        self._preview_timer.start()
 
     def _store_channel(self, which: str, out):
         """Keep a loaded image as input `which`: the part of a Load after the source
-        was chosen, shared by the Load buttons and a dropped view."""
+        was chosen, shared by the channel lists and files."""
         img, header, bit_depth, is_mono, path, label = out
 
         # Normalize to floats in [0,1]; collapse mono to 2D; ensure OSC is RGB
@@ -524,35 +515,8 @@ class NBtoRGBStars(QWidget):
             setattr(self, which.lower(), self._as_float01(img))
 
         setattr(self, f"_file_{which.lower()}", path)
-        self._set_status_label(which, label)
+        self._schedule_preview()
         self.status.setText(self.tr("{0} loaded ({1}) shape={2}").format(which, self.tr("mono") if img.ndim==2 else "RGB", img.shape))
-
-    def _load_from_view(self, which):
-        views = self._list_open_views()
-        if not views:
-            choice = ask_action(self, self.tr("No Views"), self.tr(
-                "No images are open, so there is no view to load {0} from.").format(which), [
-                Action("open", self.tr("Open Image…"), "recommended", self.tr(
-                    "Opens File > Open, then lists the open images so you can pick the {0} one."
-                ).format(which)),
-                Action("file", self.tr("Load From File…"), "neutral", self.tr(
-                    "Loads {0} straight from a file instead.").format(which))],
-                icon="info")
-            if choice == "file":
-                return self._load_from_file(which)
-            if choice == "open" and self._open_image_via_main():
-                return self._load_from_view(which)
-            return None
-
-        labels = [lab for lab, _ in views]
-        choice, ok = QInputDialog.getItem(self, self.tr("Select View for {0}").format(which), self.tr("Choose a view:"), labels, 0, False)
-        if not ok or not choice:
-            return None
-
-        sub = dict(views)[choice]          # QMdiSubWindow
-        view = sub.widget()                # ImageSubWindow
-        doc = getattr(view, "document", None)
-        return self._read_view(doc, choice)
 
     def _read_view(self, doc, choice):
         """From View's load tuple for a view's document; `choice` is its name in the list."""
@@ -577,33 +541,26 @@ class NBtoRGBStars(QWidget):
             QMessageBox.critical(self, self.tr("Load Error"), self.tr("Could not load {0}").format(os.path.basename(path))); return None
         return img, header, bit_depth, is_mono, path, self.tr("From File: {0}").format(os.path.basename(path))
 
-    def _on_view_dropped(self, which: str, dv):
-        """A view's ⧉ tab dropped on a slot: load it as picking it under From View would,
-        named as the view list names it."""
-        choice = dv.title
-        for title, sub in self._list_open_views():
-            try:
-                if dv.view is not None and sub.widget() is dv.view:
-                    choice = title
-                    break
-            except Exception:
-                continue
-        out = self._read_view(dv.proxy, choice)
-        if out is not None:
-            self._store_channel(which, out)
-
     # ---------- combine / preview ----------
+    def _enough_images(self) -> bool:
+        return self.osc is not None or (self.ha is not None and self.oiii is not None)
+
     def _preview_combine(self):
-        if (self.osc is None) and not (self.ha is not None and self.oiii is not None):
-            point_at(self.btn_ha if self.ha is None else self.btn_oiii, self.tr(
-                "Load the stars-only Ha and OIII images (SII optional), or one OSC stars image: "
-                "click a Load button, then choose From View or From File."))
+        if self._combine_thread is not None:
+            return                       # started again when it lands
+        if not self._enough_images():
+            self.final = None
+            self.preview.clear(); self._base_pm = None
+            self.status.setText(self.tr(
+                "Choose the stars-only Ha and OIII images (SII optional), or one OSC stars image."))
             return
         sizes = [(name, arr.shape[:2]) for name, arr in
                  (("Ha", self.ha), ("OIII", self.oiii), ("SII", self.sii), ("OSC", self.osc))
                  if arr is not None]
         if len({hw for _, hw in sizes}) > 1:
-            QMessageBox.warning(self, self.tr("Different Sizes"), self.tr(
+            self.final = None
+            self.preview.clear(); self._base_pm = None
+            self.status.setText(self.tr(
                 "The loaded images are different sizes: {0}. They are combined pixel by pixel, so "
                 "they must be the same size and lined up. Register them to one another first."
             ).format(", ".join(f"{name} {hw[1]} × {hw[0]}" for name, hw in sizes)))
@@ -618,15 +575,22 @@ class NBtoRGBStars(QWidget):
             sat_factor=self.sld_sat.value() / 100.0))
         thr.ready.connect(self._on_combine_ready)
         self._combine_thread = thr
+        self._running_rev = self._combine_rev
         start_owned_thread(thr)
 
     def _on_combine_ready(self, res: dict):
         self._combine_thread = None
         if getattr(self, "_memory_released", False):
             return                       # closed while it ran
+        if self._running_rev != self._combine_rev:
+            self._spinner_off()          # something changed meanwhile
+            if not self._preview_timer.isActive():
+                self._preview_combine()
+            return
         try:
             if "error" in res:
-                QMessageBox.critical(self, self.tr("Combine Error"), res["error"])
+                self.final = None
+                self.status.setText(self.tr("Combine Error") + ": " + res["error"])
                 return
             self.final = res["final"]
             self._pc_final = res.get("pc")
@@ -812,8 +776,8 @@ class NBtoRGBStars(QWidget):
         self._file_ha = self._file_oiii = self._file_sii = self._file_osc = None
         self.final = None
         self.preview.clear(); self._base_pm = None
-        for which in ("Ha","OIII","SII","OSC"):
-            self._set_status_label(which, None)
+        self.channels.clear()
+        self._combine_rev += 1
         self.status.setText(self.tr("Cleared inputs."))
 
     def _reset_adjustments(self):
@@ -841,12 +805,7 @@ class NBtoRGBStars(QWidget):
 
         self._save_ui_state()
 
-        # Only re-run the combine if the user has already produced a preview;
-        # otherwise just report, so Reset never kicks off work unprompted.
-        if self.final is not None:
-            self._preview_combine()
-        else:
-            self.status.setText(self.tr("Adjustments reset to defaults."))
+        self._schedule_preview()
 
     @staticmethod
     def _as_float01(arr):
@@ -896,14 +855,6 @@ class NBtoRGBStars(QWidget):
                 return tlw
 
         return None
-
-    def _open_image_via_main(self) -> bool:
-        """File > Open in the main window. True once an image view is open."""
-        act = getattr(self._find_main_window(), "act_open", None)
-        if act is None:
-            return False
-        act.trigger()
-        return bool(self._list_open_views())
 
     def _list_open_views(self):
         mw = self._find_main_window()
@@ -1017,10 +968,18 @@ class NBtoRGBStars(QWidget):
         return control_values(self) + [None if c is None else id(c)
                                        for c in (self.ha, self.oiii, self.sii, self.osc)]
 
+    def _ask_for_images(self):
+        if self._enough_images():
+            return                       # the status line says what is wrong
+        point_at(self.channels.lists["Ha" if self.ha is None else "OIII"], self.tr(
+            "Choose the stars-only Ha and OIII images (SII optional), or one OSC stars image."))
+
     def _push_final(self):
+        if self._preview_timer.isActive() or self._combine_thread is not None:
+            self.status.setText(self.tr("The preview is still being updated. Try again in a moment."))
+            return
         if self.final is None:
-            point_at(self.btn_preview, self.tr(
-                "Click Preview Combine first. Push sends the previewed result to a new view."))
+            self._ask_for_images()
             return
         mw = self._find_main_window()
         dm = getattr(mw, "docman", None)
