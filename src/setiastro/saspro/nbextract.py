@@ -67,7 +67,7 @@ from astropy.io import fits
 from PyQt6.QtCore import Qt, QSettings, QStandardPaths, QCoreApplication, QT_TRANSLATE_NOOP
 from PyQt6.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QFormLayout, QGridLayout,
-    QLabel, QComboBox, QDoubleSpinBox, QPushButton, QToolButton,
+    QLabel, QComboBox, QDoubleSpinBox, QPushButton,
     QCheckBox, QMessageBox, QApplication, QGroupBox, QProgressBar,
     QSizePolicy, QWidget, QLineEdit, QSpinBox,
 )
@@ -90,11 +90,13 @@ from setiastro.saspro.sfcc import (
     _primary_button_sheet,
     _relayout_on_draw,
     _grow_to_fit,
+    fit_settings,
     SFCCDialog,
 )
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.nb_filter_names import dual_preset_for_document
 from setiastro.saspro.widgets.action_bar import ActionBar
+from setiastro.saspro.widgets.collapsible_section import CollapsibleSection
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
 
@@ -1193,7 +1195,7 @@ class NBExtractDialog(SFCCDialog):
         grid.addWidget(self.nb_filter_hint, 5, 0, 1, 3)
         col.addWidget(grp)
 
-        # ── Options, with the Q overrides folded away ──────────────────
+        # ── Options ────────────────────────────────────────────────────
         opts = QGroupBox(self.tr("Options"))
         ol = QVBoxLayout(opts)
         self.nb_stretch_chk = QCheckBox(self.tr("Match output median to source"))
@@ -1205,6 +1207,17 @@ class NBExtractDialog(SFCCDialog):
             "intensity level as the input image."
         ))
         ol.addWidget(self.nb_stretch_chk)
+
+        col.addWidget(opts)
+
+        # ── What Calibrate settles by itself, folded away ──────────────
+        self.sec_advanced = CollapsibleSection(self.tr("Advanced"))
+        self.sec_advanced.header.setToolTip(self.tr(
+            "Show or hide each line's mixing strength Q and the star selection. Calibrate sets Q; "
+            "change it only to tune the extraction."))
+        self.sec_advanced.set_summary(self.tr("Q auto"))
+        self.sec_advanced.toggled.connect(lambda _on: fit_settings(self))
+        adv_l = self.sec_advanced.body_layout()
 
         form = QFormLayout()
         form.setContentsMargins(0, 0, 0, 0)
@@ -1244,36 +1257,12 @@ class NBExtractDialog(SFCCDialog):
         self.auto_sigma_chk.toggled.connect(self._on_auto_sigma_toggled)
         sig_row.addWidget(self.auto_sigma_chk)
         sig_row.addStretch(1)
-        self.sep_thr_spin.setEnabled(not self.auto_sigma_chk.isChecked())
+        self.sep_thr_spin.setVisible(False)       # only without Auto
+        self.auto_sigma_chk.toggled.connect(lambda on: self.sep_thr_spin.setVisible(not on))
         form.addRow(self.tr("Star detect σ:"), sig_row)
         sig_lbl = form.labelForField(sig_row)
         if sig_lbl is not None:
             sig_lbl.setToolTip(self.sep_thr_spin.toolTip())
-        ol.addLayout(form)
-
-        adv_hdr = QHBoxLayout()
-        self.nb_adv_toggle = QToolButton()
-        self.nb_adv_toggle.setText(self.tr("Advanced"))
-        self.nb_adv_toggle.setToolTip(self.tr(
-            "Show or hide each line's mixing strength Q. Calibrate sets them; change them only "
-            "to tune the extraction."))
-        self.nb_adv_toggle.setCheckable(True)
-        self.nb_adv_toggle.setChecked(False)
-        self.nb_adv_toggle.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
-        self.nb_adv_toggle.setArrowType(Qt.ArrowType.RightArrow)
-        self.nb_adv_toggle.setAutoRaise(True)
-        adv_hdr.addWidget(self.nb_adv_toggle)
-        adv_hdr.addStretch(1)
-        from setiastro.saspro.widgets.theme_colors import soft_text
-        self.nb_adv_summary = QLabel(self.tr("Q auto"))
-        soft_text(self.nb_adv_summary, "font-size:10px;")
-        adv_hdr.addWidget(self.nb_adv_summary)
-        ol.addLayout(adv_hdr)
-
-        self.nb_adv_panel = QWidget()
-        adv_l = QVBoxLayout(self.nb_adv_panel)
-        adv_l.setContentsMargins(16, 0, 0, 0)
-        adv_l.setSpacing(6)
 
         # Auto-Q explanation label
         self.nb_q_auto_label = QLabel(self.tr(
@@ -1281,6 +1270,7 @@ class NBExtractDialog(SFCCDialog):
             "Lower Q unmixes less and keeps more of the raw color channel. "
             "Change them only if a line image shows dark halos or holes."
         ))
+        from setiastro.saspro.widgets.theme_colors import soft_text
         soft_text(self.nb_q_auto_label, "font-size:10px;")
         self.nb_q_auto_label.setWordWrap(True)
         adv_l.addWidget(self.nb_q_auto_label)
@@ -1311,11 +1301,9 @@ class NBExtractDialog(SFCCDialog):
         self.nb_q2_label.setToolTip(q_tip)
         q_form.addRow(self.nb_q2_label, self.nb_q2_spin)
         adv_l.addLayout(q_form)
-
-        self.nb_adv_panel.setVisible(False)
-        ol.addWidget(self.nb_adv_panel)
-        col.addWidget(opts)
-        col.addStretch(1)
+        adv_l.addLayout(form)
+        col.addWidget(self.sec_advanced)
+        buttons_at = col.count()
 
         # ── Status, Calibrate, Extract ─────────────────────────────────
         self.count_label = QLabel(self.tr(
@@ -1331,6 +1319,7 @@ class NBExtractDialog(SFCCDialog):
         self.progress_bar.setMaximumHeight(6)
         self.progress_bar.setVisible(False)
         col.addWidget(self.progress_bar)
+        col.addStretch(1)
 
         self.nb_reset_btn = make_reset_button(self)
         self.nb_reset_btn.clicked.connect(self._reset_to_factory)
@@ -1381,7 +1370,7 @@ class NBExtractDialog(SFCCDialog):
         # The step to press next carries the accent colour: Calibrate, then Extract.
         ActionBar.dock(self, apply=self.nb_extract_btn, preview=self.run_btn, cancel=self.close_btn,
                        reset=self.nb_reset_btn, help=self.btn_help,
-                       grip=self.shortcut_grip, accent=False)
+                       grip=self.shortcut_grip, accent=False, beside=(col, buttons_at))
 
         # ── SPCC's optical chain, never shown ──────────────────────────
         # SFCCDialog.__init__, load_settings and the curve-library refresh
@@ -1454,7 +1443,6 @@ class NBExtractDialog(SFCCDialog):
 
         self.nb_q1_spin.valueChanged.connect(self._update_nb_adv_summary)
         self.nb_q2_spin.valueChanged.connect(self._update_nb_adv_summary)
-        self.nb_adv_toggle.toggled.connect(self._toggle_nb_advanced)
 
         # "Extracted ✓" turns back into Extract when what shapes the
         # extraction changes, so a second Extract compares Q settings.
@@ -1573,6 +1561,7 @@ class NBExtractDialog(SFCCDialog):
         # Show/hide custom name editors
         if hasattr(self, "nb_custom_names_row"):
             self.nb_custom_names_row.setVisible(is_custom)
+            fit_settings(self)
 
         # For Custom preset the center/BW spinners are always editable;
         # for named presets they snap to the known values.
@@ -1614,15 +1603,10 @@ class NBExtractDialog(SFCCDialog):
         self.nb_q1_label.setText(self.tr("Line 1 ({0}) mixing strength Q:").format(n1))
         self.nb_q2_label.setText(self.tr("Line 2 ({0}) mixing strength Q:").format(n2))
 
-    def _toggle_nb_advanced(self, on: bool):
-        self.nb_adv_panel.setVisible(bool(on))
-        self.nb_adv_toggle.setArrowType(Qt.ArrowType.DownArrow if on else Qt.ArrowType.RightArrow)
-        self.nb_adv_summary.setVisible(not on)
-
     def _update_nb_adv_summary(self):
         q1 = float(self.nb_q1_spin.value())
         q2 = float(self.nb_q2_spin.value())
-        self.nb_adv_summary.setText(f"Q\u2081 {q1:.2f}   Q\u2082 {q2:.2f}")
+        self.sec_advanced.set_summary(f"Q\u2081 {q1:.2f}   Q\u2082 {q2:.2f}")
 
     def _set_auto_q(self, A: np.ndarray):
         """
