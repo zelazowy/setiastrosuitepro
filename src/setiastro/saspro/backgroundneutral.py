@@ -116,8 +116,8 @@ class BackgroundNeutralizationDialog(QDialog):
         # --- main layout ---
         layout = QVBoxLayout(self)
         instruction = QLabel(self.tr(
-            "Left-click and drag on the preview below to draw a box over empty sky "
-            "(no stars or nebula), or click Find Background to pick one automatically. "
+            "The gold cross marks the sky that is made neutral. To use another place, "
+            "left-click and drag a box over empty sky (no stars or nebula). "
             "Middle-drag or hold %1 while dragging to pan. Use the mouse wheel to zoom. "
             "Then click Apply."
         ).replace("%1", "⌘" if platform.system() == "Darwin" else self.tr("Ctrl")))
@@ -190,8 +190,10 @@ class BackgroundNeutralizationDialog(QDialog):
         self.selection_item: QGraphicsRectItem | None = None
         self.drawing = False
         self._box_found = False     # True: the box came from Find Background
+        self._box_suggested = False # True: it was picked when the image was shown
 
         self._load_image()
+        QTimer.singleShot(0, self._suggest_box)
 
     # ---- active document change ------------------------------------
     def _on_active_doc_changed(self, doc):
@@ -207,6 +209,24 @@ class BackgroundNeutralizationDialog(QDialog):
         if not same:
             self.current_rect_scene = QRectF()
         self._load_image(keep_box=same)
+        if not same:
+            self._suggest_box()
+
+    def _suggest_box(self):
+        """Pick the background at once, so Apply works right away. A box from
+        a preset stays; a drawn one replaces the pick."""
+        if not self.isVisible() or not self.current_rect_scene.isNull():
+            return
+        img = getattr(self.doc, "image", None)
+        if img is None or np.ndim(img) != 3 or np.shape(img)[2] != 3:
+            return
+        try:
+            self._on_find_background()
+        except Exception as e:                  # no pick: the user draws a box
+            import logging
+            logging.debug(f"Exception suppressed: {type(e).__name__}: {e}")
+            return
+        self._box_suggested = True
 
     # ---------- image display ----------
     def _doc_image_normalized(self) -> np.ndarray:
@@ -318,6 +338,7 @@ class BackgroundNeutralizationDialog(QDialog):
                     return True
             if et == QEvent.Type.MouseButtonPress and event.button() == Qt.MouseButton.LeftButton:
                 self.drawing = True
+                self._box_suggested = False
                 self.origin_scene = self.graphics_view.mapToScene(event.pos())
                 if self.selection_item:
                     self.scene.removeItem(self.selection_item)
@@ -400,6 +421,7 @@ class BackgroundNeutralizationDialog(QDialog):
         rect_scene = QRectF(float(x), float(y), float(w), float(h))
         self.current_rect_scene = rect_scene
         self._box_found = True
+        self._box_suggested = False
 
         # Remove previous marker
         if self.selection_item:
@@ -436,7 +458,10 @@ class BackgroundNeutralizationDialog(QDialog):
     def get_preset(self) -> dict:
         """Emit current state as the BN preset schema (inverse of seed_from_preset).
         Box present (drawn or Find Background) -> rect; nothing drawn -> auto.
-        Mirrors the normalization _on_apply records for Replay Last."""
+        Mirrors the normalization _on_apply records for Replay Last. The box
+        picked on opening is what auto finds, on whichever image it is used."""
+        if self._box_suggested:
+            return {"mode": "auto"}
         try:
             rect = self._scene_rect_to_image_rect()
         except Exception:
@@ -464,6 +489,7 @@ class BackgroundNeutralizationDialog(QDialog):
         """Inverse of get_preset. Rect -> draw sample box; Auto -> clear (finder runs on apply)."""
         p = dict(p or {})
         mode = (p.get("mode") or "auto").lower()
+        self._box_suggested = False
 
         # Clear any existing selection overlay first.
         if self.selection_item is not None:
@@ -475,6 +501,7 @@ class BackgroundNeutralizationDialog(QDialog):
 
         if mode != "rect":
             self.current_rect_scene = QRectF()
+            self._suggest_box()
             return
 
         rn = p.get("rect_norm")
