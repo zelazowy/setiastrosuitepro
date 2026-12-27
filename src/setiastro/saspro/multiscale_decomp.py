@@ -1265,6 +1265,12 @@ class MultiscaleDecompDialog(QDialog):
         self.busy_spinner = QLabel()
         self.busy_spinner.setFixedSize(20, 20)
         self.busy_spinner.setToolTip(self.tr("Computing…"))
+        # Keep its space when hidden: alone in its row, showing and hiding it
+        # resized the view, the resize moved the scrollbars, and every scroll
+        # move started another ROI preview - a loop that never settled.
+        _sp = self.busy_spinner.sizePolicy()
+        _sp.setRetainSizeWhenHidden(True)
+        self.busy_spinner.setSizePolicy(_sp)
         self.busy_spinner.setVisible(False)
 
         gif_path = get_resources().SPINNER_GIF  # <- canonical, works frozen/dev
@@ -2885,7 +2891,10 @@ class MultiscaleDecompDialog(QDialog):
         title = "Multiscale Result"
         meta = self._build_new_doc_metadata(title, out_final)
         try:
-            dm.create_document(out_final, metadata=meta, name=title)
+            new_doc = dm.create_document(out_final, metadata=meta, name=title)
+            from setiastro.saspro.doc_manager import inherit_history
+            inherit_history(new_doc, getattr(self, "_doc", None),
+                            step_name="Multiscale Decomposition")
         except Exception as e:
             QMessageBox.critical(self, self.tr("Multiscale Decomposition"),
                                  self.tr("Failed to create new document:\n{0}").format(e))
@@ -2915,7 +2924,10 @@ class MultiscaleDecompDialog(QDialog):
         for i, (title, out_final) in enumerate(entries):
             meta = self._build_new_doc_metadata(title, out_final)
             try:
-                dm.create_document(out_final, metadata=meta, name=title)
+                new_doc = dm.create_document(out_final, metadata=meta, name=title)
+                from setiastro.saspro.doc_manager import inherit_history
+                inherit_history(new_doc, getattr(self, "_doc", None),
+                                step_name="Multiscale Decomposition")
             except Exception as e:
                 QMessageBox.critical(
                     self,
@@ -2928,7 +2940,10 @@ class MultiscaleDecompDialog(QDialog):
         # ---- 2) Residual layer -----------------------------------------
         try:
             r_meta = self._build_new_doc_metadata(r_title, res_final)
-            dm.create_document(res_final, metadata=r_meta, name=r_title)
+            new_doc = dm.create_document(res_final, metadata=r_meta, name=r_title)
+            from setiastro.saspro.doc_manager import inherit_history
+            inherit_history(new_doc, getattr(self, "_doc", None),
+                            step_name="Multiscale Decomposition")
             self._msd_detail("split")
         except Exception as e:
             QMessageBox.critical(
