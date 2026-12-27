@@ -31,7 +31,7 @@ if "RCAstroDialog" in sys.argv:                          # a stand-in for the pr
     fake.write_text(say + "\n", encoding="utf-8")
     fake.chmod(fake.stat().st_mode | stat.S_IEXEC)
     source = source.replace('opened = source.split("bar = next(")[0]', '''opened = source.split("bar = next(")[0].replace(
-    "mod = importlib", "QSettings().setValue('rcastro/exe_path', %r)\\nmod = importlib")''' % str(fake))
+    "mod = importlib", "QSettings().setValue('rcastro/exe_path', %r)\\nmod = importlib")''' % fake.as_posix())
 exec(compile(source, str(here / "window_size_probe.py"), "exec"))
 from PyQt6 import sip  # noqa: E402
 from PyQt6.QtWidgets import QAbstractButton, QComboBox, QLabel, QSlider  # noqa: E402,F401
@@ -452,7 +452,7 @@ def calibration():
     checks["calibrated, with the charts"] = bool(ran) and wait(lambda: shown(d.results_panel))
     QTest.qWait(300)
     checks["the button is beside the charts"] = (x_of(d.run_btn) + d.run_btn.width() <= x_of(d.canvas)
-                                                 and y_of(d.run_btn) < win.height() * .75)
+                                                 and y_of(d.run_btn) + d.run_btn.height() < y_of(d.close_btn))
     checks["still open"] = not closed() and shown(d.close_btn)
     d._cleanup = lambda: None
 
@@ -470,7 +470,7 @@ def nbextract():
     d._reset_to_factory()
     checks["reset"] = d.nb_max_cal_spin.value() == 300 and d.nb_q1_spin.value() == 1.0
     d.sec_advanced.set_expanded(False)
-    checks["small again"] = wait(lambda: win.height() == small, 2000)
+    checks["small again"] = wait(lambda: win.height() <= small, 2000)      # the opened section may have widened it
     d.nb_preset_combo.setCurrentIndex(d.nb_preset_combo.count() - 1)
     checks["line names for a custom filter"] = shown(d.nb_line1_name) and wait(lambda: win.height() > small, 2000)
 
