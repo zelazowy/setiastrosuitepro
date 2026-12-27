@@ -4475,7 +4475,6 @@ class AstroSuiteProMainWindow(
             dlg.setWindowIcon(QIcon(rgbcombo_path))
         except Exception:
             pass
-        dlg.resize(600, 360)
         dlg.show()
 
     def _open_blemish_blaster(self):

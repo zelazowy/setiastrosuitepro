@@ -1,9 +1,9 @@
 # src/setiastro/saspro/widgets/result_preview.py
 """An image pane that shows a tool's result before it is applied.
 
-The tool hands over a function that returns (before, after). It runs in a
-thread, both sides go through one display stretch, and the pane compares them
-(BeforeAfterCompare) with the usual zoom bar under the image. Requests made
+The tool hands over a function that returns (before, after), or (None, after)
+when there is nothing to compare with. It runs in a thread, both sides go
+through one display stretch, and the pane compares them (BeforeAfterCompare) with the usual zoom bar under the image. Requests made
 while one is running are merged: only the newest is worked on next.
 """
 from __future__ import annotations
@@ -78,19 +78,19 @@ class _Worker(QThread):
     ready = pyqtSignal(object, object)       # before, after (QImage)
     failed = pyqtSignal(str)
 
-    def __init__(self, compute, stretch: bool):
+    def __init__(self, compute, stretch: bool, linked: bool):
         super().__init__()
-        self._compute, self._stretch = compute, stretch
+        self._compute, self._stretch, self._linked = compute, stretch, linked
 
     def run(self):
         try:
             before, after = self._compute()
             self._compute = None
             if self._stretch:
-                params = display_stretch_params(before)
-                before = apply_display_stretch(before, params)
+                params = display_stretch_params(after if before is None else before, linked=self._linked)
+                before = None if before is None else apply_display_stretch(before, params)
                 after = apply_display_stretch(after, params)
-            images = _to_qimage(before), _to_qimage(after)
+            images = None if before is None else _to_qimage(before), _to_qimage(after)
         except Exception as e:
             self.failed.emit(str(e))
             return
@@ -103,13 +103,16 @@ class ResultPreview(QWidget):
     ready = pyqtSignal()          # the image now shows the newest request
     failed = pyqtSignal(str)
 
-    def __init__(self, host: QWidget, *, settings_key: str):
+    def __init__(self, host: QWidget, *, settings_key: str, comparing: bool = True, linked: bool = True):
+        """comparing=False: there is no image before (a combination), so no comparison controls.
+        linked: one stretch for all channels, which keeps their color balance."""
         super().__init__(host)
         self._worker = None
         self._pending = None
         self._last = None
         self._detached = False
         self._size = None
+        self._linked = linked
 
         self.scene = QGraphicsScene(self)
         self.view = _View(self.scene, self)
@@ -121,9 +124,13 @@ class ResultPreview(QWidget):
         self.compare = BeforeAfterCompare(self.view, self.scene, [self._after],
                                           settings_key=settings_key, host=host)
         self.compare.fitRequested.connect(self.view.fit)
+        self.compare.toolbar.setVisible(comparing)
 
         self.status = QLabel("", self)
         soft_text(self.status)
+        self.message = QLabel("", self)          # why there is no preview
+        self.message.setWordWrap(True)
+        self.message.setVisible(False)
         self.autostretch = QCheckBox(self.tr("Auto-stretch preview"), self)
         self.autostretch.setToolTip(self.tr(
             "Stretch the preview so linear (unstretched) data is visible. Display only: "
@@ -131,11 +138,13 @@ class ResultPreview(QWidget):
         self.autostretch.toggled.connect(self._again)
 
         top = QHBoxLayout()
-        top.addWidget(self.compare.toolbar, 1)
+        top.addWidget(self.compare.toolbar)
+        top.addStretch(1)
         top.addWidget(self.status)
         box = QVBoxLayout(self)
         box.setContentsMargins(0, 0, 0, 0)
         box.addLayout(top)
+        box.addWidget(self.message)
         box.addWidget(self.view, 1)
         self.zoom_bar = PreviewZoomBar.under(
             host, self.view.viewport(), area=self.view,
@@ -161,7 +170,7 @@ class ResultPreview(QWidget):
             return
         self._pending = None
         self.status.setText(self.tr("Updating the preview…"))
-        worker = _Worker(compute, self.autostretch.isChecked())
+        worker = _Worker(compute, self.autostretch.isChecked(), self._linked)
         self._worker = worker
         worker.ready.connect(self._on_ready)
         worker.failed.connect(self._on_failed)
@@ -179,23 +188,28 @@ class ResultPreview(QWidget):
         self.request(self._pending)
         return True
 
-    def _on_ready(self, before: QImage, after: QImage):
+    def _on_ready(self, before: QImage | None, after: QImage):
         if self._detached or self._next():
             return
         self.status.clear()
+        self._say("")
         self._after.setPixmap(QPixmap.fromImage(after))
         size = (after.width(), after.height())
         if size != self._size:
             self._size = size
             self.compare.set_image_size(*size)
-        self.compare.set_before(QPixmap.fromImage(before))
+        self.compare.set_before(None if before is None else QPixmap.fromImage(before))
         self.ready.emit()
 
     def _on_failed(self, message: str):
         if self._detached or self._next():
             return
-        self.status.setText(self.tr("No preview"))
+        self.clear(self.tr("No preview: {0}").format(message))
         self.failed.emit(message)
+
+    def _say(self, message: str):
+        self.message.setText(message)
+        self.message.setVisible(bool(message))
 
     def clear(self, message: str = ""):
         """Nothing to show; message says why."""
@@ -204,7 +218,8 @@ class ResultPreview(QWidget):
             return
         self._after.setPixmap(QPixmap())
         self.compare.set_before(None)
-        self.status.setText(message)
+        self.status.clear()
+        self._say(message)
 
     def detach(self):
         """Stop showing results. Call it when the window closes."""

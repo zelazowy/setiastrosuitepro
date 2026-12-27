@@ -864,10 +864,6 @@ class WhiteBalanceDialog(QDialog):
         sg.addWidget(self.star_count)
         self.main_layout.addWidget(self.star_group)
 
-        self.lbl_note = QLabel("")       # why there is no preview
-        self.lbl_note.setWordWrap(True)
-        self.lbl_note.setVisible(False)
-        self.main_layout.addWidget(self.lbl_note)
         self.main_layout.addStretch(1)
 
         # Preview: the balanced image, with the detected stars marked on it
@@ -1086,10 +1082,6 @@ class WhiteBalanceDialog(QDialog):
         img = getattr(self.doc, "image", None)
         return img is not None and not (np.ndim(img) == 3 and np.shape(img)[2] == 3)
 
-    def _note(self, text: str = ""):
-        self.lbl_note.setText(text)
-        self.lbl_note.setVisible(bool(text))
-
     def _detection_is_current(self) -> bool:
         """The stars found last fit the image and the detection settings."""
         last = self._last_detection
@@ -1106,9 +1098,8 @@ class WhiteBalanceDialog(QDialog):
             return
         if self._is_mono_image():
             self.star_count.clear()
-            self.result.clear()
             self._sync_star_marks()
-            self._note(self.tr(
+            self.result.clear(self.tr(
                 "This is a mono image, so it can't be white balanced: White Balance needs a color "
                 "(RGB) image. Click a color image's window to load it here."))
             return
@@ -1136,14 +1127,12 @@ class WhiteBalanceDialog(QDialog):
         self.result.request(compute)
 
     def _on_result_ready(self):
-        self._note()
         self._sync_star_marks()
         if self._detect_again:
             self._detect_again = False
             self._refresh()
 
-    def _on_result_failed(self, message: str):
-        self._note(self.tr("The preview could not be computed: {0}").format(message))
+    def _on_result_failed(self, _message: str):
         if self._detect_again:
             self._detect_again = False
             self._refresh()
@@ -1240,9 +1229,8 @@ class WhiteBalanceDialog(QDialog):
             self._refresh()
             return
         self.star_count.setText(self.tr("Detection failed."))
-        self.result.clear()
+        self.result.clear(self.tr("No preview: {0}").format(error))
         self._sync_star_marks()
-        self._note(self.tr("The preview could not be computed: {0}").format(error))
 
     # ---- preset emit (grip) ---------------------------------------------
     def get_preset(self) -> dict:
