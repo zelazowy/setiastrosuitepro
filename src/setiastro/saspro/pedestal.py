@@ -239,14 +239,12 @@ class RemovePedestalDialog(QDialog):
         main = QHBoxLayout(self)
 
         # Left column (controls)
-        left = QVBoxLayout()
+        controls = QWidget(self)
+        controls.setFixedWidth(320)
+        left = QVBoxLayout(controls)
+        left.setContentsMargins(0, 0, 0, 0)
         info = QLabel(
-            self.tr("Subtract a pedestal (a constant offset) from the image.\n\n"
-            "• Image minimum — classic; removes the darkest value per channel.\n"
-            "• Low percentile — ignores a few grossly-low cold pixels that would\n"
-            "  otherwise peg the floor and make min-subtract do nothing.\n"
-            "• First non-zero value — subtracts the smallest value above zero,\n"
-            "  for data sitting on a hard zero floor with a small real offset.")
+            self.tr("Subtract a pedestal (a constant offset) from the image.")
         )
         info.setWordWrap(True)
         left.addWidget(info)
@@ -258,9 +256,12 @@ class RemovePedestalDialog(QDialog):
         self.cmb_mode.setCurrentIndex(0)  # "min" default
         self.cmb_mode.currentIndexChanged.connect(self._on_mode_changed)
         self.cmb_mode.setToolTip(self.tr(
-            "Which value is taken as the pedestal and subtracted from every pixel. "
-            "Image minimum suits most images; use Low percentile when a few very dark "
-            "pixels make Image minimum subtract almost nothing."))
+            "Which value is taken as the pedestal and subtracted from every pixel.\n\n"
+            "• Image minimum: the darkest value per channel. Suits most images.\n"
+            "• Low percentile: ignores a few very dark pixels that make Image minimum "
+            "subtract almost nothing.\n"
+            "• First non-zero value: the smallest value above zero, for data sitting on "
+            "a hard zero floor with a small real offset."))
         _lbl_mode = QLabel(self.tr("Subtract:"))
         _lbl_mode.setToolTip(self.cmb_mode.toolTip())
         left.addWidget(_lbl_mode)
@@ -314,12 +315,8 @@ class RemovePedestalDialog(QDialog):
         left.addWidget(self.lbl_vals)
 
         # Buttons row
-        self.btn_preview = QPushButton(self.tr("Preview"))
         self.btn_apply = QPushButton(Buttons.apply())
         self.btn_reset = make_reset_button(self)
-        self.btn_preview.setToolTip(self.tr(
-            "Recompute the preview now. It also updates by itself when you change a "
-            "setting."))
         self.btn_apply.setToolTip(self.tr(
             "Subtract the pedestal from the image as one undoable step, then close. "
             "An active mask limits the change to the masked area."))
@@ -340,7 +337,7 @@ class RemovePedestalDialog(QDialog):
         )
         self.btn_help = make_help_button("pedestal", self)
 
-        main.addLayout(left, 0)
+        main.addWidget(controls)
 
         # Right column (preview with zoom/pan)
         right = QVBoxLayout()
@@ -361,12 +358,11 @@ class RemovePedestalDialog(QDialog):
         right.addWidget(self.scroll, 1)
         main.addLayout(right, 1)
 
-        ActionBar.dock(self, apply=self.btn_apply, preview=self.btn_preview, reset=self.btn_reset,
+        ActionBar.dock(self, apply=self.btn_apply, reset=self.btn_reset,
                        help=self.btn_help, grip=self.preset_drag_handle)
         open_large(self)
 
         # signals
-        self.btn_preview.clicked.connect(self._start_preview_job)
         self.btn_apply.clicked.connect(self._apply_to_doc)
         self.btn_reset.clicked.connect(self._reset_to_factory)
 
@@ -407,8 +403,8 @@ class RemovePedestalDialog(QDialog):
 
     def _sync_pct_enabled(self):
         is_pct = (self._current_mode() == "percentile")
-        self.lbl_pct.setEnabled(is_pct)
-        self.spin_pct.setEnabled(is_pct)
+        self.lbl_pct.setVisible(is_pct)
+        self.spin_pct.setVisible(is_pct)
 
     def _reset_to_factory(self):
         restore_controls(self._factory)
