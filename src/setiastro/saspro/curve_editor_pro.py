@@ -12,7 +12,7 @@ from PyQt6.QtCore import (Qt, QThread, pyqtSignal, QEvent, QPointF, QPoint, QTim
                           QSettings, QByteArray, QRectF, QSize)
 from PyQt6.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QScrollArea, QLineEdit,
-    QWidget, QMessageBox, QRadioButton, QButtonGroup, QToolButton, QInputDialog, QMenu,
+    QWidget, QMessageBox, QButtonGroup, QToolButton, QInputDialog, QMenu,
     QSizePolicy, QCheckBox, QScrollBar, QDoubleSpinBox
 )
 from PyQt6.QtGui import (
@@ -24,7 +24,6 @@ from setiastro.saspro.widgets.action_bar import ActionBar
 from setiastro.saspro.widgets.window_size import open_large
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
 from setiastro.saspro.widgets.factory_reset import snapshot_controls, restore_controls
-from setiastro.saspro.widgets.theme_colors import soft_text
 from setiastro.saspro.widgets.guide_hint import point_at
 from setiastro.saspro.widgets.hold_preview import HoldPreview, compare_hint
 
@@ -1664,18 +1663,30 @@ class CurvesDialogPro(QDialog):
         left.setContentsMargins(0, 0, 0, 0)
         self._panel_layout = left
 
-        # Header: detach / re-attach the curve-editing panel.
-        popout_row = QHBoxLayout()
-        popout_row.setContentsMargins(0, 0, 0, 0)
+        # Detach / re-attach the curve-editing panel.
         self.btn_popout = QToolButton(self)
         self.btn_popout.setText(self.tr("⤢  Pop Out"))
         self.btn_popout.setToolTip(self.tr(
             "Detach the curve editor into its own resizable window.\n"
             "Its size and position are remembered between sessions."))
         self.btn_popout.clicked.connect(self._toggle_popout)
-        popout_row.addStretch(1)
-        popout_row.addWidget(self.btn_popout)
-        left.addLayout(popout_row)
+
+        # Which curve is edited. "mode" is the name that presets and the history keep.
+        self.mode_group = QButtonGroup(self)
+        self.mode_group.setExclusive(True)
+        channels = QHBoxLayout()
+        channels.setSpacing(2)
+        for mode, label in (("K (Brightness)", "RGB"), ("R", "R"), ("G", "G"), ("B", "B"), ("L*", "L*"),
+                            ("a*", "a*"), ("b*", "b*"), ("Chroma", "Chroma"), ("Saturation", "Sat")):
+            b = QToolButton(self)
+            b.setText(label)
+            b.setProperty("mode", mode)
+            b.setCheckable(True)
+            b.setChecked(mode == "K (Brightness)")
+            b.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+            self.mode_group.addButton(b)
+            channels.addWidget(b)
+        left.addLayout(channels)
 
         self.editor = CurveEditor(self)
         # Docked: no stretch — the grid stays at its natural ~square size and
@@ -1684,18 +1695,13 @@ class CurvesDialogPro(QDialog):
         # window. See _apply_panel_expand().
         left.addWidget(self.editor, 0)
         self.editor.setToolTip(self.tr(
-            "Horizontal = input level, vertical = output. Click an empty spot to add a point and drag it; "
-            "right-click or double-click a point (or hover it and press Delete) to remove it."))
+            "Horizontal = input level, vertical = output. Click the grid to add a point, drag to move it. "
+            "Right-click or double-click a point (or hover it and press Delete) to remove it. Ctrl+click "
+            "(Cmd+click on a Mac) the grid to spread the points around a pivot. Double-click the preview "
+            "image to add a point at that pixel's level."))
 
-        # Visible how-to: the grid's mouse actions are otherwise undiscoverable.
-        self._lbl_curve_howto = QLabel(self.tr(
-            "Click the grid to add a point, drag to move it. Right-click or double-click a point "
-            "(or hover it and press Delete) to remove it. Ctrl+click (Cmd+click on a Mac) the grid to "
-            "spread the points around a pivot. Double-click the preview image to add a point at that "
-            "pixel's level."))
-        self._lbl_curve_howto.setWordWrap(True)
-        soft_text(self._lbl_curve_howto, "font-size: 11px;")
-        left.addWidget(self._lbl_curve_howto)
+        # The buttons used for every change sit right under the grid (see ActionBar).
+        self._work_index = left.count()
 
         # --- numeric editor for the selected curve point (X/Y in 0..1) ------
         self._suppress_pt_spin = False
@@ -1724,6 +1730,7 @@ class CurvesDialogPro(QDialog):
         self._pt_hint.setStyleSheet("color: gray;")
         pt_row.addWidget(self._pt_hint)
         pt_row.addStretch(1)
+        pt_row.addWidget(self.btn_popout)
         left.addLayout(pt_row)
         self._pt_pending = {}
         self._pt_debounce = QTimer(self)
@@ -1747,27 +1754,7 @@ class CurvesDialogPro(QDialog):
         self.hist.pivotPicked.connect(self._on_hist_level_picked)
         left.addWidget(self.hist, 0)
 
-        self.mode_group = QButtonGroup(self)
-        self.mode_group.setExclusive(True)
-
-        row1 = QHBoxLayout()
-        for m in ("K (Brightness)", "R", "G", "B"):
-            rb = QRadioButton(m, self)
-            if m == "K (Brightness)":
-                rb.setChecked(True)
-            self.mode_group.addButton(rb)
-            row1.addWidget(rb)
-
-        row2 = QHBoxLayout()
-        for m in ("L*", "a*", "b*", "Chroma", "Saturation"):
-            rb = QRadioButton(m, self)
-            self.mode_group.addButton(rb)
-            row2.addWidget(rb)
-
-        left.addLayout(row1)
-        left.addLayout(row2)
-
-        # Keyed on the untranslated button text, as _mode_key_map is.
+        # Keyed on the "mode" of the buttons, as _mode_key_map is.
         _mode_tips = {
             "K (Brightness)": self.tr("One curve applied to R, G and B together."),
             "R": self.tr("Curve for the red channel only."),
@@ -1783,7 +1770,7 @@ class CurvesDialogPro(QDialog):
             "Saturation": self.tr("HSV saturation. Raise for more vivid color, lower toward gray."),
         }
         for b in self.mode_group.buttons():
-            _t = _mode_tips.get(b.text())
+            _t = _mode_tips.get(b.property("mode"))
             if _t:
                 b.setToolTip(_t)
 
@@ -1812,12 +1799,13 @@ class CurvesDialogPro(QDialog):
             "Saves the curves of every channel under a name. It then appears under Presets > Custom."))
         self.btn_save_preset.clicked.connect(self._save_current_as_preset)
         rowp.addWidget(self.btn_save_preset)
+        rowp.addStretch(1)
         left.addLayout(rowp)
 
         self.lbl_status = QLabel("", self)
         self.lbl_status.setStyleSheet("color: gray;")
 
-        self.btn_preview = QPushButton(self.tr("Toggle Preview"), self)
+        self.btn_preview = QPushButton(self.tr("Preview"), self)
         self.btn_preview.setCheckable(True)
         self.btn_preview.setToolTip(self.tr(
             "Switches the preview between the curves result (on) and the original image (off)."))
@@ -1840,7 +1828,7 @@ class CurvesDialogPro(QDialog):
         # Trailing slack: when docked this absorbs leftover vertical space so
         # the grid stays square and the controls hug it. When popped out we
         # zero this and stretch the editor instead (see _apply_panel_expand).
-        self._panel_slack_index = left.count()
+        self._panel_slack_index = left.count() + 1    # the buttons go in above it
         left.addStretch(1)
 
         # ── Drag-to-canvas grip (PI-style "new instance") ─────────────────
@@ -1931,6 +1919,7 @@ class CurvesDialogPro(QDialog):
 
         self.action_bar = ActionBar.dock(self, apply=self.btn_apply, preview=self.btn_preview, reset=self.btn_reset,
                                          help=self.btn_help, grip=self.preset_drag_handle, left=(self.btn_undo,),
+                                         beside=(left, self._work_index),
                                          settings=self._curves_state)
         open_large(self)
 
@@ -2042,7 +2031,7 @@ class CurvesDialogPro(QDialog):
     def _active_mode_key(self) -> str:
         for b in self.mode_group.buttons():
             if b.isChecked():
-                return self._mode_key_map.get(b.text(), "K")
+                return self._mode_key_map.get(b.property("mode"), "K")
         return "K"
 
     def _editor_points_norm(self):
@@ -2252,7 +2241,7 @@ class CurvesDialogPro(QDialog):
         if mw is None:
             return
         btn = self.mode_group.checkedButton() if hasattr(self, "mode_group") else None
-        mode_label = btn.text() if btn is not None else "K (Brightness)"
+        mode_label = btn.property("mode") if btn is not None else "K (Brightness)"
         mode_label = _norm_mode(mode_label)
         # Every point of the active curve, endpoints included (a slid black or white
         # point is part of the curve), for anything that reads the single-curve keys.
@@ -3236,7 +3225,7 @@ class CurvesDialogPro(QDialog):
     def _current_mode(self):
         for b in self.mode_group.buttons():
             if b.isChecked():
-                return b.text()
+                return b.property("mode")
         return "K (Brightness)"
 
     def _set_status(self, s):
@@ -3682,7 +3671,7 @@ class CurvesDialogPro(QDialog):
             key_to_label = {v:k for k,v in self._mode_key_map.items()}
             want_label = key_to_label.get(active,"K (Brightness)")
             for b in self.mode_group.buttons():
-                if b.text()==want_label:
+                if b.property("mode")==want_label:
                     b.setChecked(True); break
             self._current_mode_key = active
             for k in self._curves_store.keys():
@@ -3698,7 +3687,7 @@ class CurvesDialogPro(QDialog):
 
         want = _norm_mode(preset.get("mode"))
         for b in self.mode_group.buttons():
-            if b.text().lower()==want.lower():
+            if b.property("mode").lower()==want.lower():
                 b.setChecked(True); break
         ptsN  = preset.get("points_norm")
         shape = preset.get("shape")

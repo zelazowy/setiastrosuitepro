@@ -27,6 +27,13 @@ widgets/unapplied.py):
     ...
     self.action_bar.applied()       # where Apply has succeeded
 
+A window that stays open is used again and again: change something, Apply, change
+the next thing. Its Apply belongs where the mouse already is, so pass `beside`,
+the layout of the settings and the position in it. Reset, Undo, Preview and Apply
+then go there, and the bar keeps the grip, the help and Close:
+
+    ActionBar.dock(self, ..., beside=(panel_layout, 2))
+
 A tool without its own button gets the right one of the two. Take the labels
 from common_tr.Buttons, so they read the same, and are translated, in every
 tool.
@@ -69,12 +76,13 @@ class ActionBar(QWidget):
 
     def __init__(self, host: QWidget, *, apply, preview=None, cancel=None, reset=None,
                  help=None, grip=None, left=(), right=(), accent=True,
-                 settings=None):
+                 settings=None, beside=None):
         """`preview` is one button, or several steps in order. Pass accent=False
         when the tool colours its own steps. `left` and `right` are only for
         controls such as Undo and Stop, and other ways to apply or save the
         result; a tool's own buttons go next to what they act on. `settings` returns what Apply would
-        use now, as something that compares with ==."""
+        use now, as something that compares with ==. `beside` is a (layout, index)
+        of the settings where the buttons used for each change go."""
         super().__init__(host)
         # Spare height goes to the tool, never to the bar.
         self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
@@ -95,13 +103,22 @@ class ActionBar(QWidget):
         row = QHBoxLayout()
         row.setContentsMargins(0, 0, 0, 0)
         box.addLayout(row)
-        for button in (grip, help, reset, *left):
-            if button is not None:
-                row.addWidget(button)
+        work = row
+        if beside is not None:
+            work = QHBoxLayout()
+            beside[0].insertLayout(beside[1], work)
+        for place, buttons in ((row, (grip, help)), (work, (reset, *left))):
+            for button in buttons:
+                if button is not None:
+                    place.addWidget(button)
         row.addStretch(1)
+        if work is not row:
+            row.addWidget(cancel)
+            cancel = None
+            work.addStretch(1)
         for button in (*right, cancel, *steps, apply):
             if button is not None:
-                row.addWidget(button)
+                work.addWidget(button)
         if accent:
             make_primary(apply)
 
