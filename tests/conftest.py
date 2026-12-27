@@ -1,8 +1,11 @@
 """Tests never read or write the user's own settings."""
 import os
+import sys
 import tempfile
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+if sys.platform == "win32":        # offscreen Qt has no fonts of its own there and draws wide boxes for letters
+    os.environ.setdefault("QT_QPA_FONTDIR", os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "Fonts"))
 
 from PyQt6.QtCore import QSettings
 from PyQt6.QtWidgets import QApplication

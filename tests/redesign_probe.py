@@ -127,9 +127,27 @@ def pedestal():
     d.cmb_mode.setCurrentIndex(d.cmb_mode.findData("percentile"))
     checks["the percentile is shown"] = shown(d.spin_pct)
     checks["the preview follows"] = wait(lambda: d._preview_params["mode"] == "percentile")
+    checks["the value is hidden"] = not shown(d.spin_fixed)
+    d.cmb_mode.setCurrentIndex(d.cmb_mode.findData("fixed"))
+    checks["the value is shown instead"] = shown(d.spin_fixed) and not shown(d.spin_pct) \
+        and not d.chk_per_channel.isEnabled()
+    d.spin_fixed.setValue(655.35)
     before = np.array(doc.image)
     click(d.btn_apply)
-    checks["applied and closed"] = not np.allclose(doc.image, before) and closed()
+    checks["applied and closed"] = np.allclose(doc.image, before - 0.01, atol=1e-5) and closed()
+
+
+def recombine():
+    d = tool
+    light = ImageDocument(img.mean(axis=2) ** 0.8)
+    main._subwindow_docs = lambda: [("Color", doc), ("L", light)]
+    d._populate_sources()
+    checks["the luminance image is offered"] = d.src_combo.currentText() == "L"
+    checks["settings are left of the image"] = x_of(d.src_combo) < x_of(d.view)
+    checks["the preview came by itself"] = wait(lambda: d.btn_apply.isEnabled())
+    before = np.array(doc.image)
+    click(d.btn_apply)
+    checks["applied and closed"] = wait(closed) and not np.allclose(doc.image, before)
 
 
 def palette():
@@ -397,6 +415,7 @@ def plate():
 
 def calibration():
     """SPCC and SSSC."""
+    mod._confirm_linear = lambda *a: True                # the test image looks stretched; go on
     d = tool
     osc = d.osc_chooser
     rgb = (d.r_filter_combo, d.g_filter_combo, d.b_filter_combo)
@@ -466,6 +485,7 @@ def nbextract():
  "PlateSolverDialog": plate,
  "SFCCDialog": calibration, "SSSCDialog": calibration,
  "NBExtractDialog": nbextract,
+ "RecombineLuminanceDialog": recombine,
  **globals().get("MORE", {})}[cls_name]()
 if len(sys.argv) > 3:
     win.grab().save(sys.argv[3])

@@ -175,15 +175,31 @@ result["auto_default"] = [b.text() for b in win.findChildren(QPushButton)
                           if b.window() is win and (b.isDefault() or b.autoDefault())]
 bar = next((w for w in win.findChildren(QWidget) if type(w).__name__ == "ActionBar"), None)
 if bar is not None:
-    row = bar.layout().itemAt(1).layout()
-    items = [row.itemAt(i).widget() for i in range(row.count()) if row.itemAt(i).widget()]
+    def widgets(row):
+        return [row.itemAt(i).widget() for i in range(row.count()) if row.itemAt(i).widget()]
+
+    def holding(layout, widget):
+        """The row the widget is in, at any depth."""
+        for i in range(layout.count()):
+            if layout.itemAt(i).widget() is widget:
+                return layout
+            inner = layout.itemAt(i).layout()
+            found = holding(inner, widget) if inner is not None else None
+            if found is not None:
+                return found
+
+    def shown(row_items):
+        return [[type(w).__name__, w.text() if hasattr(w, "text") else "", rect(w)] for w in row_items if not w.isHidden()]
+
+    items = widgets(bar.layout().itemAt(1).layout())
+    beside = [] if bar.isAncestorOf(bar.primary) else widgets(holding(bar.primary.parentWidget().layout(), bar.primary))
     from setiastro.saspro.process_console import button_kind
     result["console"] = button_kind(bar.primary)
     result["bar"] = {"rect": rect(bar), "visible": bar.isVisible(),
                      "primary": bar.primary.text(), "primary_rect": rect(bar.primary),
-                     "clipped": [w.text() for w in items if not w.isHidden() and isinstance(w, QPushButton)
+                     "clipped": [w.text() for w in items + beside if not w.isHidden() and isinstance(w, QPushButton)
                                  and w.width() < w.minimumSizeHint().width()],
-                     "items": [[type(w).__name__, w.text() if hasattr(w, "text") else "", rect(w)] for w in items if not w.isHidden()]}
+                     "items": shown(items), "beside": shown(beside)}
 guard = getattr(bar, "unapplied", None)
 if os.environ.get("SAS_CLOSE_TEST") and guard is not None:
     from close_probe import check  # noqa: E402

@@ -23,6 +23,11 @@ RESULT = {"Apply as New", "Apply as New Document", "Apply to View Bundle…", "B
           "Send to New Document"}
 
 
+# These stay open for one change after another: their buttons are beside the settings.
+BESIDE = {(m, c) for m, c in TOOLS if c != "PaletteAdjustDialog" and "beside=" in
+          (ROOT / "src" / "setiastro" / "saspro" / (m.replace(".", "/") + ".py")).read_text(encoding="utf-8")}
+
+
 def test_every_docked_tool_is_listed():
     src = ROOT / "src" / "setiastro" / "saspro"
     docked = {p.stem for p in src.glob("*.py") if "ActionBar.dock(" in p.read_text(encoding="utf-8")}
@@ -44,6 +49,18 @@ def test_bar(module, cls):
     assert bar["visible"]
     assert height - (y + h) <= 16 and x <= 16 and width - (x + w) <= 16, "the bar spans the bottom"
     labels = [t for _, t, _ in bar["items"]]
+    assert ((module, cls) in BESIDE) == bool(bar["beside"])
+    if bar["beside"]:
+        assert labels[-1] in LEAVE and set(labels) <= LEAVE | {"", "⠿", "?"}, "the bar keeps the grip, the help and Close"
+        labels = [t for _, t, _ in bar["beside"]]
+        assert labels[-1] == bar["primary"], "the main action is last"
+        assert not bar["clipped"], "every label fits its button"
+        for row in (bar["items"], bar["beside"]):
+            assert all(a[2][0] + a[2][2] <= b[2][0] for a, b in zip(row, row[1:])), "buttons do not overlap"
+        px, py, pw, ph = bar["primary_rect"]
+        assert py + ph <= y, "the main action is above the bar"
+        assert got["auto_default"] == [], "Enter presses nothing"
+        return
     assert labels[-1] == bar["primary"], "the main action is last"
     steps = labels[labels.index((LEAVE & set(labels)).pop()) + 1:]     # Preview and the like
     extra = set(labels) - CONTROLS - RESULT - {bar["primary"], *steps}
