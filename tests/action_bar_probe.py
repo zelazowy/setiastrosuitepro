@@ -12,7 +12,7 @@ import traceback
 from types import SimpleNamespace
 
 import numpy as np
-from PyQt6.QtCore import QPoint, QRect, Qt, QSettings, pyqtSignal
+from PyQt6.QtCore import QObject, QPoint, QRect, Qt, QSettings, pyqtSignal
 from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import (QApplication, QDialog, QFileDialog, QInputDialog, QMainWindow,
                              QMessageBox, QWidget)
@@ -69,7 +69,36 @@ def _sasp():
     return sasp_data_path
 
 
+class Documents(QObject):
+    documentAdded = pyqtSignal(object)
+    documentRemoved = pyqtSignal(object)
+
+
+def _with_images(cls):
+    """A tool that lists the open images by name: Ha and OIII are open, SII is not yet."""
+    documents = Documents(main)
+    documents.views = []
+
+    def add(title, array):
+        opened_doc = ImageDocument(array)
+        documents.views.append((title, SimpleNamespace(widget=lambda: SimpleNamespace(document=opened_doc))))
+        documents.documentAdded.emit(opened_doc)
+        return opened_doc
+
+    documents.add = add
+    add("M42 color", img)
+    documents.ha = add("M42_Ha_7nm", img[..., 0])
+    add("M42_OIII_starless", img[..., 1] * 0.5)
+    add("M42_OIII", img[..., 1])
+    cls._list_open_views = lambda self: documents.views
+    opened_tool = cls(documents)
+    opened_tool.documents = documents
+    return opened_tool
+
+
 BUILDERS = {
+    "PerfectPalettePicker": lambda m: _with_images(m.PerfectPalettePicker),
+    "NBtoRGBStars": lambda m: _with_images(m.NBtoRGBStars),
     "SFCCDialog": lambda m: m.SFCCDialog(dm, _sasp(), main),
     "SSSCDialog": lambda m: m.SSSCDialog(dm, _sasp(), main),
     "NBExtractDialog": lambda m: m.NBExtractDialog(dm, _sasp(), main),
@@ -95,6 +124,9 @@ BUILDERS = {
         main, "G", img, img, False, lambda a, *k, **kw: a),
     "ReferenceFrameReviewDialog": lambda m: m.ReferenceFrameReviewDialog(
         tif, {"star_count": 10, "eccentricity": 0.1, "mean": 0.3}, main),
+    "RGBCombinationDialogPro": lambda m: m.RGBCombinationDialogPro(main, lambda c=[
+        (f"M31_{n}", ImageDocument(img[..., i])) for i, n in enumerate("RGB")] + [
+        ("M31_L", ImageDocument(img.mean(axis=2)))]: c, dm),
     "ResultsDialog": lambda m: m.ResultsDialog({}, None, main),
     "QPreviewDialog": lambda m: m.QPreviewDialog(
         [{"name": "Ha", "balanced": img, "green_med": 0.3, "recipe": {}, "preview": img}], main),
