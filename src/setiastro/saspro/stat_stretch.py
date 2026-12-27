@@ -1751,6 +1751,8 @@ class StatisticalStretchDialog(QDialog):
     def closeEvent(self, ev):
         if getattr(self, "_job_running", False):
             self._pending_close = True
+            if not self._headless and self.isVisible():
+                self._save_window_geometry()        # hidden from here on
             try:
                 self._hide_busy()
             except Exception:
