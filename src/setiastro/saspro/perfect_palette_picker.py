@@ -718,7 +718,12 @@ class PaletteAdjustDialog(QDialog):
             self._orig_pixmap = QPixmap.fromImage(_ppp_display_qimage(self.base_rgb))
         self._adj_pixmap = None
 
-        vlayout = QVBoxLayout(self)
+        body = QHBoxLayout(self)
+        settings = QWidget(self)
+        settings.setFixedWidth(320)
+        vlayout = QVBoxLayout(settings)
+        vlayout.setContentsMargins(0, 0, 0, 0)
+        body.addWidget(settings)
 
         # Preview
         self.preview_area = QScrollArea(self); self.preview_area.setWidgetResizable(True)
@@ -733,7 +738,7 @@ class PaletteAdjustDialog(QDialog):
             can_compare=lambda: self._adj_pixmap is not None and self.chk_show_adj.isChecked(),
             surfaces=(self.preview_label,))
         self.preview_area.setToolTip(compare_hint(self.tr("Mouse wheel zooms; left-drag pans.")))
-        vlayout.addWidget(self.preview_area, stretch=1)
+        body.addWidget(self.preview_area, stretch=1)
 
         # Show adjusted vs original palette
         self.chk_show_adj = QCheckBox(self.tr("Show adjustment"), self)
@@ -743,7 +748,6 @@ class PaletteAdjustDialog(QDialog):
             "Unchecked: show the original (unadjusted) palette."
         ))
         self.chk_show_adj.toggled.connect(self._on_show_adjustment_toggled)
-        vlayout.addWidget(self.chk_show_adj)
 
         # Sliders
         for name in ("Ha","OIII","SII"):
@@ -754,13 +758,20 @@ class PaletteAdjustDialog(QDialog):
             ).format(name)
             lbl = QLabel(self.tr("{0} Intensity:").format(name), self)
             lbl.setToolTip(tip)
-            row.addWidget(lbl)
+            vlayout.addWidget(lbl)
             sl = QSlider(Qt.Orientation.Horizontal, self); sl.setRange(0,200); sl.setValue(100)
             sl.setToolTip(tip)
             sl.valueChanged.connect(self._on_slider_change)
             setattr(self, f"_{name.lower()}_slider", sl)
+            value = QLabel("100%", self)
+            value.setMinimumWidth(42)
+            value.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+            sl.valueChanged.connect(lambda v, out=value: out.setText(f"{v}%"))
             row.addWidget(sl)
+            row.addWidget(value)
             vlayout.addLayout(row)
+        vlayout.addWidget(self.chk_show_adj)
+        vlayout.addStretch(1)
 
         # Buttons
         accept  = QPushButton(Buttons.apply(), self); accept.clicked.connect(self._on_accept)
