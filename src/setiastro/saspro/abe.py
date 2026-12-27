@@ -1186,11 +1186,12 @@ class ABEDialog(QDialog):
         # Layout
         params = QFormLayout()
         params.addRow(self.tr("Polynomial degree:"), self.sp_degree)
-        params.addRow(self.tr("# sample points:"),   self.sp_samples)
-        params.addRow(self.tr("Downsample factor:"), self.sp_down)
-        params.addRow(self.tr("Patch size (px):"),   self.sp_patch)
         params.addRow(self.tr("Sample mode:"), self.cmb_sample_mode)
-        params.addRow(self.tr("Random seed:"), self.sp_seed)
+        params.addRow(self.tr("# sample points:"),   self.sp_samples)
+        params.addRow(self.tr("Patch size (px):"),   self.sp_patch)
+        fine = QFormLayout()                    # seldom changed
+        fine.addRow(self.tr("Downsample factor:"), self.sp_down)
+        fine.addRow(self.tr("Random seed:"), self.sp_seed)
         # ── Workflow note ───────────────────────────────────────────────
         note_lbl = QLabel(
             self.tr("💡 Tip: For best results with RGB data, combine R/G/B channels "
@@ -1214,6 +1215,13 @@ class ABEDialog(QDialog):
             _lbl.setToolTip(self.sp_rbf.toolTip())
         rbf_box.setLayout(rbf_form)
 
+        adv_box = QGroupBox(self.tr("Advanced"))
+        adv_box.setLayout(fine)
+        out_box = QGroupBox(self.tr("Output"))
+        out_lay = QVBoxLayout(out_box)
+        out_lay.addWidget(self.chk_make_bg_doc)
+        out_lay.addWidget(self.chk_make_structure_doc)
+
         # Collapsible optional sections — folding these reclaims the vertical
         # space that was pushing the dialog past an HD monitor's height. The
         # two advanced/optional stages start collapsed; RBF (on by default)
@@ -1223,22 +1231,24 @@ class ABEDialog(QDialog):
         self._make_collapsible(rbf_box,  collapsed=False, settings_key="rbf")
         self._make_collapsible(corr_box, collapsed=True,  settings_key="correction")
         self._make_collapsible(ms_box,   collapsed=True,  settings_key="multiscale")
+        self._make_collapsible(adv_box,  collapsed=True,  settings_key="advanced")
+        self._make_collapsible(out_box,  collapsed=True,  settings_key="output")
         if hasattr(self, "_ms_adv_box"):
             self._make_collapsible(self._ms_adv_box, collapsed=True,
                                    settings_key="multiscale_advanced")
 
         opts = QVBoxLayout()
         opts.addLayout(params)          # degree, samples, downsample, patch, sample mode
+        # The tip is about separate channels, so a colour image does not need it.
+        src = getattr(document, "image", None)
+        note_lbl.setVisible(src is None or np.ndim(src) == 2 or np.shape(src)[2] == 1)
         opts.addWidget(note_lbl)
         opts.addWidget(gb_place)        # Place Grid / Show Auto Points — part of sampling setup
-        opts.addWidget(self.btn_clear_samples)
-        opts.addWidget(self.btn_clear)
         opts.addWidget(rbf_box)         # RBF refinement
         opts.addWidget(corr_box)
         opts.addWidget(ms_box)
-        opts.addWidget(self.chk_make_bg_doc)
-        opts.addWidget(self.chk_make_structure_doc)
-        opts.addWidget(self.chk_preview_bg)
+        opts.addWidget(adv_box)
+        opts.addWidget(out_box)
 
         # Status: below the scrolling settings, right above the action bar, so
         # progress and completion messages are always in view.
@@ -1279,6 +1289,8 @@ class ABEDialog(QDialog):
         right.addLayout(self._build_toolbar())      # Autostretch
         right.addWidget(self.preview_scroll, 1)     # Preview below the buttons
         right.addWidget(self.zoom_bar)              # Zoom under the preview, as in every tool
+        # what is drawn on the image, and what the image shows
+        self.zoom_bar.add_tools(self.chk_preview_bg, self.btn_clear_samples, self.btn_clear)
         # How to use the mouse on the preview; the text follows the sample
         # mode (set in _sample_mode_changed).
         self.lbl_preview_hint = QLabel()
@@ -1356,6 +1368,12 @@ class ABEDialog(QDialog):
         open_large(self)
 
         self._load_settings()
+        # Compared twice a second instead of from every control, point and polygon.
+        self._shown_state = None
+        self._stale_timer = QTimer(self)
+        self._stale_timer.setInterval(500)
+        self._stale_timer.timeout.connect(self._check_stale)
+        self._stale_timer.start()
         # the toolbar was built before the settings load: show the real state
         self.btn_autostr.setChecked(self._autostretch_on)
         if self._autostretch_on:
@@ -2003,6 +2021,14 @@ class ABEDialog(QDialog):
             fit=self.fit_to_preview, scale=lambda: self._preview_scale,
             native_middle=True,
         )
+        # Says when the picture no longer matches the settings (see _check_stale).
+        self.lbl_stale = QLabel(self.tr("Settings changed. Click Preview to update the image."))
+        soft_text(self.lbl_stale, "font-weight: 600;")
+        keep = self.lbl_stale.sizePolicy()
+        keep.setRetainSizeWhenHidden(True)
+        self.lbl_stale.setSizePolicy(keep)
+        self.lbl_stale.hide()
+        bar.addWidget(self.lbl_stale)
         bar.addStretch(1)
 
         # Use a plain QToolButton so it is always visible even if the theme icon is missing.
@@ -2059,6 +2085,7 @@ class ABEDialog(QDialog):
         self._preview_source_f01 = None
         # A result for the previous document is of no use any more.
         self._abe_cache = None
+        self._shown_state = None
         self._pending_preview = False
         if self._job_kind == "preview" and self._job_thr is not None:
             self._job_thr.cancel()
@@ -2255,12 +2282,29 @@ class ABEDialog(QDialog):
         self._dbg(f"_do_{kind}: excl mask is "
                   f"{'None (NO exclusions)' if job['excl'] is None else 'present'}")
         self._job_kind = kind
+        self._job_state = self._preview_state()
         self._set_status(self.tr("Running ABE preview…") if kind == "preview" else self.tr("Running ABE (apply)…"))
         self._job_thr = self._start_job_thread(
             job, self._on_compute_result, self._on_compute_ended,
             self._on_compute_failed)
         self._job_seq = self._job_thr.seq
         self._update_busy_ui()
+
+    def _preview_state(self) -> str:
+        """Everything the preview depends on, to compare with a later call."""
+        params = self._apply_replay_params()
+        params.pop("make_background_doc", None)     # Apply only
+        points = [(p.x(), p.y()) for p in self._manual_points]
+        zones = [[(p.x(), p.y()) for p in poly] for poly in self._polygons]
+        return repr((params, self.sp_seed.value(), self.radio_divide.isChecked(),
+                     self.chk_preview_bg.isChecked(), points, zones))
+
+    def _check_stale(self) -> None:
+        """Say so when the shown preview was made with other settings."""
+        if getattr(self, "_closing", False):
+            return
+        self.lbl_stale.setVisible(self._shown_state is not None and self._job_thr is None
+                                  and self._shown_state != self._preview_state())
 
     def _update_busy_ui(self) -> None:
         try:
@@ -2317,6 +2361,8 @@ class ABEDialog(QDialog):
             return
         if job["doc"] is not self.doc:
             return          # the user switched documents during the run
+        self._shown_state = self._job_state
+        self._check_stale()
         self._last_structure_map = res["structure"]
         self._last_mad_mask = res["mad"]
         self._abe_cache = {
