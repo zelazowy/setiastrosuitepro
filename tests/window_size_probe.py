@@ -15,7 +15,9 @@ screen.write_text(json.dumps({"synchronousWindowSystemEvents": True, "windowFram
      "dpr": 1}]}), encoding="utf-8")
 here = Path(__file__).parent
 os.chdir(screen.parent)                                   # a Windows path has a colon, which ends the option
-os.environ["QT_QPA_PLATFORM"] = "offscreen:configfile=screen.json"
+NATIVE = bool(os.environ.get("SAS_NATIVE"))              # the platform's own fonts, at the size a large screen gives
+if not NATIVE:
+    os.environ["QT_QPA_PLATFORM"] = "offscreen:configfile=screen.json"
 source = (here / "action_bar_probe.py").read_text(encoding="utf-8")
 opened = source.split("bar = next(")[0]                   # the part that opens the tool
 sys.path.insert(0, str(here))
@@ -24,6 +26,8 @@ exec(compile(opened, str(here / "action_bar_probe.py"), "exec"))
 from PyQt6.QtWidgets import QGraphicsView, QLabel  # noqa: E402
 from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar  # noqa: E402
 
+if NATIVE:
+    win.resize(1400, 900)
 QTest.qWait(700)
 views = {v for bar in win.findChildren(PreviewZoomBar) if bar.window() is win and bar.isVisible()
          for v in bar._viewports if v.isVisible()}
@@ -37,7 +41,7 @@ out = {"module": module, "cls": cls_name, "size": [win.width(), win.height()],
        "previews": [[v.width(), v.height()] for v in views]}
 if len(sys.argv) > 3:
     win.grab().save(sys.argv[3])
-if views and "restoreGeometry" in Path(mod.__file__).read_text(encoding="utf-8") and tool is win \
+if not NATIVE and views and "restoreGeometry" in Path(mod.__file__).read_text(encoding="utf-8") and tool is win \
         and cls_name != "PaletteAdjustDialog":            # a step of the Palette Picker, which keeps its own size
     win.resize(1250, 850)
     QTest.qWait(50)

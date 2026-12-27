@@ -44,9 +44,22 @@ jobs:
         env:
           QT_SCALE_FACTOR: '2'
         run: python -X faulthandler -m pytest -q -rx tests --junitxml=action-buttons-2x.xml
+      - name: Preview sizes with the Windows fonts
+        if: always() && runner.os == 'Windows'
+        shell: bash
+        run: |
+          mkdir -p shots
+          for t in "blemish_blaster BlemishBlasterDialogPro" "narrowband_normalization NarrowbandNormalization" \
+                   "stat_stretch StatisticalStretchDialog" "pedestal RemovePedestalDialog" "multiscale_decomp MultiscaleDecompDialog"; do
+            set -- $t
+            python tests/window_size_probe.py setiastro.saspro.$1 $2 "$PWD/shots/$2-offscreen.png" | grep '^{"module' || true
+            SAS_NATIVE=1 QT_QPA_PLATFORM=windows python tests/window_size_probe.py setiastro.saspro.$1 $2 "$PWD/shots/$2-windows.png" | grep '^{"module' || true
+          done
       - name: Upload QA results
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: action-buttons-${{ matrix.os }}
-          path: 'action-buttons*.xml'
+          path: |
+            action-buttons*.xml
+            shots/
