@@ -24,7 +24,9 @@ from PyQt6.QtGui import (
 # Legacy I/O (same used elsewhere in SASpro)
 from setiastro.saspro.legacy.image_manager import load_image as legacy_load_image
 
-from setiastro.saspro.legacy.numba_utils import applySCNR_numba, adjust_saturation_numba
+from setiastro.saspro.legacy.numba_utils import (
+    NUMBA_PARALLEL_LOCK, adjust_saturation_numba, applySCNR_numba,
+)
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.thread_keeper import start_owned_thread
 from setiastro.saspro.widgets.guide_hint import point_at
@@ -610,11 +612,13 @@ class NBtoRGBStars(QWidget):
         rgb = np.ascontiguousarray(rgb, dtype=np.float32)
 
         # 3) SCNR (numba)
-        rgb = applySCNR_numba(rgb)
+        with NUMBA_PARALLEL_LOCK:           # the main window may draw at the same time
+            rgb = applySCNR_numba(rgb)
 
         # 4) Saturation (numba)
         if abs(sat_factor - 1.0) > 1e-3:
-            rgb = adjust_saturation_numba(rgb, sat_factor)
+            with NUMBA_PARALLEL_LOCK:
+                rgb = adjust_saturation_numba(rgb, sat_factor)
 
         # rgb is the kernel's fresh output: clip it in place
         final = np.clip(rgb, 0.0, 1.0, out=rgb)

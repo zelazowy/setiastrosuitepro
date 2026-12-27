@@ -568,6 +568,7 @@ try:
     from setiastro.saspro.legacy.numba_utils import (
         rgb_to_xyz_numba, xyz_to_lab_numba,
         lab_to_xyz_numba, xyz_to_rgb_numba,
+        NUMBA_PARALLEL_LOCK,        # a tool's mask and preview jobs convert at the same time
     )
     _HAVE_NUMBA = True
 except ImportError:
@@ -676,10 +677,12 @@ def rgb_to_lab(rgb: np.ndarray) -> np.ndarray:
         rgb32 = np.ascontiguousarray(rgb, dtype=np.float32)
         step = _lab_chunk_rows(rgb32)
         if step >= rgb32.shape[0]:
-            return xyz_to_lab_numba(rgb_to_xyz_numba(rgb32))
+            with NUMBA_PARALLEL_LOCK:
+                return xyz_to_lab_numba(rgb_to_xyz_numba(rgb32))
         lab = np.empty(rgb32.shape[:2] + (3,), dtype=np.float32)
         for y0 in range(0, rgb32.shape[0], step):
-            lab[y0:y0 + step] = xyz_to_lab_numba(rgb_to_xyz_numba(rgb32[y0:y0 + step]))
+            with NUMBA_PARALLEL_LOCK:
+                lab[y0:y0 + step] = xyz_to_lab_numba(rgb_to_xyz_numba(rgb32[y0:y0 + step]))
         return lab
     
     # numpy fallback: the same arithmetic as the numba kernels
@@ -701,10 +704,12 @@ def lab_to_rgb(lab: np.ndarray) -> np.ndarray:
         lab32 = np.ascontiguousarray(lab, dtype=np.float32)
         step = _lab_chunk_rows(lab32)
         if step >= lab32.shape[0]:
-            return np.clip(xyz_to_rgb_numba(lab_to_xyz_numba(lab32)), 0.0, 1.0)
+            with NUMBA_PARALLEL_LOCK:
+                return np.clip(xyz_to_rgb_numba(lab_to_xyz_numba(lab32)), 0.0, 1.0)
         rgb = np.empty(lab32.shape[:2] + (3,), dtype=np.float32)
         for y0 in range(0, lab32.shape[0], step):
-            part = xyz_to_rgb_numba(lab_to_xyz_numba(lab32[y0:y0 + step]))
+            with NUMBA_PARALLEL_LOCK:
+                part = xyz_to_rgb_numba(lab_to_xyz_numba(lab32[y0:y0 + step]))
             np.clip(part, 0.0, 1.0, out=rgb[y0:y0 + step])
         return rgb
     
