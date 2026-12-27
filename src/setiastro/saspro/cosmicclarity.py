@@ -30,6 +30,7 @@ from setiastro.saspro.cosmicclarity_engines.sharpen_engine import sharpen_rgb01
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.common_tr import Buttons
 from setiastro.saspro.widgets.action_bar import ActionBar
+from setiastro.saspro.widgets.collapsible_section import CollapsibleSection
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
 from setiastro.saspro.cosmicclarity_engines.denoise_engine import denoise_rgb01
@@ -48,6 +49,7 @@ from setiastro.saspro.cosmicclarity_headless import (
 )
 # Import centralized preview dialog
 from setiastro.saspro.widgets.preview_dialogs import ImagePreviewDialog
+from setiastro.saspro.widgets.window_size import fit_height
 
 import shutil
 import subprocess
@@ -901,46 +903,6 @@ class CosmicClarityDialogPro(QDialog):
         outer.setContentsMargins(10, 10, 10, 10)
         outer.setSpacing(8)
  
-        # ---------------- Header ----------------
-        header = QHBoxLayout()
-        header.setSpacing(10)
- 
-        self.lbl_logo = QLabel(self)
-        self.lbl_logo.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
-        try:
-            pm = QPixmap(self.icons.COSMICCLARITY)
-            if not pm.isNull():
-                self.lbl_logo.setPixmap(
-                    pm.scaledToWidth(220, Qt.TransformationMode.SmoothTransformation)
-                )
-                header.addWidget(self.lbl_logo, 0)
-        except Exception:
-            pass
- 
-        hdr_text = QVBoxLayout()
-        hdr_text.setContentsMargins(0, 0, 0, 0)
-        text_wrap = QWidget()
-        text_lay = QVBoxLayout(text_wrap)
-        text_lay.setContentsMargins(0, 0, 0, 0)
-        text_lay.setSpacing(2)
-        lbl_title = QLabel(self.tr("Cosmic Clarity"))
-        try:
-            f = lbl_title.font()
-            f.setBold(True)
-            f.setPointSize(max(f.pointSize(), 12))
-            lbl_title.setFont(f)
-        except Exception:
-            pass
-        lbl_sub = QLabel(self.tr("Sharpen, denoise, super-resolution and star removal for the active image."))
-        lbl_sub.setWordWrap(True)
-        text_lay.addWidget(lbl_title)
-        text_lay.addWidget(lbl_sub)
-        hdr_text.addStretch(1)
-        hdr_text.addWidget(text_wrap, 0, Qt.AlignmentFlag.AlignVCenter)
-        hdr_text.addStretch(1)
-        header.addLayout(hdr_text, 1)
-        outer.addLayout(header)
- 
         # ---------------- General group ----------------
         grp_general = QGroupBox(self.tr("General"))
         gen = QGridLayout(grp_general)
@@ -956,7 +918,7 @@ class CosmicClarityDialogPro(QDialog):
                                 self.tr("Dark Star (Star Removal)"),
                                 self.tr("Dust and Donut Remover (AI5, beta)"),
                                 self.tr("Planetary Sharpening (AI5)")])
-        gen.addWidget(self.cmb_mode, 0, 1)
+        gen.addWidget(self.cmb_mode, 0, 1, 1, 3)
         tip = self.tr("Sharpen, Denoise, Both (sharpen, then denoise), Super Resolution "
                       "(upscale 2x to 4x), Dark Star (remove the stars; also in Remove Stars, "
                       "with the same settings), the Dust and Donut Remover, or Planetary Sharpening "
@@ -969,10 +931,8 @@ class CosmicClarityDialogPro(QDialog):
         self.cmb_mode.view().setRowHidden(self.MODE_PLANETARY, not self._planetary_here)
 
         self.lbl_gpu = QLabel(self.tr("Use GPU:"))
-        gen.addWidget(self.lbl_gpu, 0, 2)
         self.cmb_gpu = QComboBox()
         self.cmb_gpu.addItems([self.tr("Yes"), self.tr("No")])
-        gen.addWidget(self.cmb_gpu, 0, 3)
         tip = self.tr("Yes uses your GPU when one is available and falls back to the CPU "
                       "if the GPU fails. No runs on the CPU only, which is slower.")
         self.lbl_gpu.setToolTip(tip)
@@ -980,10 +940,10 @@ class CosmicClarityDialogPro(QDialog):
 
         lbl_target = QLabel(self.tr("Apply to:"))
         self.lbl_target = lbl_target      # hidden in Dark Star mode, which always replaces the image
-        gen.addWidget(lbl_target, 1, 0)
+        gen.addWidget(lbl_target, 2, 0)
         self.cmb_target = QComboBox()
         self.cmb_target.addItems([self.tr("Overwrite active view"), self.tr("Create new view")])
-        gen.addWidget(self.cmb_target, 1, 1, 1, 3)
+        gen.addWidget(self.cmb_target, 2, 1, 1, 3)
         tip = self.tr("Overwrite active view replaces the image (Undo brings it back). "
                       "Create new view opens the result in a new window and leaves the original as it is.")
         lbl_target.setToolTip(tip)
@@ -994,22 +954,25 @@ class CosmicClarityDialogPro(QDialog):
         # Built at AI4, the factory state; the saved choice loads in Step 2.
         from setiastro.saspro.ai5_license_dialog import AiModelPicker
         self.lbl_ai = QLabel(self.tr("AI Model:"))
-        gen.addWidget(self.lbl_ai, 2, 0)
+        gen.addWidget(self.lbl_ai, 1, 0)
         self.ai_picker = AiModelPicker(self, load=False, save=False)
-        gen.addWidget(self.ai_picker, 2, 1, 1, 2)
+        gen.addWidget(self.ai_picker, 1, 1, 1, 3)
         self.lbl_ai.setToolTip(self.ai_picker.cmb.toolTip())
 
         gen.setColumnStretch(1, 1)
         gen.setColumnStretch(3, 1)
         outer.addWidget(grp_general)
  
-        # ---------------- Two-column body ----------------
-        body = QHBoxLayout()
-        body.setSpacing(10)
-        left_col = QVBoxLayout()
-        left_col.setSpacing(8)
-        right_col = QVBoxLayout()
-        right_col.setSpacing(8)
+        # Rarely changed settings of every mode; _mode_changed shows the ones in use
+        self.sec_adv = CollapsibleSection(
+            self.tr("Advanced"), expanded=QSettings().value("cc/advanced_open", False, type=bool))
+        adv = QGridLayout()
+        adv.setHorizontalSpacing(8)
+        adv.setVerticalSpacing(6)
+        adv.setColumnStretch(1, 1)
+        self.sec_adv.body_layout().addLayout(adv)
+        adv.addWidget(self.lbl_gpu, 0, 0)
+        adv.addWidget(self.cmb_gpu, 0, 1)
  
         # ---------------- Sharpen group ----------------
         grp_sh = QGroupBox(self.tr("Sharpen"))
@@ -1051,14 +1014,14 @@ class CosmicClarityDialogPro(QDialog):
             "V2: Updated weights, improved correction quality (recommended).\n"
             "V1: Original correction model."
         ))
-        sh.addWidget(self.lbl_correct_ver, 1, 0)
-        sh.addWidget(self.cmb_correct_ver, 1, 1)
+        adv.addWidget(self.lbl_correct_ver, 1, 0)
+        adv.addWidget(self.cmb_correct_ver, 1, 1)
 
         self.lbl_sh_mode = QLabel(self.tr("Sharpening Mode:"))
         self.cmb_sh_mode = QComboBox()
         self.cmb_sh_mode.addItems(["Both", "Stellar Only", "Non-Stellar Only"])
-        sh.addWidget(self.lbl_sh_mode, 2, 0)
-        sh.addWidget(self.cmb_sh_mode, 2, 1)
+        sh.addWidget(self.lbl_sh_mode, 1, 0)
+        sh.addWidget(self.cmb_sh_mode, 1, 1)
         tip = self.tr("Both sharpens stars and extended detail (nebulae, galaxies). "
                       "Stellar Only sharpens stars and leaves the rest alone. "
                       "Non-Stellar Only sharpens extended detail and leaves stars alone.")
@@ -1070,20 +1033,20 @@ class CosmicClarityDialogPro(QDialog):
             "Run the mono sharpening model independently on R, G, and B instead of a shared color model.\n"
             "Use for difficult color data where channels need slightly different sharpening."
         ))
-        sh.addWidget(self.chk_sh_sep, 3, 0, 1, 2)
+        adv.addWidget(self.chk_sh_sep, 4, 0, 1, 2)
 
         self.chk_auto_psf = QCheckBox(self.tr("Auto Detect PSF"))
         self.chk_auto_psf.setChecked(True)
         self.chk_auto_psf.setToolTip(self.tr(
             "Measures the star size in each tile and uses it for non-stellar sharpening. "
             "Turn off to set Non-Stellar PSF yourself."))
-        sh.addWidget(self.chk_auto_psf, 4, 0, 1, 2)
+        adv.addWidget(self.chk_auto_psf, 2, 0, 1, 2)
 
         self.lbl_psf = QLabel(self.tr("Non-Stellar PSF (1.0–8.0): {0:.1f}").format(3.0))
         self.sld_psf = QSlider(Qt.Orientation.Horizontal)
         self.sld_psf.setRange(10, 80)
         self.sld_psf.setValue(30)
-        _add_inline_slider(sh, 5, self.lbl_psf, self.sld_psf)
+        _add_inline_slider(adv, 3, self.lbl_psf, self.sld_psf)
         tip = self.tr("Star blur radius in pixels (half the star FWHM) that non-stellar sharpening "
                       "corrects for. Higher = treats the image as blurrier. "
                       "Ignored while Auto Detect PSF is on.")
@@ -1094,7 +1057,7 @@ class CosmicClarityDialogPro(QDialog):
         self.sld_st_amt = QSlider(Qt.Orientation.Horizontal)
         self.sld_st_amt.setRange(0, 100)
         self.sld_st_amt.setValue(50)
-        _add_inline_slider(sh, 6, self.lbl_st_amt, self.sld_st_amt)
+        _add_inline_slider(sh, 2, self.lbl_st_amt, self.sld_st_amt)
         tip = self.tr("Blend between the original (0) and the full stellar sharpening result (1). "
                       "Higher = tighter stars. 0.5 is a good start.")
         self.lbl_st_amt.setToolTip(tip)
@@ -1104,18 +1067,18 @@ class CosmicClarityDialogPro(QDialog):
         self.sld_nst_amt = QSlider(Qt.Orientation.Horizontal)
         self.sld_nst_amt.setRange(0, 100)
         self.sld_nst_amt.setValue(50)
-        _add_inline_slider(sh, 7, self.lbl_nst_amt, self.sld_nst_amt)
+        _add_inline_slider(sh, 3, self.lbl_nst_amt, self.sld_nst_amt)
         tip = self.tr("Blend between the original (0) and the full non-stellar sharpening result (1). "
                       "Higher = more detail in nebulae and galaxies. 0.3 to 0.5 is typical.")
         self.lbl_nst_amt.setToolTip(tip)
         self.sld_nst_amt.setToolTip(tip)
 
-        self.chk_correct_conservative = QCheckBox(self.tr("Conservative White Compression (reduces tiling on high-contrast images)"))
+        self.chk_correct_conservative = QCheckBox(self.tr("Conservative White Compression"))
         self.chk_correct_conservative.setToolTip(self.tr(
             "Compresses highlights more (white point 0.75 instead of 0.95) during aberration correction. "
             "Use it if correction leaves tile seams where very bright cores sit next to dark sky."
         ))
-        sh.addWidget(self.chk_correct_conservative, 8, 0, 1, 2)
+        adv.addWidget(self.chk_correct_conservative, 5, 0, 1, 2)
 
         # Cosmic Clarity 5 only (_apply_ai5_visibility shows it)
         self.chk_ai5_spike = QCheckBox(self.tr("Keep the faint far ends of diffraction spikes as they are"))
@@ -1124,7 +1087,7 @@ class CosmicClarityDialogPro(QDialog):
             "Where a diffraction spike is too faint to sharpen, it keeps the width it had, so long "
             "spikes stay straight out to their tips. The bright part of a spike is sharpened as "
             "usual. For linear images; when no spikes are found, nothing changes."))
-        sh.addWidget(self.chk_ai5_spike, 9, 0, 1, 2)
+        adv.addWidget(self.chk_ai5_spike, 6, 0, 1, 2)
         # The amount sliders' tooltips, per generation (_apply_ai5_visibility swaps them).
         self._tip_amt_ai4 = (self.sld_st_amt.toolTip(), self.sld_nst_amt.toolTip())
         self._tip_amt_ai5 = (
@@ -1135,7 +1098,7 @@ class CosmicClarityDialogPro(QDialog):
                     "The amount goes to the network itself."))
 
         sh.setColumnStretch(1, 1)
-        left_col.addWidget(grp_sh)
+        outer.addWidget(grp_sh)
  
         # ---------------- Denoise group ----------------
         grp_dn = QGroupBox(self.tr("Denoise"))
@@ -1183,7 +1146,7 @@ class CosmicClarityDialogPro(QDialog):
         self.chk_dn_sep.setToolTip(self.tr(
             "Runs the mono denoise model on R, G and B one at a time, at the Luminance Denoise "
             "strength. Slower; Color Denoise and Denoise Mode are not used."))
-        dn.addWidget(self.chk_dn_sep, 3, 0, 1, 2)
+        adv.addWidget(self.chk_dn_sep, 7, 0, 1, 2)
 
         self.lbl_dn_model = QLabel(self.tr("Denoise Model:"))
         self.cmb_dn_model = QComboBox()
@@ -1204,7 +1167,7 @@ class CosmicClarityDialogPro(QDialog):
             "Uses safer inference settings for Cosmic Clarity processing.\n"
             "Recommended if sharpen or denoise fails, hangs, or produces GPU errors on older or fragile hardware."
         ))
-        dn.addWidget(self.chk_dn_compat, 5, 0, 1, 2)
+        adv.addWidget(self.chk_dn_compat, 8, 0, 1, 2)
 
         # ---- Cosmic Clarity 5 Denoise (_apply_ai5_visibility shows these): one option at a time
         self.lbl_ai5_dn = QLabel(self.tr("Denoise Option:"))
@@ -1298,7 +1261,7 @@ class CosmicClarityDialogPro(QDialog):
                     "Not used on a mono image."))
  
         dn.setColumnStretch(1, 1)
-        left_col.addWidget(grp_dn)
+        outer.addWidget(grp_dn)
 
         # ---------------- Dark Star group ----------------
         # The same settings as Remove Stars > CosmicClarity Dark Star
@@ -1347,10 +1310,10 @@ class CosmicClarityDialogPro(QDialog):
         self.chk_ds_compat.setToolTip(self.tr(
             "Processes fewer tiles at a time. Slower, but uses less GPU memory; turn it on if a "
             "run fails with a GPU or out-of-memory error."))
-        ds.addWidget(self.chk_ds_compat, 3, 0, 1, 2)
+        adv.addWidget(self.chk_ds_compat, 9, 0, 1, 2)
 
         ds.setColumnStretch(1, 1)
-        left_col.addWidget(grp_ds)
+        outer.addWidget(grp_ds)
 
         # ---------------- Dust and Donut Remover group (Cosmic Clarity 5 only) ----------------
         grp_dust = QGroupBox(self.tr("Dust and Donut Remover"))
@@ -1394,7 +1357,7 @@ class CosmicClarityDialogPro(QDialog):
             "nothing, dark = a dust shadow, bright = light the dust added."))
         du.addWidget(self.chk_dust_map, 3, 0, 1, 2)
         du.setColumnStretch(1, 1)
-        left_col.addWidget(grp_dust)
+        outer.addWidget(grp_dust)
 
         # ---------------- Planetary Sharpening group (Cosmic Clarity 5 only) ----------------
         grp_pl = QGroupBox(self.tr("Planetary Sharpening"))
@@ -1445,8 +1408,7 @@ class CosmicClarityDialogPro(QDialog):
         self.cmb_pl_blur.currentIndexChanged.connect(
             lambda *_: self._apply_ai5_visibility(self.cmb_mode.currentIndex()))
         pl.setColumnStretch(1, 1)
-        left_col.addWidget(grp_pl)
-        left_col.addStretch(1)
+        outer.addWidget(grp_pl)
  
         # ---------------- Super Resolution group ----------------
         grp_sr = QGroupBox(self.tr("Super Resolution"))
@@ -1485,15 +1447,9 @@ class CosmicClarityDialogPro(QDialog):
         self.lbl_sr_grain.setToolTip(tip)
         self.sld_sr_grain.setToolTip(tip)
         sr.setColumnStretch(1, 1)
-        right_col.addWidget(grp_sr)
+        outer.addWidget(grp_sr)
  
         # ---------------- Advanced group ----------------
-        grp_adv = QGroupBox(self.tr("Advanced"))
-        adv = QGridLayout(grp_adv)
-        adv.setContentsMargins(8, 8, 8, 8)
-        adv.setHorizontalSpacing(8)
-        adv.setVerticalSpacing(6)
- 
         self.chk_temp_stretch = QCheckBox(self.tr("Temporary Stretch for AI (linear assist)"))
         self.chk_temp_stretch.setChecked(True)
         self.chk_temp_stretch.setToolTip(self.tr(
@@ -1501,13 +1457,13 @@ class CosmicClarityDialogPro(QDialog):
             "data looks like what the models were trained on. When off, a stretch is still applied "
             "automatically to very dark (linear) images."
         ))
-        adv.addWidget(self.chk_temp_stretch, 0, 0, 1, 2)
+        adv.addWidget(self.chk_temp_stretch, 10, 0, 1, 2)
 
         self.lbl_target_median = QLabel(self.tr("Target Median (0.01–0.50): {0:.2f}").format(0.25))
         self.sld_target_median = QSlider(Qt.Orientation.Horizontal)
         self.sld_target_median.setRange(1, 50)
         self.sld_target_median.setValue(25)
-        _add_inline_slider(adv, 1, self.lbl_target_median, self.sld_target_median)
+        _add_inline_slider(adv, 11, self.lbl_target_median, self.sld_target_median)
         tip = self.tr("Background level the temporary stretch aims for. Raise it (about 0.30) for "
                       "very dim linear data; lower it (about 0.15) for data that is already bright. "
                       "0.25 suits most images.")
@@ -1517,14 +1473,14 @@ class CosmicClarityDialogPro(QDialog):
         self.chk_aberration_first = QCheckBox(self.tr("Run Aberration Remover first"))
         self.chk_aberration_first.setChecked(False)   # permanently disabled
         self.chk_aberration_first.setVisible(False)   # hidden — superseded by native correction
-        adv.addWidget(self.chk_aberration_first, 2, 0, 1, 2)
+        adv.addWidget(self.chk_aberration_first, 12, 0, 1, 2)
 
         self.lbl_chunk = QLabel(self.tr("Chunk Size:"))
         self.cmb_chunk = QComboBox()
         self.cmb_chunk.addItems(["128", "192", "256", "320", "384", "512", "640", "768", "1024"])
         self.cmb_chunk.setCurrentText(_cc_default_chunk())
-        adv.addWidget(self.lbl_chunk, 3, 0)
-        adv.addWidget(self.cmb_chunk, 3, 1)
+        adv.addWidget(self.lbl_chunk, 13, 0)
+        adv.addWidget(self.cmb_chunk, 13, 1)
         tip = self.tr("Size in pixels of the tiles the AI processes at a time. Larger = fewer seams; "
                       "try 128 or 192 on 4 GB GPUs. 512 is the default (256 with DirectML, which "
                       "runs at most 256 whatever is set).")
@@ -1541,8 +1497,8 @@ class CosmicClarityDialogPro(QDialog):
         )
         self.lbl_ov.setToolTip(tip)
         self.cmb_ov.setToolTip(tip)
-        adv.addWidget(self.lbl_ov, 4, 0)
-        adv.addWidget(self.cmb_ov, 4, 1)
+        adv.addWidget(self.lbl_ov, 14, 0)
+        adv.addWidget(self.cmb_ov, 14, 1)
 
         # Dark Star's own tiling (its darkstar/* keys and choices, not cc/*).
         self.lbl_ds_chunk = QLabel(self.tr("Chunk Size (power of two):"))
@@ -1555,8 +1511,8 @@ class CosmicClarityDialogPro(QDialog):
                       "whatever is set).")
         self.lbl_ds_chunk.setToolTip(tip)
         self.cmb_ds_chunk.setToolTip(tip)
-        adv.addWidget(self.lbl_ds_chunk, 5, 0)
-        adv.addWidget(self.cmb_ds_chunk, 5, 1)
+        adv.addWidget(self.lbl_ds_chunk, 15, 0)
+        adv.addWidget(self.cmb_ds_chunk, 15, 1)
 
         self.lbl_ds_ov = QLabel(self.tr("Overlap (%):"))
         self.cmb_ds_ov = QComboBox()
@@ -1567,8 +1523,8 @@ class CosmicClarityDialogPro(QDialog):
                       "seams better but is slower. 12.5% is the default.")
         self.lbl_ds_ov.setToolTip(tip)
         self.cmb_ds_ov.setToolTip(tip)
-        adv.addWidget(self.lbl_ds_ov, 6, 0)
-        adv.addWidget(self.cmb_ds_ov, 6, 1)
+        adv.addWidget(self.lbl_ds_ov, 16, 0)
+        adv.addWidget(self.cmb_ds_ov, 16, 1)
 
         self.lbl_ds_pad = QLabel(self.tr("Edge Padding:"))
         self.cmb_ds_pad = QComboBox()
@@ -1580,21 +1536,16 @@ class CosmicClarityDialogPro(QDialog):
                       "64 is the default.")
         self.lbl_ds_pad.setToolTip(tip)
         self.cmb_ds_pad.setToolTip(tip)
-        adv.addWidget(self.lbl_ds_pad, 7, 0)
-        adv.addWidget(self.cmb_ds_pad, 7, 1)
+        adv.addWidget(self.lbl_ds_pad, 17, 0)
+        adv.addWidget(self.cmb_ds_pad, 17, 1)
 
-        adv.setColumnStretch(1, 1)
-        right_col.addWidget(grp_adv)
-        right_col.addStretch(1)
+        outer.addWidget(self.sec_adv)
+        outer.addStretch(1)
+        self.sec_adv.toggled.connect(self._on_advanced_toggled)
+        self.cmb_gpu.currentIndexChanged.connect(self._update_advanced_summary)
 
         self.grp_sh, self.grp_dn, self.grp_sr, self.grp_ds = grp_sh, grp_dn, grp_sr, grp_ds
-        self.grp_adv, self.grp_dust, self._right_col = grp_adv, grp_dust, right_col
-        self.grp_pl = grp_pl
- 
-        body.addLayout(left_col, 1)
-        body.addLayout(right_col, 1)
-        outer.addLayout(body, 1)
-        self._body, self._left_col = body, left_col   # _mode_changed: an empty left column takes no width
+        self.grp_dust, self.grp_pl = grp_dust, grp_pl
  
         # ---------------- Buttons ----------------
         self.btn_clear_cache = QPushButton(self.tr("Clear AI Cache"))
@@ -1604,8 +1555,8 @@ class CosmicClarityDialogPro(QDialog):
             "Use if you are low on memory or troubleshooting."
         ))
         self.btn_clear_cache.clicked.connect(self._clear_ai_cache_clicked)
-        gen.addWidget(self.btn_clear_cache, 2, 3, Qt.AlignmentFlag.AlignRight)
-        b_run = QPushButton(self.tr("Execute"))
+        adv.addWidget(self.btn_clear_cache, 18, 1, Qt.AlignmentFlag.AlignRight)
+        b_run = QPushButton(self.tr("Run"))
         self._tip_run = self.tr(
             "Run the chosen mode on the active image (this window follows the image window "
             "you click). An active mask limits the change to its white areas (not for Super "
@@ -1618,7 +1569,7 @@ class CosmicClarityDialogPro(QDialog):
         b_run.setToolTip(self._tip_run)
         b_run.clicked.connect(self._run_main)
         self.btn_run = b_run
-        b_close = QPushButton(Buttons.cancel())
+        b_close = QPushButton(Buttons.close())
         b_close.clicked.connect(self.reject)
         b_reset = make_reset_button(self)
         b_reset.clicked.connect(self._reset_to_factory)
@@ -1817,7 +1768,7 @@ class CosmicClarityDialogPro(QDialog):
                      self.cmb_ds_pad.currentIndexChanged):
             _sig.connect(self._save_darkstar_settings)
 
-        self.setMinimumSize(760, 520)
+        self.setMinimumWidth(560)
         self._restore_cc_geometry()
         QTimer.singleShot(0, self._deferred_resize)
 
@@ -2300,7 +2251,8 @@ class CosmicClarityDialogPro(QDialog):
         if ai5:
             self.chk_dn_compat.setVisible(False)
             self.grp_dn.setVisible(ai5_dn)
-        self.chk_ds_compat.setVisible(not ai5_ds)
+        if ai5_ds:
+            self.chk_ds_compat.setVisible(False)
         self.grp_dust.setVisible(is_dust)
         is_pl = idx == self.MODE_PLANETARY
         self.grp_pl.setVisible(is_pl)
@@ -2313,10 +2265,12 @@ class CosmicClarityDialogPro(QDialog):
         if ai5_sr:
             self.lbl_gpu.setVisible(True)
             self.cmb_gpu.setVisible(True)
-        # Advanced holds only AI4's tiling and stretch choices.
-        self.grp_adv.setVisible(not ai5)
-        # (Super Resolution's group is in the right column, which then keeps the width.)
-        self._body.setStretchFactor(self._right_col, 0 if (ai5 and not ai5_sr) else 1)
+        if ai5:     # one tiling and one stretch
+            for w in (self.chk_temp_stretch, self.lbl_target_median, self.sld_target_median,
+                      self.lbl_chunk, self.cmb_chunk, self.lbl_ov, self.cmb_ov,
+                      self.lbl_ds_chunk, self.cmb_ds_chunk, self.lbl_ds_ov, self.cmb_ds_ov,
+                      self.lbl_ds_pad, self.cmb_ds_pad):
+                w.setVisible(False)
         # The AI Model choice does nothing in the single-generation modes (Dust and Donut Remover,
         # Planetary Sharpening).
         self.ai_picker.cmb.setEnabled(idx in (0, 1, 2, 3, self.MODE_DARKSTAR))
@@ -2502,6 +2456,7 @@ class CosmicClarityDialogPro(QDialog):
             w.setVisible(show_dn)
  
         self.chk_dn_compat.setVisible(idx in (0, 1, 2))
+        self.chk_ds_compat.setVisible(show_ds)
  
         for w in (self.lbl_scale, self.cmb_scale):
             w.setVisible(show_sr)
@@ -2517,14 +2472,11 @@ class CosmicClarityDialogPro(QDialog):
             w.setVisible(show_ds)
 
         # A group whose controls are all hidden would still show as an empty
-        # titled frame, so the groups follow the mode too. (Sharpen keeps the
-        # Denoise group for its GPU Compatibility Mode box.)
+        # titled frame, so the groups follow the mode too.
         self.grp_sh.setVisible(show_sh)
-        self.grp_dn.setVisible(idx in (0, 1, 2))
+        self.grp_dn.setVisible(show_dn)
         self.grp_sr.setVisible(show_sr)
         self.grp_ds.setVisible(show_ds)
-        # Super Resolution leaves the left column empty: the right one takes the width.
-        self._body.setStretchFactor(self._left_col, 0 if show_sr else 1)
 
         # Dark Star always replaces the image (and can add a _stars image).
         self.lbl_target.setVisible(not show_ds)
@@ -2546,7 +2498,17 @@ class CosmicClarityDialogPro(QDialog):
 
         self._update_denoise_dependent_ui()
         self._apply_ai5_visibility(idx)
+        self._update_advanced_summary()
         self._relayout_after_visibility_change()
+
+    def _on_advanced_toggled(self, opened: bool):
+        QSettings().setValue("cc/advanced_open", bool(opened))
+        self._relayout_after_visibility_change()
+
+    def _update_advanced_summary(self, *_):
+        """Say what the closed section changes from a normal run."""
+        on_cpu = not self.cmb_gpu.isHidden() and self.cmb_gpu.currentIndex() == 1
+        self.sec_adv.set_summary(self.tr("CPU only") if on_cpu else "", active=on_cpu)
 
     def _relayout_after_visibility_change(self):
         from PyQt6.QtCore import QTimer
@@ -2557,27 +2519,14 @@ class CosmicClarityDialogPro(QDialog):
                     child.layout().activate()
                     child.updateGeometry()
                 if getattr(self, "_cc_geometry_placed", False):
-                    # Already placed: leave the window where the user put it and at
-                    # the size they gave it. Grow only when the controls now showing
-                    # need more room, and never past the screen. (Restoring the saved
-                    # geometry here put the window back where it was last closed on
-                    # every dropdown change.)
-                    if not (self.isMaximized() or self.isFullScreen()):
-                        need = self.minimumSizeHint()
-                        w = max(self.width(), need.width())
-                        h = max(self.height(), need.height())
-                        scr = self.screen()
-                        if scr is not None:
-                            avail = scr.availableGeometry()
-                            w = min(w, max(self.width(), avail.width()))
-                            h = min(h, max(self.height(), avail.height()))
-                        if (w, h) != (self.width(), self.height()):
-                            self.resize(w, h)
+                    # Leave the window where the user put it and as wide as they
+                    # made it; its height follows the settings now showing.
+                    fit_height(self)
                     return
                 self.adjustSize()
                 # if we have a saved geometry, don't let adjustSize shrink below it
                 s = QSettings()
-                g = s.value("cc/dialog_geometry")
+                g = s.value("cc/window_geometry")
                 if g:
                     self.restoreGeometry(g)
             except Exception:
@@ -2889,7 +2838,10 @@ class CosmicClarityDialogPro(QDialog):
         if extra is not None:
             self._open_extra_view(extra[0], extra[1])
 
-        self.accept()
+        if self._headless:
+            self.accept()
+        # Otherwise the window stays for the next step (denoise after sharpen,
+        # another amount after Undo) and works on the image that is active then.
 
 
     def _base_name(self) -> str:
@@ -3257,19 +3209,20 @@ class CosmicClarityDialogPro(QDialog):
     def _deferred_resize(self):
         self.adjustSize()
         s = QSettings()
-        g = s.value("cc/dialog_geometry")
+        g = s.value("cc/window_geometry")
         if g:
             self.restoreGeometry(g)
-        # From here on the window is the user's to move: later relayouts keep it.
+        # From here on the window is the user's to move: later relayouts keep its place.
         self._cc_geometry_placed = True
+        fit_height(self)
 
     def _restore_cc_geometry(self):
         s = QSettings()
-        g = s.value("cc/dialog_geometry")
+        g = s.value("cc/window_geometry")
         if g:
             self.restoreGeometry(g)
         else:
-            self.resize(860, 560)
+            self.resize(620, self.sizeHint().height())
 
     def _save_cc_geometry(self):
         """Remember where the window is, how large, and on which monitor. Only a window the user has had on screen
@@ -3279,15 +3232,13 @@ class CosmicClarityDialogPro(QDialog):
             return
         try:
             s = QSettings()
-            s.setValue("cc/dialog_geometry", self.saveGeometry())
+            s.setValue("cc/window_geometry", self.saveGeometry())
             s.sync()
         except Exception:
             pass
 
     def done(self, r):
-        # Every way out ends here: accept() when a run has finished, Close / Esc, the title bar's X. accept() used
-        # to skip the save, so a window moved to another monitor and then run came back where it had last been
-        # closed by hand.
+        # Every way out ends here: Close / Esc, the title bar's X, and accept() after a headless run.
         self._save_cc_geometry()
         super().done(r)
 

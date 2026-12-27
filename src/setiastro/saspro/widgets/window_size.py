@@ -1,4 +1,4 @@
-"""The size a tool with an image preview opens at the first time."""
+"""The size of tool windows: large with an image preview, as tall as the settings without one."""
 from PyQt6.QtCore import QSize
 from PyQt6.QtWidgets import QWidget
 
@@ -18,3 +18,19 @@ def open_large(window: QWidget) -> None:
     if screen is not None:
         size = size.boundedTo(screen.availableGeometry().size() * SCREEN_SHARE)
     window.resize(size)
+
+
+def fit_height(window: QWidget) -> None:
+    """Make a window that holds only settings as tall as the ones now showing
+    need, never past the screen. Its place and width stay as the user left them."""
+    if window.isMaximized() or window.isFullScreen():
+        return
+    layout = window.layout()
+    layout.activate()
+    need = window.minimumSizeHint()
+    width = max(window.width(), need.width())
+    height = layout.totalHeightForWidth(width) if layout.hasHeightForWidth() else need.height()
+    screen = window.screen()
+    if screen is not None:
+        height = min(height, screen.availableGeometry().height())
+    window.resize(width, height)
