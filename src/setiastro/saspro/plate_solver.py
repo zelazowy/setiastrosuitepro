@@ -31,6 +31,8 @@ from setiastro.saspro.legacy.image_manager import load_image, save_image   # <<<
 from setiastro.saspro import plate_solve_live as _live
 from setiastro.saspro.common_tr import Buttons
 from setiastro.saspro.widgets.action_bar import ActionBar
+from setiastro.saspro.widgets.collapsible_section import CollapsibleSection
+from setiastro.saspro.widgets.window_size import fit_height
 try:
     from setiastro.saspro.imageops.stretch import stretch_mono_image, stretch_color_image
 except Exception:
@@ -6744,14 +6746,52 @@ class PlateSolverDialog(QDialog):
         self.mode_combo.addItem(self.tr("Active View"), "Active View")
         self.mode_combo.addItem(self.tr("File"), "File")
         self.mode_combo.addItem(self.tr("Batch"), "Batch")
-        tip = self.tr("Active View solves the selected image window in place. File "
+        tip = self.tr("Active View solves the selected image window in place: click an image's "
+                      "window to select it. File "
                       "solves an image on disk and saves a solved FITS. Batch "
                       "solves every image in a folder.")
         mode_label.setToolTip(tip)
         self.mode_combo.setToolTip(tip)
         top.addWidget(self.mode_combo, 1)
-        top.addStretch(1)
         main.addLayout(top)
+
+        # ---------------- Stacked pages ----------------
+        self.stack = QStackedWidget(self)
+        main.addWidget(self.stack, 1)
+
+        # Page 0: Active View
+        p0 = QWidget(self)                    # nothing to choose: the page is hidden
+        self.stack.addWidget(p0)
+
+        # Page 1: File picker
+        p1 = QWidget(self); l1 = QVBoxLayout(p1)
+        l1.setContentsMargins(0, 0, 0, 0)
+        file_row = QHBoxLayout()
+        self.le_path = QLineEdit(p1); self.le_path.setPlaceholderText(self.tr("Choose an image…"))
+        btn_browse = QPushButton(self.tr("Browse…"), p1)
+        file_row.addWidget(self.le_path, 1); file_row.addWidget(btn_browse)
+        l1.addLayout(file_row); l1.addStretch(1)
+        self.stack.addWidget(p1)
+
+        # Page 2: Batch
+        p2 = QWidget(self); l2 = QVBoxLayout(p2)
+        l2.setContentsMargins(0, 0, 0, 0)
+        in_row  = QHBoxLayout(); out_row = QHBoxLayout()
+        self.le_in  = QLineEdit(p2);  self.le_in.setPlaceholderText(self.tr("Input directory"))
+        self.le_out = QLineEdit(p2);  self.le_out.setPlaceholderText(self.tr("Output directory"))
+        self.le_in.setToolTip(self.tr(
+            "Folder of images to solve. Only files directly in it are read "
+            "(FITS, XISF, TIFF, PNG, JPEG), not subfolders."))
+        self.le_out.setToolTip(self.tr(
+            "Solved copies are saved here, named after each original with "
+            "_plate_solved.fits added. The original files are not changed."))
+        b_in  = QPushButton(self.tr("Browse Input…"), p2)
+        b_out = QPushButton(self.tr("Browse Output…"), p2)
+        in_row.addWidget(self.le_in, 1);   in_row.addWidget(b_in)
+        out_row.addWidget(self.le_out, 1); out_row.addWidget(b_out)
+        self.log = QTextEdit(p2); self.log.setReadOnly(True); self.log.setMinimumHeight(160)
+        l2.addLayout(in_row); l2.addLayout(out_row); l2.addWidget(QLabel(self.tr("Status:"), p2)); l2.addWidget(self.log, 1)
+        self.stack.addWidget(p2)
 
         # ---- Seeding group (shared) ----
         from PyQt6.QtWidgets import QGroupBox, QFormLayout
@@ -6761,12 +6801,21 @@ class PlateSolverDialog(QDialog):
         seed_form.setHorizontalSpacing(8)
         seed_form.setVerticalSpacing(6)
 
+        self.sec_advanced = CollapsibleSection(self.tr("Advanced"), self)
+        adv_form = QFormLayout()
+        adv_form.setHorizontalSpacing(8)
+        adv_form.setVerticalSpacing(6)
+        self.sec_advanced.body_layout().addLayout(adv_form)
+        self._seed_form, self._adv_form = seed_form, adv_form
+
         # Seed mode
         self.cb_seed_mode = QComboBox(seed_box)
         self.cb_seed_mode.addItem(self.tr("Auto (from header)"), "Auto (from header)")
         self.cb_seed_mode.addItem(self.tr("Manual"), "Manual")
         self.cb_seed_mode.addItem(self.tr("None (blind)"), "None (blind)")
-        seed_form.addRow(self.tr("Seed mode:"), self.cb_seed_mode)
+        seed_row = QHBoxLayout()
+        seed_row.addWidget(self.cb_seed_mode, 1)
+        seed_form.addRow(self.tr("Seed mode:"), seed_row)
 
         # Manual RA/Dec/Scale row
         manual_row = QHBoxLayout()
@@ -6784,8 +6833,9 @@ class PlateSolverDialog(QDialog):
         manual_row.addWidget(self.le_ra, 1)
         manual_row.addWidget(self.le_dec, 1)
         manual_row.addWidget(self.le_scale, 1)
-        manual_row.addWidget(self.btn_lookup)
-        seed_form.addRow(self.tr("Manual RA/Dec/Scale:"), manual_row)
+        seed_row.addWidget(self.btn_lookup)
+        self._manual_row = manual_row
+        seed_form.addRow(self.tr("RA/Dec/Scale:"), manual_row)
         # Search radius (-r)
         rad_row = QHBoxLayout()
         self.cb_radius_mode = QComboBox(seed_box)
@@ -6796,7 +6846,7 @@ class PlateSolverDialog(QDialog):
         rad_row.addWidget(self.cb_radius_mode)
         rad_row.addWidget(self.le_radius_val)
         rad_row.addStretch(1)
-        seed_form.addRow(self.tr("Search radius:"), rad_row)
+        adv_form.addRow(self.tr("Search radius:"), rad_row)
 
         # FOV (-fov)
         fov_row = QHBoxLayout()
@@ -6809,7 +6859,7 @@ class PlateSolverDialog(QDialog):
         fov_row.addWidget(self.cb_fov_mode)
         fov_row.addWidget(self.le_fov_val)
         fov_row.addStretch(1)
-        seed_form.addRow(self.tr("FOV:"), fov_row)
+        adv_form.addRow(self.tr("FOV:"), fov_row)
 
         # Solver preference
         self.cb_solver_pref = QComboBox(seed_box)
@@ -6827,7 +6877,7 @@ class PlateSolverDialog(QDialog):
             "field of view needed. Build the index on the Gaia Local Library dialog,\n"
             "Blind Solve Index tab; it is built from the Gaia data you already have.\n\n"
             "Turn this off to fall back to ASTAP's blind solve instead."))
-        seed_form.addRow("", self.chk_blind)
+        adv_form.addRow(self.chk_blind)
 
         self.chk_force_blind = QCheckBox(
             self.tr("Force blind solve (ignore any RA/Dec seed)"), seed_box)
@@ -6843,27 +6893,26 @@ class PlateSolverDialog(QDialog):
             "length and pixel size and stays right even when the mount lied."))
         self.chk_force_blind.toggled.connect(
             lambda on: self.chk_blind.setEnabled(not on))
-        seed_form.addRow("", self.chk_force_blind)
+        adv_form.addRow(self.chk_force_blind)
 
         # What the blind solver has to work with, and a way to go change it.
-        quad_row = QHBoxLayout()
-        # A wrapped label that claims the height its text needs: a plain QLabel
-        # was clipped to two lines at the bottom of the box.
-        from setiastro.saspro.rgb_combination import _WrapLabel
-        self.lbl_quad_status = _WrapLabel("", seed_box)
+        quad_row = QVBoxLayout()
+        self.lbl_quad_status = QLabel("", seed_box)
+        self.lbl_quad_status.setWordWrap(True)
         self.lbl_quad_status.setTextFormat(Qt.TextFormat.RichText)
         self.btn_gaia_db = QPushButton(self.tr("Open Gaia Database\u2026"), seed_box)
         self.btn_gaia_db.setToolTip(self.tr(
             "Open the Gaia Local Library: download catalogue bands, and build the\n"
             "blind-solve quad index from the data you already have."))
         self.btn_gaia_db.clicked.connect(self._open_gaia_database)
-        quad_row.addWidget(self.lbl_quad_status, 1)
-        quad_row.addWidget(self.btn_gaia_db, 0, Qt.AlignmentFlag.AlignTop)
-        seed_form.addRow("", quad_row)
+        quad_row.addWidget(self.lbl_quad_status)
+        quad_row.addWidget(self.btn_gaia_db, 0, Qt.AlignmentFlag.AlignLeft)
+        adv_form.addRow(quad_row)
+        self._radius_row, self._fov_row, self._quad_row = rad_row, fov_row, quad_row
 
         # Tooltips (the label of each row gets its control's tip too)
         tips = _solver_control_tips()
-        for w, key, row in ((self.cb_seed_mode, "seed_mode", self.cb_seed_mode),
+        for w, key, row in ((self.cb_seed_mode, "seed_mode", seed_row),
                             (self.le_dec, "dec", None),
                             (self.le_scale, "scale", None),
                             (self.cb_radius_mode, "radius_mode", rad_row),
@@ -6872,53 +6921,12 @@ class PlateSolverDialog(QDialog):
                             (self.le_fov_val, "fov_val", None),
                             (self.cb_solver_pref, "solver", self.cb_solver_pref)):
             w.setToolTip(tips[key])
-            lbl = seed_form.labelForField(row) if row is not None else None
+            lbl = (seed_form.labelForField(row) or adv_form.labelForField(row)) if row is not None else None
             if lbl is not None:
                 lbl.setToolTip(tips[key])
 
+        seed_box.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Maximum)
         main.addWidget(seed_box)
-
-        # ---------------- Stacked pages ----------------
-        self.stack = QStackedWidget(self)
-        main.addWidget(self.stack, 1)
-
-        # Page 0: Active View
-        p0 = QWidget(self); l0 = QVBoxLayout(p0)
-        l0_hint = _WrapLabel(self.tr("Solve the currently active image view. Click an "
-                                 "image's window to make it the active one, then "
-                                 "click Start."), p0)
-        l0_hint.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Minimum)
-        l0.addWidget(l0_hint)
-        l0.addStretch(1)
-        self.stack.addWidget(p0)
-
-        # Page 1: File picker
-        p1 = QWidget(self); l1 = QVBoxLayout(p1)
-        file_row = QHBoxLayout()
-        self.le_path = QLineEdit(p1); self.le_path.setPlaceholderText(self.tr("Choose an image…"))
-        btn_browse = QPushButton(self.tr("Browse…"), p1)
-        file_row.addWidget(self.le_path, 1); file_row.addWidget(btn_browse)
-        l1.addLayout(file_row); l1.addStretch(1)
-        self.stack.addWidget(p1)
-
-        # Page 2: Batch
-        p2 = QWidget(self); l2 = QVBoxLayout(p2)
-        in_row  = QHBoxLayout(); out_row = QHBoxLayout()
-        self.le_in  = QLineEdit(p2);  self.le_in.setPlaceholderText(self.tr("Input directory"))
-        self.le_out = QLineEdit(p2);  self.le_out.setPlaceholderText(self.tr("Output directory"))
-        self.le_in.setToolTip(self.tr(
-            "Folder of images to solve. Only files directly in it are read "
-            "(FITS, XISF, TIFF, PNG, JPEG), not subfolders."))
-        self.le_out.setToolTip(self.tr(
-            "Solved copies are saved here, named after each original with "
-            "_plate_solved.fits added. The original files are not changed."))
-        b_in  = QPushButton(self.tr("Browse Input…"), p2)
-        b_out = QPushButton(self.tr("Browse Output…"), p2)
-        in_row.addWidget(self.le_in, 1);   in_row.addWidget(b_in)
-        out_row.addWidget(self.le_out, 1); out_row.addWidget(b_out)
-        self.log = QTextEdit(p2); self.log.setReadOnly(True); self.log.setMinimumHeight(160)
-        l2.addLayout(in_row); l2.addLayout(out_row); l2.addWidget(QLabel(self.tr("Status:"), p2)); l2.addWidget(self.log, 1)
-        self.stack.addWidget(p2)
 
         # ---------------- Output ----------------
         self.chk_match_map = QCheckBox(self.tr("Show a match map after solving"), self)
@@ -6949,9 +6957,11 @@ class PlateSolverDialog(QDialog):
         out_row.addWidget(self.chk_watch)
         out_row.addStretch(1)
         main.addLayout(out_row)
+        main.addWidget(self.sec_advanced)
 
         # ---------------- Status + buttons ----------------
-        # _WrapLabel: a two-line status must not take its room from the box above.
+        # A label that keeps its height: a two-line status must not take its room from the box above.
+        from setiastro.saspro.rgb_combination import _WrapLabel
         self.status = _WrapLabel("", self)
         self.status.setMinimumHeight(20)
         self.status.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Minimum)
@@ -6992,10 +7002,7 @@ class PlateSolverDialog(QDialog):
         # ---------------- Connections ----------------
         self.mode_combo.currentIndexChanged.connect(self.stack.setCurrentIndex)
         self.mode_combo.currentIndexChanged.connect(self._fit_stack_to_page)
-        self.mode_combo.currentIndexChanged.connect(
-            lambda i: self.chk_match_map.setEnabled(i != 2))
-        self.mode_combo.currentIndexChanged.connect(
-            lambda i: self.chk_watch.setEnabled(i != 2))
+        self.sec_advanced.toggled.connect(self._refit)
         self.chk_watch.toggled.connect(
             lambda on: _set_watch_solve(self.settings, on))
         btn_browse.clicked.connect(self._browse_file)
@@ -7028,24 +7035,14 @@ class PlateSolverDialog(QDialog):
         self.chk_force_blind.setChecked(_get_force_blind(self.settings))
         self.chk_blind.setEnabled(not self.chk_force_blind.isChecked())
         self.chk_match_map.setChecked(_get_match_map(self.settings))
-        self.chk_match_map.setEnabled(self.mode_combo.currentIndex() != 2)
         self.chk_watch.setChecked(_get_watch_solve(self.settings))
-        self.chk_watch.setEnabled(self.mode_combo.currentIndex() != 2)
         self._fit_stack_to_page(self.stack.currentIndex())
         self._refresh_quad_status()
 
-        def _update_visibility():
-            manual = (self.cb_seed_mode.currentIndex() == 1)
-            self.le_ra.setEnabled(manual)
-            self.le_dec.setEnabled(manual)
-            self.le_scale.setEnabled(manual)
-            self.le_radius_val.setEnabled(self.cb_radius_mode.currentIndex() == 1)
-            self.le_fov_val.setEnabled(self.cb_fov_mode.currentIndex() == 2)
-
-        self.cb_seed_mode.currentIndexChanged.connect(_update_visibility)
-        self.cb_radius_mode.currentIndexChanged.connect(_update_visibility)
-        self.cb_fov_mode.currentIndexChanged.connect(_update_visibility)
-        _update_visibility()
+        for box in (self.cb_seed_mode, self.cb_radius_mode, self.cb_fov_mode, self.cb_solver_pref):
+            box.currentIndexChanged.connect(self._show_used)
+        self.chk_force_blind.toggled.connect(self._show_used)
+        self._show_used()
 
         if icon:
             self.setWindowIcon(icon)
@@ -7053,6 +7050,29 @@ class PlateSolverDialog(QDialog):
         self.status.setObjectName("status_label")
         # if batch page exists:
         self.log.setObjectName("batch_log")
+
+    def _show_used(self, *_):
+        """Only the settings that the chosen seed and solver use."""
+        self._seed_form.setRowVisible(self._manual_row, self.cb_seed_mode.currentIndex() == 1)
+        solver = self.cb_solver_pref.currentData()
+        astap = solver in ("both", "astap_only")
+        gaia = solver in ("both", "gaia_only")
+        for row, used in ((self._radius_row, astap), (self._fov_row, astap), (self.chk_blind, gaia),
+                          (self.chk_force_blind, astap or gaia), (self._quad_row, gaia)):
+            self._adv_form.setRowVisible(row, used)
+        self.le_radius_val.setVisible(astap and self.cb_radius_mode.currentIndex() == 1)
+        self.le_fov_val.setVisible(astap and self.cb_fov_mode.currentIndex() == 2)
+        self.sec_advanced.setVisible(astap or gaia)
+        forced = self.chk_force_blind.isChecked() and (astap or gaia)
+        self.sec_advanced.set_summary(self.tr("Force blind solve") if forced else "", active=forced)
+        self._refit()
+
+    def _refit(self, *_):
+        QTimer.singleShot(0, lambda: fit_height(self))
+
+    def showEvent(self, ev):
+        super().showEvent(ev)
+        self._refit()
 
     def _refresh_quad_status(self):
         """Re-read the quad library and repaint the status line."""
@@ -7239,6 +7259,11 @@ class PlateSolverDialog(QDialog):
             page.setSizePolicy(pol, pol)
             page.updateGeometry()
         self.stack.updateGeometry()
+        self.stack.setVisible(idx != 0)
+        for box in (self.chk_match_map, self.chk_watch):    # one image at a time
+            box.setEnabled(idx != 2)
+            box.setVisible(idx != 2)
+        self._refit()
 
     def _reset_to_factory(self):
         """Solve options back to their defaults. The defaults of an empty
