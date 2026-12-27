@@ -32,9 +32,13 @@ def check_buttons(app):
             tool = tool_cls(main, ImageDocument(img))
             tool.show()
             QTest.qWait(300)
-            primary = tool.findChild(ActionBar).primary
+            bar = tool.findChild(ActionBar)
+            primary = bar.primary
             corner = primary.mapTo(tool, QPoint(primary.width(), primary.height()))
-            assert tool.width() - corner.x() < 24 and tool.height() - corner.y() < 24, tool_cls.__name__
+            if bar.isAncestorOf(primary):
+                assert tool.width() - corner.x() < 24 and tool.height() - corner.y() < 24, tool_cls.__name__
+            else:                                   # stays open: Apply is beside the settings, above the bar
+                assert primary.isVisible() and corner.y() <= bar.mapTo(tool, QPoint(0, 0)).y(), tool_cls.__name__
             assert not any(b.autoDefault() or b.isDefault() for b in tool.findChildren(QPushButton)
                            if b.window() is tool), tool_cls.__name__
             tool.close()
