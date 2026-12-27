@@ -40,8 +40,8 @@
 
 <h1>Perfect Palette Picker</h1>
 <p class="sub">A gallery-grid palette browser for narrowband data.
-Load your Ha / OIII / SII (or OSC dual-band equivalents), click
-<b>Create Palettes</b>, and 18 standard and specialty palette
+Choose your Ha / OIII / SII images (or OSC dual-band equivalents),
+and 18 standard and specialty palette
 mappings render side-by-side. Click any thumbnail to blow it up in
 the main preview, nudge the per-channel intensities to taste, and
 push the final to a new document.</p>
@@ -60,8 +60,8 @@ permutations plus the published Foraxx algorithm (see
 <h2>1. The layout</h2>
 <p>Two windows:</p>
 <ul>
-  <li><b>Main window</b> &mdash; left column holds the channel loaders
-      and action buttons; right side is the full-size preview with
+  <li><b>Main window</b> &mdash; left column holds the channel lists
+      and options; right side is the full-size preview with
       zoom and pan.</li>
   <li><b>Palette Gallery</b> &mdash; a separate non-modal window
       holding the 3&times;6 thumbnail grid. Opens by default; toggle
@@ -73,28 +73,29 @@ second monitor or beside the main preview without one eating the
 other's space.</p>
 
 <h2>2. Loading channels</h2>
-<p>Five load slots on the left:</p>
+<p>Five lists on the left, one per channel. Each holds every open image; the
+folder button beside it opens a file (PNG, TIF, FITS, XISF) instead. PPP fills
+the Ha, OIII and SII lists from the names and FILTER keywords of the open images.
+It never guesses a color image, so choose the OSC images yourself, and a list you
+empty stays empty.</p>
 <ul>
-  <li><b>Load Ha&hellip;</b></li>
-  <li><b>Load OIII&hellip;</b></li>
-  <li><b>Load SII&hellip;</b></li>
-  <li><b>Load OSC1 (Ha/OIII)&hellip;</b> &mdash; for dual-narrowband
+  <li><b>Ha</b></li>
+  <li><b>OIII</b></li>
+  <li><b>SII</b></li>
+  <li><b>OSC1 (Ha/OIII)</b> &mdash; for dual-narrowband
       filters that pair Ha and OIII (Optolong L-eXtreme / L-eNhance,
       IDAS NBZ, etc.). The red channel carries Ha, the green and blue
       channels together carry OIII.</li>
-  <li><b>Load OSC2 (SII/OIII)&hellip;</b> &mdash; for the SII+OIII
+  <li><b>OSC2 (SII/OIII)</b> &mdash; for the SII+OIII
       dual-narrowband pairing.</li>
 </ul>
-<p>Each load dialog asks whether to pull <b>From View</b> (any
-currently open SASpro document) or <b>From File</b> (PNG, TIF, FITS,
-XISF). You can also drag an image's &#x29C9; tab onto a slot's button
-or status line to load that view there. The green status line under
-each slot confirms the loaded source. Minimum requirement is any two of the three narrowband
+<p>You can also drag an image's &#x29C9; tab onto a list to choose that view
+there. Minimum requirement is any two of the three narrowband
 channels, or one OSC image.</p>
 
 <h3>2.1 Linear input toggle</h3>
-<p>The <b>Linear input (apply statistical stretch before build)</b>
-checkbox at the top of the controls governs whether PPP stretches
+<p>The <b>Linear input (stretch before the build)</b> checkbox under
+the channel lists governs whether PPP stretches
 each loaded channel before combining them. For stretched data turn
 this <i>off</i>. For linear sub-stacks straight out of integration
 leave it <i>on</i> (the default): PPP runs its usual statistical
@@ -133,9 +134,10 @@ upstream first; the resize is a convenience for lazy quick looks and
 for dropping in a lower-resolution Ha into a higher-resolution
 OIII&nbsp;/&nbsp;SII pair.</p>
 
-<h2>3. Create Palettes</h2>
-<p>The <b>Create Palettes</b> button builds a thumbnail for every
-palette in the gallery grid. Each thumbnail is a half-size view of
+<h2>3. The palettes</h2>
+<p>As soon as the chosen channels are enough for a palette, PPP builds a thumbnail
+for every palette in the gallery grid, and builds them again when a channel or an
+option changes or when you have edited one of the chosen images. Each thumbnail is a half-size view of
 the full frame (so the full composition is visible, not just a
 centre crop) with the palette name painted on a translucent strip at
 the bottom. The selected palette's name turns green.</p>
@@ -148,8 +150,7 @@ the bottom. The selected palette's name turns green.</p>
       shows it in the main preview.</li>
 </ul>
 <p>Switching between palettes is fast because PPP uses the already-cached
-(and possibly stretched) channel buffers. There's no need to re-click
-Create Palettes between selections.</p>
+(and possibly stretched) channel buffers. </p>
 
 <h3>3.2 Preserving view state</h3>
 <p>Pan and zoom in the main preview are preserved when you switch
@@ -162,8 +163,7 @@ and pan state you were already in.</p>
 
 <h2>4. The main preview</h2>
 <ul>
-  <li><b>Zoom Out</b> / <b>Zoom In</b> / <b>Fit to Preview</b>
-      toolbuttons at the top.</li>
+  <li>Zoom buttons directly under the preview.</li>
   <li>Mouse wheel (with or without Ctrl) zooms cursor-anchored.
       Range 0.05&times; to 6&times;.</li>
   <li>Left-click-drag anywhere in the preview to pan.</li>
@@ -273,7 +273,7 @@ having to rebuild upstream: if the Dynamic Inverse looks great but
 SII is overpowering the midtones, drop its slider to ~60% and you've
 calibrated the final composite in two seconds.</p>
 
-<p class="tip"><b>Workflow suggestion.</b> Create Palettes once, click
+<p class="tip"><b>Workflow suggestion.</b> Choose the channels, click
 through every thumbnail that looks promising at a glance, pin the two
 or three favourites, then run Push Final on each with the intensity
 sliders fine-tuned. You'll have three polished versions of the same
@@ -306,7 +306,7 @@ all 18 at once, and a piece of art in its own right.</p>
       palette.</li>
 </ul>
 <p>The preview shows the layout with the Palette Gallery thumbnails
-(after Create Palettes). <b>Create Collage</b> builds every ticked palette
+(once they are built). <b>Create Collage</b> builds every ticked palette
 at full resolution &mdash; each tile is exactly the image Push Final
 would give for that palette before balancing &mdash; centre-crops it to
 fill its cell, and opens the collage as a new 32-bit image. Save it as
@@ -315,8 +315,8 @@ geometry is new).</p>
 
 <h2>7. Other buttons</h2>
 <ul>
-  <li><b>Clear Loaded Channels</b> &mdash; wipes all five channel
-      slots and the thumbnail cache. Resets the session mismatch
+  <li><b>Clear Loaded Channels</b> &mdash; empties all five
+      channel lists and the thumbnail cache. Resets the session mismatch
       acknowledgement so you'll be asked again if the next load has
       inconsistent sizes.</li>
   <li><b>Show Palette Gallery</b> &mdash; toggle the gallery window on

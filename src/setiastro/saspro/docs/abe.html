@@ -60,8 +60,8 @@ saturated stars once they're recombined.</div>
       signal. <b>0</b> skips the polynomial entirely &rarr; RBF-only (and enables
       RBF automatically).</td></tr>
   <tr><td># sample points</td><td>How many background samples the automatic
-      sampler places (Auto mode only &mdash; disabled in Manual).</td></tr>
-  <tr><td>Downsample factor (4&ndash;32)</td><td>The background is fit on a shrunk
+      sampler places (Auto mode only).</td></tr>
+  <tr><td>Downsample factor (4&ndash;32)</td><td>Under <b>Advanced</b>. The background is fit on a shrunk
       copy for speed. Keep it &ge; 4; factor 1 with RBF on can exhaust
       memory.</td></tr>
   <tr><td>Patch size (px)</td><td>The window whose <i>median</i> is taken at each
@@ -69,7 +69,7 @@ saturated stars once they're recombined.</div>
       noise and faint stars.</td></tr>
   <tr><td>Sample mode</td><td><b>Auto</b> (ADBE chooses points) or <b>Manual</b>
       (you place them on the preview).</td></tr>
-  <tr><td>Random seed</td><td>Makes the auto sampling reproducible; <b>-1</b> =
+  <tr><td>Random seed</td><td>Under <b>Advanced</b>. Makes the auto sampling reproducible; <b>-1</b> =
       different every run.</td></tr>
   <tr><td>RBF refinement + Smooth (&times;0.01)</td><td>Enable a second
       multiquadric stage that models residual, irregular gradients the polynomial
@@ -78,8 +78,8 @@ saturated stars once they're recombined.</div>
       <b>Divide</b> (for vignetting / multiplicative gradients).</td></tr>
   <tr><td>Create background document</td><td>Also open the extracted gradient as
       its own image.</td></tr>
-  <tr><td>Preview background instead of corrected</td><td>Show the model itself
-      rather than the result.</td></tr>
+  <tr><td>Preview background instead of corrected</td><td>Under the preview. Show
+      the model itself rather than the result.</td></tr>
 </table>
 
 <h3>Sample points: Auto vs Manual</h3>
@@ -206,7 +206,8 @@ any bright objects, set the band to 6&ndash;8, and Preview. Adjust the band and
 </ul>
 
 <h3>Running it</h3>
-<p><b>Preview</b> computes the correction without touching the document;
+<p><b>Preview</b> computes the correction without touching the document; when
+a setting changes afterwards, a note says that the image is out of date.
 <b>Apply</b> commits an &ldquo;ABE&rdquo; step (and, if asked, the background
 document); <b>Cancel</b> dismisses. The <b>grip</b> (bottom-left) drags to the
 canvas to mint an ADBE shortcut with these settings, or drops on an image to

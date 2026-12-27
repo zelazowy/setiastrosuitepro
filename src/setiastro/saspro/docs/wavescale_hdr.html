@@ -53,21 +53,22 @@ background.</p>
 
 <h2>1. Workflow</h2>
 <ol>
-  <li>Open the dialog with an RGB (or mono) image active. A side
-      <b>HDR Mask</b> window pops up immediately showing where the
+  <li>Open the dialog with an RGB (or mono) image active. The
+      <b>HDR Mask</b> panel on the left shows immediately where the
       effect will be applied at the current Mask Gamma.</li>
-  <li>Adjust <b>Mask Gamma</b> until the mask window shows white
+  <li>Adjust <b>Mask Gamma</b> until the mask shows white
       exactly on the regions you want to decompress (galaxy core,
       nebula centre, bright star cores) and black everywhere else.
       This drives <i>where</i>.</li>
   <li>Adjust <b>Coarse Compression</b> for strength and
       <b>Number of Scales</b> for how large a structure the effect
       can reach. These drive <i>how much</i> and <i>how far</i>.</li>
-  <li>Press <b>Preview</b>. A worker thread runs the full pipeline
-      and the result is shown in the main preview, mask-blended with
-      the original so untouched regions stay untouched.</li>
-  <li>Use <b>Show Original</b> to A/B toggle; iterate on the sliders
-      and press Preview again as needed.</li>
+  <li>The preview updates by itself shortly after you stop moving a
+      slider: a worker thread runs the full pipeline and shows the
+      result mask-blended with the original, so untouched regions stay
+      untouched.</li>
+  <li>Use <b>Show Original</b> to A/B toggle, and iterate on the
+      sliders as needed.</li>
   <li>Set <b>Amount</b> to taste &mdash; it blends the result back
       with the original, and the preview follows it without
       recomputing.</li>
@@ -131,17 +132,17 @@ values pull the mask threshold up toward unity.</p>
       for astronomical data; useful on daylight HDR imagery where
       the whole image is &ldquo;bright&rdquo;.</li>
 </ul>
-<p>The side <b>HDR Mask</b> window shows exactly what this slider
+<p>The <b>HDR Mask</b> panel shows exactly what this slider
 produces, updated live (debounced to 250&nbsp;ms) so you can watch
 the white region shrink as you push gamma higher. If the current
-document has an active mask, the window title changes to
+document has an active mask, the panel title changes to
 <i>&ldquo;HDR Mask (L&nbsp;&times;&nbsp;Active Mask)&rdquo;</i> and
 the two masks are multiplied together before display and
 application.</p>
 
 <div class="tip"><b>Tip:</b> for a galaxy core, start with Mask Gamma
 around 5&ndash;7, Coarse Compression around 1.5, and 5 scales. Watch
-the HDR Mask window as you adjust gamma until only the inner core
+the HDR Mask panel as you adjust gamma until only the inner core
 is white &mdash; everything outside that will be left alone, which
 is exactly what you want for the background sky and the fainter
 outer arms.</div>
@@ -154,39 +155,39 @@ result to keep: the result is blended with the original image,
 Amount existed); 0% leaves the image unchanged; 50% is halfway
 between.</p>
 <p>Amount does not change what the tool computes, only how much of
-it lands, so moving it after a Preview re-blends the preview at once
+it lands, so moving it re-blends the preview at once
 without re-running the wavelet pipeline. It is the easy way to dial
 back a result that is right in character but too strong, without
 re-tuning Coarse Compression and the mask.</p>
 
-<h2>3. The HDR Mask window</h2>
-<p>A small 400&times;400 side window that appears when the dialog
-opens. It shows the current effective mask &mdash; the luminance
+<h2>3. The HDR Mask panel</h2>
+<p>A small picture under the sliders. It shows the current effective mask &mdash; the luminance
 mask built from the image's L* channel at the current gamma,
 multiplied by the document's active mask if one exists. White means
 &ldquo;full effect here&rdquo;, black means &ldquo;leave alone&rdquo;,
 greys are proportional blends.</p>
-<p>The window updates automatically as you drag the Mask Gamma
+<p>The panel updates automatically as you drag the Mask Gamma
 slider (with a 250&nbsp;ms debounce to avoid lag on large images),
-and after each Preview completes, so you can always see what mask
+and after each preview run, so you can always see what mask
 the next Apply will use. It's purely display &mdash; nothing you do
-in this window changes the result.</p>
+in this panel changes the result.</p>
 
 <h2>4. Preview / Show Original / Apply</h2>
 
 <h3>Preview</h3>
-<p>Runs the full pipeline on a background QThread and streams
-progress updates to the small progress bar at the bottom-right
+<p>Every change to a slider runs the full pipeline on a background
+QThread once you pause, and streams progress updates to the small
+progress bar
 (&ldquo;Converting to Lab color space&rdquo;,
 &ldquo;Decomposing luminance with starlet&rdquo;,
 &ldquo;Finalizing&rdquo;). When it completes, the main view updates
 to show the mask-blended result and the Apply button is enabled.</p>
 
 <h3>Show Original</h3>
-<p>A toggle button next to Preview. When pressed, flips the main
+<p>A toggle button for the preview. When pressed, flips the main
 view to the untouched original so you can compare before and after;
 the button label switches to &ldquo;Show Preview&rdquo; so a second
-press flips back. The side mask window is unaffected.</p>
+press flips back. The mask panel is unaffected.</p>
 
 <h3>Apply</h3>
 <p>Commits the current preview to the document as an undoable edit
@@ -219,7 +220,7 @@ CIE L* in [0, 100]; RGB channels are in [0, 1]. The pipeline is
 non-destructive right up to the final mask-blended composite.</p>
 
 <h3>6.1 Pipeline overview</h3>
-<p>End-to-end, Preview runs:</p>
+<p>End-to-end, a preview run does this:</p>
 <div class="eq">RGB  →  Lab  →  L*  →  à trous decomposition  →  per-scale amplification
                                   ↓                                        ↓
                              mask (L^γ)  ─────────────────────────────────┘

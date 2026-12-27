@@ -44,8 +44,9 @@ p { margin: 6px 0; }
 <li><b>Dark Star (Star Removal)</b> — SASpro's own star removal, the same Dark Star as <b>Remove Stars</b> &rarr; CosmicClarity Dark Star (&sect;5).</li>
 <li><b>Dust and Donut Remover (AI5, beta)</b> — finds and removes the dust shadows and donuts the flats did not fully take out. Cosmic Clarity 5 only (&sect;1.1).</li>
 </ul>
-<p>The dialog's left column holds the <b>Sharpen</b> and <b>Denoise</b> groups (or the <b>Dark Star</b> group); the right column holds <b>Super Resolution</b> and <b>Advanced</b> (chunk, overlap, temporary-stretch assist). Only the groups and controls relevant to the current Mode are visible; the others are hidden to keep the dialog compact. Super Resolution leaves the left column empty, so its groups take the full width.</p>
-<p>The dialog works on the active view and follows it: click another image window and the next Execute runs on that image. A run already in progress stays on the image it started with.</p>
+<p>The settings are in one column: <b>Mode</b>, <b>AI Model</b> and the target first, then the main sliders of the chosen mode. Settings you rarely change are under <b>Advanced</b>, folded away until you click it: GPU use, the correction model, PSF, separate channels, white compression, compatibility mode, the temporary stretch and the tiling. The dialog remembers whether you left it open. Only what applies to the current mode is shown, and the window is as tall as that needs.</p>
+<p><b>Run</b> starts the tool. The window stays open afterwards, so you can run another mode or another image; <b>Close</b> ends it. Your settings are saved as you change them.</p>
+<p>The dialog works on the active view and follows it: click another image window and the next Run uses that image. A run already in progress stays on the image it started with.</p>
 
 <h2 id="ai5">1.1. Cosmic Clarity 5 — the AI5 models</h2>
 <p>The <b>AI Model</b> choice at the top of the dialog picks the generation of models a run uses:</p>
@@ -65,7 +66,7 @@ p { margin: 6px 0; }
 <p>The key is checked on your own computer. An internet connection is needed only to download the models; after that AI5 runs offline: on an NVIDIA GPU (CUDA), on an AMD or Intel GPU under Windows (DirectML), on the GPU of an Apple Silicon Mac (MPS, from SASpro 2.3.0.post2), or on the CPU. If DirectML or the Mac's GPU cannot run a model, AI5 carries on with the CPU; the result line names what the run used. The Dust and Donut Remover uses CUDA, the Mac's GPU or the CPU, never DirectML; it takes seconds either way. If a run is started with AI5 chosen while it is still locked, the licence window opens first.</p>
 
 <h3>What changes in the dialog</h3>
-<p>AI5 takes its amounts as inputs to the network instead of blending a result with the original, and it has one tiling and one stretch, the ones it was tested with. So the AI4-only choices are hidden while AI5 is chosen: model versions, the PSF controls, the per-channel options, Compatibility Mode, and the whole <b>Advanced</b> group (chunk, overlap, temporary stretch).</p>
+<p>AI5 takes its amounts as inputs to the network instead of blending a result with the original, and it has one tiling and one stretch, the ones it was tested with. So the AI4-only choices are hidden while AI5 is chosen: model versions, the PSF controls, the per-channel options, Compatibility Mode, and the tiling and temporary stretch under <b>Advanced</b>.</p>
 <ul>
 <li><b>Sharpen</b> — <b>Stellar Correction</b> (Correct Only / Correct + Sharpen / Sharpen Only) uses AI5's own correction model. <b>Stellar Amount</b> and <b>Non-Stellar Amount</b> set how far stars and extended detail are sharpened. <b>Keep the faint far ends of diffraction spikes as they are</b> leaves the far ends of long spikes alone. Each star keeps the color it came in with.</li>
 <li><b>Denoise</b> — <b>Denoise Option</b> picks what is removed, one option per run: <b>Normal</b> (ordinary noise; large-scale brightness is left exactly as it is), <b>Banding</b> (only banding that runs along whole rows or columns; it has no amounts), <b>Frequency (fine / coarse)</b> (fine grain and coarse blotches by separate amounts for luminance and color, with <b>Fine / Coarse Split (px)</b> and <b>Coarse Only Below SNR</b>, which keeps the coarse removal to where the signal is weak: 3 is the default, 0 = everywhere), and <b>Walking Noise</b> (the streaks left by drift between frames). To combine two, run it again with the other option.</li>
@@ -77,7 +78,7 @@ p { margin: 6px 0; }
 <div class="tip">Presets and shortcut buttons remember the AI Model. One saved with AI5 runs AI5 wherever it is dropped; one saved before AI5 existed keeps running AI4.</div>
 
 <h2>2. Sharpen mode</h2>
-<p>The Sharpen group bundles two independent capabilities — stellar aberration correction and sharpening itself — behind a single Execute. The <b>Stellar Correction</b> radio row at the top of the group decides which:</p>
+<p>The Sharpen group bundles two independent capabilities — stellar aberration correction and sharpening itself — behind a single Run. The <b>Stellar Correction</b> radio row at the top of the group decides which:</p>
 <ul>
 <li><b>Correct Only</b> — run the aberration correction model and stop. Fixes elongated stars from pinched optics, coma from poorly-collimated Newtonians, chromatic smearing from refractors, and seagulls from edge-of-field aberrations. No sharpening is applied; the output looks like what your scope would produce if it were perfectly collimated and corrected. All sharpening sub-controls hide when this is selected.</li>
 <li><b>Correct + Sharpen</b> — run correction first, then sharpen the output. Best for images where stars are both misshapen <i>and</i> soft.</li>
@@ -118,7 +119,7 @@ At 0.0 the input is unchanged; at 1.0 you get the full model output. 0.5 is a se
 <p><b>Denoise RGB channels separately</b> runs the mono denoise model on each of R, G, B independently. When this is enabled, Color Denoise and the full/luminance mode selector are disabled — the mono model has no concept of chroma, so those controls would do nothing. The tooltip on the greyed-out controls explains why.</p>
 
 <div class="warn">
-<b>GPU Compatibility Mode.</b> The checkbox at the bottom of the Denoise group forces conservative GPU inference: batch size 1, no tensor-cores, no half-precision autocast. Significantly slower, but survives on older GPUs, GPUs with low VRAM, and the handful of Windows laptops where the normal path crashes with cryptic kernel errors. Enable this if sharpen or denoise fails, hangs, or produces visibly corrupted output on your hardware. Compatibility Mode applies to all AI stages in this dialog, not just denoise.
+<b>GPU Compatibility Mode.</b> The checkbox under Advanced forces conservative GPU inference: batch size 1, no tensor-cores, no half-precision autocast. Significantly slower, but survives on older GPUs, GPUs with low VRAM, and the handful of Windows laptops where the normal path crashes with cryptic kernel errors. Enable this if sharpen or denoise fails, hangs, or produces visibly corrupted output on your hardware. Compatibility Mode applies to all AI stages in this dialog, not just denoise.
 </div>
 
 <h2>4. Super Resolution mode</h2>
@@ -137,14 +138,14 @@ At 0.0 the input is unchanged; at 1.0 you get the full model output. 0.5 is a se
 <li><b>Processing Path</b> — <b>Mono AI per channel</b> (three passes, slowest), <b>Hybrid Luma + Color</b> (mono-model brightness with the color model's color; two passes, the best balance), or <b>Color AI only</b> (one pass, fastest).</li>
 <li><b>Show Extracted Stars</b> — also opens the removed stars as a new image whose name ends in <code>_stars</code>, for adding back later with Add Stars.</li>
 <li><b>GPU Compatibility Mode</b> — processes fewer tiles at a time: slower, but uses less GPU memory. This is Dark Star's own setting, separate from the Sharpen/Denoise one.</li>
-<li><b>Chunk Size (power of two)</b>, <b>Overlap (%)</b> and <b>Edge Padding</b> — Dark Star's tiling, shown in the Advanced group in place of the Sharpen/Denoise tiling and the temporary stretch (Dark Star stretches inside its engine). Chunk Size defaults to 1024 (512 with DirectML), Overlap to 12.5%, and Edge Padding to a 64 px mirrored border that is cropped off afterwards.</li>
+<li><b>Chunk Size (power of two)</b>, <b>Overlap (%)</b> and <b>Edge Padding</b> — Dark Star's tiling, shown under Advanced in place of the Sharpen/Denoise tiling and the temporary stretch (Dark Star stretches inside its engine). Chunk Size defaults to 1024 (512 with DirectML), Overlap to 12.5%, and Edge Padding to a 64 px mirrored border that is cropped off afterwards.</li>
 </ul>
 <p><b>Unscreen or additive?</b> Unscreen, the default, returns each star at its own brightness. Additive is a plain subtraction: it takes away whatever the starless image holds under a star, so the same star comes back dimmer, and tinted, wherever the nebula behind it is bright. Every star in this test scene is identical:</p>
 <p style="line-height:100%; margin:8px 0;"><img src="darkstar_unscreen_vs_subtract.png" width="720" height="470" alt="Stars-only image by Subtract and by Unscreen, on a test scene of identical stars over a nebula that gets brighter to the right"></p>
 <p>Dark Star always replaces the image (Undo brings it back), so <b>Apply to</b> is hidden in this mode. An active mask limits the change to its white areas, and <b>Use GPU</b> = No runs it on the CPU. A Dark Star run cannot be cancelled once it starts. In this mode the grip drags a <b>Remove Stars (Dark Star)</b> shortcut, the one Remove Stars' Dark Star window makes, and each run is recorded for Replay as Remove Stars. The Remove Stars help page covers the stars-only maths and the tiling in detail.</p>
 
 <h2>6. Tile chunk, overlap, and temporary stretch</h2>
-<p>All AI networks process images in tiles rather than all at once (memory, mostly, and because the training patch size doesn't match arbitrary image sizes). The Advanced group exposes the two knobs that control tiling behavior:</p>
+<p>All AI networks process images in tiles rather than all at once (memory, mostly, and because the training patch size doesn't match arbitrary image sizes). The Advanced section holds the two knobs that control tiling behavior:</p>
 
 <ul>
 <li><b>Chunk Size</b> — the tile size in pixels (128, 192, 256, ..., 1024). Default 512, or 256 with DirectML, which runs 256 px tiles at most whatever is set. Larger tiles leave fewer seams (§13.12); up to 512 the batch shrinks as the tiles grow, so GPU memory stays about the same. Smaller tiles produce more seams; drop to 192 or 128 for 4GB GPUs. 1024 leaves fewest seams but needs two to three times the GPU memory of 512; it suits 12GB+ cards. Super Resolution ignores it, and the aberration-correction pass always runs on tiles of at most 256 px.</li>
@@ -168,7 +169,7 @@ Sharpen and Denoise never overlap tiles by less than 32 px. When the tiles are s
 <p>If GPU inference fails mid-run with a recognizable hardware error (kernel mismatch, missing library, CUDA driver mismatch), SASpro catches the exception and reports it with the exact underlying message — not a generic "please install drivers" dialog. This matters because the real error is often "torch and torchvision built against different releases" (which surfaces as <code>operator torchvision::nms does not exist</code>) or "the installed torch expects a HIP/CUDA library the driver doesn't actually support" (which surfaces as an undefined-symbol or load failure). Those are searchable strings; a generic message is not.</p>
 
 <h2>8. Mask-aware application and output targets</h2>
-<p>If the active document has a mask active when you Execute, SASpro blends the AI output with the original using the mask as alpha:</p>
+<p>If the active document has a mask active when you click Run, SASpro blends the AI output with the original using the mask as alpha:</p>
 <div class="matheq-hero">\mathrm{out} = m \cdot \mathrm{processed} + (1 - m) \cdot \mathrm{src}</div>
 <p>Mask values are normalized to [0, 1] regardless of their stored dtype (uint8, uint16, float32). White areas get full AI effect; black areas keep their original pixels; grays blend smoothly. Mask size is reconciled to the output size by nearest-neighbor subsampling if different (relevant when super-resolution is active — the mask gets upsampled to the output's larger dimensions). If the mask is identically zero everywhere, the blend is skipped and the original is returned unchanged (prevents a blank mask from silently discarding the processing).</p>
 
@@ -181,7 +182,7 @@ Sharpen and Denoise never overlap tiles by less than 32 px. When the tiles are s
 <p>The <b>mono preservation</b> behavior deserves a note: Cosmic Clarity's networks are RGB-only (they expect 3-channel input). If the active image is mono, SASpro expands it to RGB before inference and <i>collapses the output back to a single channel</i> at the end (by averaging the three channels, which are near-identical for mono input). Your mono image stays mono.</p>
 
 <h2>9. Clear AI Cache</h2>
-<p>The <b>Clear AI Cache</b> button in the General group, to the right of the AI model, flushes the model weights SASpro has loaded into RAM/VRAM during the current session (Sharpen, Denoise and Dark Star). The next AI run will take longer because models must reload from disk, but you free up (sometimes substantial) memory. Use when:</p>
+<p>The <b>Clear AI Cache</b> button under Advanced flushes the model weights SASpro has loaded into RAM/VRAM during the current session (Sharpen, Denoise and Dark Star). The next AI run will take longer because models must reload from disk, but you free up (sometimes substantial) memory. Use when:</p>
 <ul>
 <li>You're low on RAM/VRAM and about to run a different heavy task.</li>
 <li>You're troubleshooting a model-related issue and want a clean reload.</li>
@@ -210,23 +211,23 @@ Sharpen and Denoise never overlap tiles by less than 32 px. When the tiles are s
 <h2>12. Workflow recipes</h2>
 
 <div class="workflow">
-<b>First-light AI pass on a stacked integration.</b> Open your master stack. Open Cosmic Clarity. Mode = Both. Stellar Correction = Correct + Sharpen (V2). Stellar Amount 0.5, Non-Stellar Amount 0.3. Denoise Luma 0.4, Color 0.5, Mode = full. Temp Stretch on, Target Median 0.25. Execute. One-click AI cleanup of a linear stack.
+<b>First-light AI pass on a stacked integration.</b> Open your master stack. Open Cosmic Clarity. Mode = Both. Stellar Correction = Correct + Sharpen (V2). Stellar Amount 0.5, Non-Stellar Amount 0.3. Denoise Luma 0.4, Color 0.5, Mode = full. Temp Stretch on, Target Median 0.25. Click Run. One-click AI cleanup of a linear stack.
 </div>
 
 <div class="workflow">
-<b>Fix soft stars without touching nebulosity.</b> Mode = Sharpen. Stellar Correction = Sharpen Only (skip correction). Sharpening Mode = Stellar Only. Stellar Amount 0.6. Non-stellar controls hide automatically. Execute. Only star cores change; the galaxy or nebula underneath is untouched.
+<b>Fix soft stars without touching nebulosity.</b> Mode = Sharpen. Stellar Correction = Sharpen Only (skip correction). Sharpening Mode = Stellar Only. Stellar Amount 0.6. Non-stellar controls hide automatically. Click Run. Only star cores change; the galaxy or nebula underneath is untouched.
 </div>
 
 <div class="workflow">
-<b>Fix elongated stars from a tilt or collimation issue.</b> Mode = Sharpen. Stellar Correction = Correct Only (no sharpening pre-pass). Correction Model = V2. Execute. Stars snap into round. Then run a second pass with Sharpen Only if you want deconvolution lift on top.
+<b>Fix elongated stars from a tilt or collimation issue.</b> Mode = Sharpen. Stellar Correction = Correct Only (no sharpening pre-pass). Correction Model = V2. Click Run. Stars snap into round. Then run a second pass with Sharpen Only if you want deconvolution lift on top.
 </div>
 
 <div class="workflow">
-<b>Walking-noise cleanup on untracked data.</b> Mode = Denoise. Denoise Model = Walking Noise. Luminance 0.6, Color 0.4, Mode = luminance (preserves chroma on the drift streaks). Execute. The diagonal striping is cut without flattening real nebula structure.
+<b>Walking-noise cleanup on untracked data.</b> Mode = Denoise. Denoise Model = Walking Noise. Luminance 0.6, Color 0.4, Mode = luminance (preserves chroma on the drift streaks). Click Run. The diagonal striping is cut without flattening real nebula structure.
 </div>
 
 <div class="workflow">
-<b>Super-res a crop for printing.</b> Crop your image to the object of interest at native resolution. Open Cosmic Clarity. Mode = Super Resolution. Scale = 2x (3x and 4x work but take proportionally longer and invent more). Target = Create new view (keep the native-resolution original intact for reference). Execute. Compare the two side by side; use the super-res version for the print.
+<b>Super-res a crop for printing.</b> Crop your image to the object of interest at native resolution. Open Cosmic Clarity. Mode = Super Resolution. Scale = 2x (3x and 4x work but take proportionally longer and invent more). Target = Create new view (keep the native-resolution original intact for reference). Click Run. Compare the two side by side; use the super-res version for the print.
 </div>
 
 <div class="workflow">
@@ -234,11 +235,11 @@ Sharpen and Denoise never overlap tiles by less than 32 px. When the tiles are s
 </div>
 
 <div class="workflow">
-<b>Localized correction with a mask.</b> Paint or generate a mask that's white only on the corners (a radial gradient inverted). Enable the mask on the document. Open Cosmic Clarity. Correct Only. Execute. Only the corner stars get touched by the correction model; the center of the frame — where stars were already clean — stays untouched.
+<b>Localized correction with a mask.</b> Paint or generate a mask that's white only on the corners (a radial gradient inverted). Enable the mask on the document. Open Cosmic Clarity. Correct Only. Click Run. Only the corner stars get touched by the correction model; the center of the frame — where stars were already clean — stays untouched.
 </div>
 
 <div class="workflow">
-<b>Troubleshooting pass on a difficult GPU.</b> First run failed with a kernel error. Enable GPU Compatibility Mode. Execute again. The slower, safer path usually survives — batch size drops to 1, half-precision autocast is off, tensor-cores are bypassed. If it still fails, switch GPU dropdown to No and re-run on CPU; the error dialog will show the underlying issue so you can fix the environment.
+<b>Troubleshooting pass on a difficult GPU.</b> First run failed with a kernel error. Enable GPU Compatibility Mode. Click Run again. The slower, safer path usually survives — batch size drops to 1, half-precision autocast is off, tensor-cores are bypassed. If it still fails, switch GPU dropdown to No and re-run on CPU; the error dialog will show the underlying issue so you can fix the environment.
 </div>
 
 <h2>13. Credits</h2>
@@ -298,7 +299,7 @@ Sharpen and Denoise never overlap tiles by less than 32 px. When the tiles are s
 <li>The network processes it as RGB.</li>
 <li>The output is collapsed back to mono by averaging the three channels (which are near-identical for mono input but may differ slightly due to network stochasticity).</li>
 </ol>
-<p>The <code>_orig_was_mono</code> flag records the input state at Execute time so the result handler can collapse correctly, even if the user changes the active view mid-run.</p>
+<p>The <code>_orig_was_mono</code> flag records the input state at the start of the run so the result handler can collapse correctly, even if the user changes the active view mid-run.</p>
 
 <h3>14.8. Compatibility Mode plumbing</h3>
 <p>GPU Compatibility Mode sets three downstream flags on the engine presets:</p>
