@@ -159,8 +159,8 @@ class OscCameraChooser(QObject):
 
     Two combos: the camera type (mono + filters, or OSC) and the OSC camera.
     With OSC, the R/G/B combos (and SPCC's sensor combo) are filled with the
-    camera's curves and greyed out; back on mono they get the filter list and
-    the choices they had. Their signals are blocked while they are refilled,
+    camera's curves and their rows are hidden; back on mono they get the filter
+    list and the choices they had, and the OSC camera's row is hidden. Their signals are blocked while they are refilled,
     so the windows' saved R/G/B/sensor settings keep the mono chain.
 
     settings_prefix ("SFCC" / "SSSC"): the choice is saved under
@@ -181,6 +181,7 @@ class OscCameraChooser(QObject):
         self._mode = MONO
         self._mono = None                 # the mono chain's choices while OSC shows
         self._loading = False
+        self._form = None                 # set by add_rows
 
         tr = self.tr
         self.type_combo = QComboBox(parent)
@@ -229,6 +230,8 @@ class OscCameraChooser(QObject):
             lbl = form.labelForField(w)
             if lbl is not None and isinstance(lbl, QLabel):
                 lbl.setToolTip(w.toolTip())
+        self._form = form
+        self._sync_enabled()
 
     # ── state ────────────────────────────────────────────────────────────
     def is_osc(self) -> bool:
@@ -426,6 +429,10 @@ class OscCameraChooser(QObject):
             cb.setEnabled(not osc)
         if self._sens is not None:
             self._sens.setEnabled(not osc)
+        if self._form is not None:        # only the rows this kind of camera uses
+            for w, used in ((self.cam_combo, osc), (self._sens, not osc), *((cb, not osc) for cb in self._rgb)):
+                if w is not None and self._form.getWidgetPosition(w)[0] >= 0:
+                    self._form.setRowVisible(w, used)
 
     def _save(self):
         if not self._prefix or self._loading:

@@ -25,6 +25,12 @@ def fit_height(window: QWidget) -> None:
     need, never past the screen. Its place and width stay as the user left them."""
     if window.isMaximized() or window.isFullScreen():
         return
+    # What was just shown or hidden reaches the outer layouts one event later per
+    # level: tell them now, innermost first.
+    for child in reversed(window.findChildren(QWidget)):
+        if child.layout() is not None and not child.isWindow():
+            child.layout().activate()
+            child.updateGeometry()
     layout = window.layout()
     layout.activate()
     need = window.minimumSizeHint()
