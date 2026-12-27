@@ -457,9 +457,15 @@ def calibration():
     d._cleanup = lambda: None
 
 
+def heights():
+    """Every visible part of the window with its size, to see what changed it."""
+    return {f"{i} {type(w).__name__} {getattr(w, 'text', str)()[:30]!r}": (w.width(), w.height(), w.minimumSizeHint().height())
+            for i, w in enumerate([win, *win.findChildren(QWidget)]) if w.isVisible() and w.window() is win}
+
+
 def nbextract():
     d = tool
-    small = win.height()
+    small, parts = win.height(), heights()
     checks["star choice and Q are folded"] = not shown(d.nb_max_cal_spin) and not shown(d.nb_q1_spin)
     checks["both steps under the settings"] = y_of(d.run_btn) == y_of(d.nb_extract_btn) < y_of(d.count_label)
     click(d.sec_advanced.header)
@@ -471,6 +477,10 @@ def nbextract():
     checks["reset"] = d.nb_max_cal_spin.value() == 300 and d.nb_q1_spin.value() == 1.0
     d.sec_advanced.set_expanded(False)
     checks["small again"] = wait(lambda: win.height() <= small, 2000)      # the opened section may have widened it
+    if not checks["small again"]:
+        now = heights()
+        print("changed:", [(k, parts.get(k), now.get(k)) for k in {**parts, **now} if parts.get(k) != now.get(k)],
+              file=sys.stderr)
     d.nb_preset_combo.setCurrentIndex(d.nb_preset_combo.count() - 1)
     checks["line names for a custom filter"] = shown(d.nb_line1_name) and wait(lambda: win.height() > small, 2000)
 
