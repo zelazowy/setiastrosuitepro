@@ -306,6 +306,11 @@ class WaitDialog(QDialog):
     def __init__(self, title=None, parent=None):
         super().__init__(parent)
         self.setWindowTitle(title if title is not None else self.tr("Processing…"))
+        if sys.platform == "darwin":
+            # The Cosmic Clarity windows float above SASpro and hide while another
+            # app is in front. A plain dialog owned by one floats too but does not
+            # hide: it stayed on top of every other app for the whole run.
+            self.setWindowFlag(Qt.WindowType.Tool, True)
         self._finished = False
         self._cancel_requested = False
         self._has_progress = False
