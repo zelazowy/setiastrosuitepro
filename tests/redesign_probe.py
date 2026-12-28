@@ -476,7 +476,7 @@ def nbextract():
     d._reset_to_factory()
     checks["reset"] = d.nb_max_cal_spin.value() == 300 and d.nb_q1_spin.value() == 1.0
     d.sec_advanced.set_expanded(False)
-    checks["small again"] = wait(lambda: win.height() <= small, 2000)      # the opened section may have widened it
+    checks["small again"] = wait(lambda: win.height() <= small + 4, 2000)  # a subscript in the summary can be taller
     if not checks["small again"]:
         now = heights()
         print("changed:", [(k, parts.get(k), now.get(k)) for k in {**parts, **now} if parts.get(k) != now.get(k)],
