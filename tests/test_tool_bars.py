@@ -44,6 +44,7 @@ def test_bar(module, cls):
     assert line, run.stderr[-2000:]
     got = json.loads(line)
     assert got["status"] == "ok", got.get("errors")
+    assert got["covered"] == [], "nothing lies on a button and takes its clicks"
     bar, (width, height) = got["bar"], got["size"]
     x, y, w, h = bar["rect"]
     assert bar["visible"]

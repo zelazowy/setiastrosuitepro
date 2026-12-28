@@ -173,6 +173,26 @@ result.update(status="ok", size=[win.width(), win.height()],
               minimum=[win.minimumSizeHint().width(), win.minimumSizeHint().height()])
 result["auto_default"] = [b.text() for b in win.findChildren(QPushButton)
                           if b.window() is win and (b.isDefault() or b.autoDefault())]
+
+
+def covered():
+    """Visible controls that another widget lies on and takes the clicks of."""
+    from PyQt6.QtWidgets import QAbstractButton, QAbstractSlider, QAbstractSpinBox, QComboBox, QLineEdit, QTabBar
+    bad = []
+    for w in win.findChildren(QWidget):
+        if (not isinstance(w, (QAbstractButton, QAbstractSlider, QAbstractSpinBox, QComboBox, QLineEdit))
+                or w.window() is not win or w.visibleRegion().isEmpty() or isinstance(w.parent(), QTabBar)):
+            continue
+        r = w.visibleRegion().boundingRect()
+        for part in (.1, .5, .9):
+            top = win.childAt(w.mapTo(win, QPoint(int(r.x() + r.width() * part), r.center().y())))
+            if top is not None and top is not w and not w.isAncestorOf(top):
+                bad.append(f"{type(w).__name__} {w.text() if hasattr(w, 'text') else ''} under {type(top).__name__}")
+                break
+    return bad
+
+
+result["covered"] = covered()
 bar = next((w for w in win.findChildren(QWidget) if type(w).__name__ == "ActionBar"), None)
 if bar is not None:
     def widgets(row):
