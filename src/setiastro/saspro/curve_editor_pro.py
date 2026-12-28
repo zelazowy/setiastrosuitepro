@@ -1802,9 +1802,6 @@ class CurvesDialogPro(QDialog):
         rowp.addStretch(1)
         left.addLayout(rowp)
 
-        self.lbl_status = QLabel("", self)
-        self.lbl_status.setStyleSheet("color: gray;")
-
         self.btn_preview = QPushButton(self.tr("Preview"), self)
         self.btn_preview.setCheckable(True)
         self.btn_preview.setToolTip(self.tr(
