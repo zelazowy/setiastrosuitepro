@@ -192,7 +192,12 @@ def covered():
     return bad
 
 
+kept = win.size()
+win.resize(kept.expandedTo(win.minimumSizeHint()))        # the small test screen squeezes some windows
+QTest.qWait(100)
 result["covered"] = covered()
+win.resize(kept)
+QTest.qWait(100)
 bar = next((w for w in win.findChildren(QWidget) if type(w).__name__ == "ActionBar"), None)
 if bar is not None:
     def widgets(row):
